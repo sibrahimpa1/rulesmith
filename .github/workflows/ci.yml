@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
+      - name: Type check
+        run: uv run mypy
+      - name: Install Chromium
+        run: uv run playwright install --with-deps chromium
+      - name: Tests (offline + real browser)
+        run: uv run pytest -q
+      - name: Evaluation (heuristic engine, no API key)
+        run: uv run rulesmith eval --out eval-ci --no-examples
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval-ci/
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t rulesmith .
+      - name: Smoke test
+        run: |
+          docker run -d --name rs -p 8640:8640 rulesmith
+          for i in $(seq 1 30); do curl -sf localhost:8640/api/status && break; sleep 1; done
+          curl -sf localhost:8640/demo/shop/index.html > /dev/null

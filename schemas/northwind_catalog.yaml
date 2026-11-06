@@ -1,0 +1,27 @@
+name: northwind_catalog
+description: Product listing of an outdoor-gear shop
+entities:
+  - name: products
+    kind: list
+    key: sku
+    synonyms: [product, catalog, items]
+    detail: {link_field: url, entity: product}
+    fields:
+      - {name: sku, type: string, description: "Stock keeping unit, e.g. NW-1001"}
+      - {name: name, type: string, description: Product name}
+      - {name: category, type: string}
+      - {name: price, component: money, description: Current selling price}
+      - {name: rating, component: rating, description: Average star rating 0-5}
+      - {name: review_count, type: integer, description: Number of reviews}
+      - {name: in_stock, type: boolean}
+      - {name: url, component: link, description: Link to the product page}
+  - name: product
+    kind: single
+    fields:
+      - {name: sku, type: string}
+      - {name: name, type: string}
+      - {name: price, component: money}
+      - {name: brand, type: string}
+      - {name: weight_kg, type: number}
+      - {name: warranty_years, type: integer}
+      - {name: description, type: string}

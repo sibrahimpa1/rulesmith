@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Product · Northwind Gear</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <header class="topbar"><span class="logo">Northwind Gear</span>
+    <nav><a href="index.html">Catalogue</a><a href="#">Stores</a><a href="#">Help</a></nav></header>
+  <main id="root"><p class="loading">Loading…</p></main>
+  <script>
+    const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    setTimeout(async () => {
+      const id = Number(new URLSearchParams(location.search).get("id") || 1);
+      const p = (await (await fetch("data/products.json")).json()).find((x) => x.id === id);
+      document.title = `${p.name} · Northwind Gear`;
+      document.getElementById("root").innerHTML = `
+        <nav class="breadcrumbs"><a href="index.html">Catalogue</a> / ${p.category} / ${p.name}</nav>
+        <h1 itemprop="name">${p.name}</h1>
+        <section class="detail" itemscope itemtype="https://schema.org/Product">
+          <div class="hero"></div>
+          <div>
+            <div class="sku">SKU: <span itemprop="sku">${p.sku}</span></div>
+            <div class="price-box">${p.old_price ? `<span class="price-old">${money(p.old_price)}</span>` : ""}
+              <span class="price price-current" itemprop="price">${money(p.price)}</span></div>
+            <p class="description" itemprop="description">${p.description}</p>
+            <table class="specs">
+              <tr><th>Brand</th><td>${p.brand}</td></tr>
+              <tr><th>Weight</th><td>${p.weight_kg} kg</td></tr>
+              <tr><th>Warranty</th><td>${p.warranty_years} ${p.warranty_years === 1 ? "year" : "years"}</td></tr>
+              <tr><th>Category</th><td>${p.category}</td></tr>
+            </table>
+            <p><button class="btn btn-primary" type="button">Add to cart</button></p>
+          </div>
+        </section>`;
+    }, 300);
+  </script>
+</body>
+</html>

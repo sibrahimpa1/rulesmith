@@ -1,0 +1,11 @@
+# The same storefront after a "breaking" frontend release (hashed CSS classes, renamed test ids,
+# new wrappers, changed copy). Used to prove drift detection and self-repair.
+name: northwind-shop-v2
+description: Northwind Gear storefront after the CSS-in-JS redesign
+base_url: "{demo}/shop-v2"
+pages:
+  - id: catalog
+    url: "{base_url}/index.html"
+    schema: ../schemas/northwind_catalog.yaml
+    ground_truth: ../demo_apps/ground_truth/shop-catalog.json
+    explore: {max_pages: 10, follow_detail: false}

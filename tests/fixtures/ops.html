@@ -1,0 +1,130 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <title>Ops dashboard · Northwind Gear</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <header class="topbar" data-rs-id="1"><span class="logo" data-rs-id="2">Northwind Ops</span>
+    <nav data-rs-id="3"><a href="#" data-rs-id="4">Overview</a><a href="#" data-rs-id="5">Orders</a><a href="#" data-rs-id="6">Inventory</a></nav></header>
+  <main data-rs-id="7">
+    <h1 data-rs-id="8">Store overview</h1>
+    <section class="kpis" id="kpis" data-rs-id="9">
+      <div class="kpi" data-rs-id="10"><div class="kpi__label" data-rs-id="11">Revenue (30d)</div><div class="kpi__value" data-rs-id="12">$48,210.50</div><div class="kpi__delta" data-rs-id="13">+12.4% vs last period</div></div>
+      <div class="kpi" data-rs-id="14"><div class="kpi__label" data-rs-id="15">Orders</div><div class="kpi__value" data-rs-id="16">1,284</div><div class="kpi__delta" data-rs-id="17">+3.1%</div></div>
+      <div class="kpi" data-rs-id="18"><div class="kpi__label" data-rs-id="19">Conversion rate</div><div class="kpi__value" data-rs-id="20">3.2%</div><div class="kpi__delta" data-rs-id="21">+0.4 pp</div></div>
+      <div class="kpi" data-rs-id="22"><div class="kpi__label" data-rs-id="23">Avg. order value</div><div class="kpi__value" data-rs-id="24">$37.55</div><div class="kpi__delta" data-rs-id="25">-1.2%</div></div></section>
+    <h2 style="font-size:17px" data-rs-id="26">Recent orders</h2>
+    <!-- ARIA grid built from divs (no <table>), rendered after an async fetch -->
+    <div class="grid" role="grid" aria-label="Recent orders" id="orders" data-rs-id="27">
+          <div role="row" class="grid-header" data-rs-id="28">
+            <div role="columnheader" data-rs-id="29">Order</div><div role="columnheader" data-rs-id="30">Customer</div><div role="columnheader" data-rs-id="31">Date</div>
+            <div role="columnheader" data-rs-id="32">Status</div><div role="columnheader" data-rs-id="33">Items</div><div role="columnheader" data-rs-id="34">Total</div>
+          </div>
+          
+          <div role="row" class="grid-row" data-rs-id="35">
+            <div role="gridcell" data-rs-id="36">#10250</div><div role="gridcell" data-rs-id="37">Mia Novak</div>
+            <div role="gridcell" data-rs-id="38">Nov 5, 2026</div><div role="gridcell" data-rs-id="39"><span class="status" data-rs-id="40">Paid</span></div>
+            <div role="gridcell" data-rs-id="41">1</div><div role="gridcell" data-rs-id="42">$35.00</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="43">
+            <div role="gridcell" data-rs-id="44">#10249</div><div role="gridcell" data-rs-id="45">Luka Horvat</div>
+            <div role="gridcell" data-rs-id="46">Nov 5, 2026</div><div role="gridcell" data-rs-id="47"><span class="status" data-rs-id="48">Refunded</span></div>
+            <div role="gridcell" data-rs-id="49">3</div><div role="gridcell" data-rs-id="50">$754.13</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="51">
+            <div role="gridcell" data-rs-id="52">#10248</div><div role="gridcell" data-rs-id="53">Ema Kovač</div>
+            <div role="gridcell" data-rs-id="54">Nov 4, 2026</div><div role="gridcell" data-rs-id="55"><span class="status" data-rs-id="56">Shipped</span></div>
+            <div role="gridcell" data-rs-id="57">5</div><div role="gridcell" data-rs-id="58">$573.26</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="59">
+            <div role="gridcell" data-rs-id="60">#10247</div><div role="gridcell" data-rs-id="61">Ivan Babić</div>
+            <div role="gridcell" data-rs-id="62">Nov 4, 2026</div><div role="gridcell" data-rs-id="63"><span class="status" data-rs-id="64">Delivered</span></div>
+            <div role="gridcell" data-rs-id="65">2</div><div role="gridcell" data-rs-id="66">$392.39</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="67">
+            <div role="gridcell" data-rs-id="68">#10246</div><div role="gridcell" data-rs-id="69">Sara Jurić</div>
+            <div role="gridcell" data-rs-id="70">Nov 3, 2026</div><div role="gridcell" data-rs-id="71"><span class="status" data-rs-id="72">Pending</span></div>
+            <div role="gridcell" data-rs-id="73">4</div><div role="gridcell" data-rs-id="74">$211.52</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="75">
+            <div role="gridcell" data-rs-id="76">#10245</div><div role="gridcell" data-rs-id="77">Noah Berg</div>
+            <div role="gridcell" data-rs-id="78">Nov 3, 2026</div><div role="gridcell" data-rs-id="79"><span class="status" data-rs-id="80">Paid</span></div>
+            <div role="gridcell" data-rs-id="81">1</div><div role="gridcell" data-rs-id="82">$930.65</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="83">
+            <div role="gridcell" data-rs-id="84">#10244</div><div role="gridcell" data-rs-id="85">Ana Šimić</div>
+            <div role="gridcell" data-rs-id="86">Nov 2, 2026</div><div role="gridcell" data-rs-id="87"><span class="status" data-rs-id="88">Refunded</span></div>
+            <div role="gridcell" data-rs-id="89">3</div><div role="gridcell" data-rs-id="90">$749.78</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="91">
+            <div role="gridcell" data-rs-id="92">#10243</div><div role="gridcell" data-rs-id="93">Mia Novak</div>
+            <div role="gridcell" data-rs-id="94">Nov 2, 2026</div><div role="gridcell" data-rs-id="95"><span class="status" data-rs-id="96">Shipped</span></div>
+            <div role="gridcell" data-rs-id="97">5</div><div role="gridcell" data-rs-id="98">$568.91</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="99">
+            <div role="gridcell" data-rs-id="100">#10242</div><div role="gridcell" data-rs-id="101">Luka Horvat</div>
+            <div role="gridcell" data-rs-id="102">Nov 1, 2026</div><div role="gridcell" data-rs-id="103"><span class="status" data-rs-id="104">Delivered</span></div>
+            <div role="gridcell" data-rs-id="105">2</div><div role="gridcell" data-rs-id="106">$387.04</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="107">
+            <div role="gridcell" data-rs-id="108">#10241</div><div role="gridcell" data-rs-id="109">Ema Kovač</div>
+            <div role="gridcell" data-rs-id="110">Nov 1, 2026</div><div role="gridcell" data-rs-id="111"><span class="status" data-rs-id="112">Pending</span></div>
+            <div role="gridcell" data-rs-id="113">4</div><div role="gridcell" data-rs-id="114">$206.17</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="115">
+            <div role="gridcell" data-rs-id="116">#10240</div><div role="gridcell" data-rs-id="117">Ivan Babić</div>
+            <div role="gridcell" data-rs-id="118">Oct 31, 2026</div><div role="gridcell" data-rs-id="119"><span class="status" data-rs-id="120">Paid</span></div>
+            <div role="gridcell" data-rs-id="121">1</div><div role="gridcell" data-rs-id="122">$925.30</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="123">
+            <div role="gridcell" data-rs-id="124">#10239</div><div role="gridcell" data-rs-id="125">Sara Jurić</div>
+            <div role="gridcell" data-rs-id="126">Oct 31, 2026</div><div role="gridcell" data-rs-id="127"><span class="status" data-rs-id="128">Refunded</span></div>
+            <div role="gridcell" data-rs-id="129">3</div><div role="gridcell" data-rs-id="130">$744.43</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="131">
+            <div role="gridcell" data-rs-id="132">#10238</div><div role="gridcell" data-rs-id="133">Noah Berg</div>
+            <div role="gridcell" data-rs-id="134">Oct 30, 2026</div><div role="gridcell" data-rs-id="135"><span class="status" data-rs-id="136">Shipped</span></div>
+            <div role="gridcell" data-rs-id="137">5</div><div role="gridcell" data-rs-id="138">$563.56</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="139">
+            <div role="gridcell" data-rs-id="140">#10237</div><div role="gridcell" data-rs-id="141">Ana Šimić</div>
+            <div role="gridcell" data-rs-id="142">Oct 30, 2026</div><div role="gridcell" data-rs-id="143"><span class="status" data-rs-id="144">Delivered</span></div>
+            <div role="gridcell" data-rs-id="145">2</div><div role="gridcell" data-rs-id="146">$382.69</div>
+          </div>
+          <div role="row" class="grid-row" data-rs-id="147">
+            <div role="gridcell" data-rs-id="148">#10236</div><div role="gridcell" data-rs-id="149">Mia Novak</div>
+            <div role="gridcell" data-rs-id="150">Oct 29, 2026</div><div role="gridcell" data-rs-id="151"><span class="status" data-rs-id="152">Pending</span></div>
+            <div role="gridcell" data-rs-id="153">4</div><div role="gridcell" data-rs-id="154">$201.82</div>
+          </div></div>
+  </main>
+  <script data-rs-id="155">
+    const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const kpi = (label, value, delta) => `
+      <div class="kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__delta">${delta}</div></div>`;
+
+    setTimeout(async () => {
+      const d = await (await fetch("data/dashboard.json")).json();
+      document.getElementById("kpis").innerHTML =
+        kpi("Revenue (30d)", money(d.kpis.revenue), "+12.4% vs last period") +
+        kpi("Orders", d.kpis.orders.toLocaleString("en-US"), "+3.1%") +
+        kpi("Conversion rate", d.kpis.conversion_rate + "%", "+0.4 pp") +
+        kpi("Avg. order value", money(d.kpis.avg_order_value), "-1.2%");
+      setTimeout(() => {
+        document.getElementById("orders").innerHTML = `
+          <div role="row" class="grid-header">
+            <div role="columnheader">Order</div><div role="columnheader">Customer</div><div role="columnheader">Date</div>
+            <div role="columnheader">Status</div><div role="columnheader">Items</div><div role="columnheader">Total</div>
+          </div>
+          ${d.orders.map((o) => `
+          <div role="row" class="grid-row">
+            <div role="gridcell">${o.order_id}</div><div role="gridcell">${o.customer}</div>
+            <div role="gridcell">${fmtDate(o.date)}</div><div role="gridcell"><span class="status">${o.status}</span></div>
+            <div role="gridcell">${o.items}</div><div role="gridcell">${money(o.total)}</div>
+          </div>`).join("")}`;
+      }, 400);
+    }, 300);
+  </script>
+
+
+</body></html>

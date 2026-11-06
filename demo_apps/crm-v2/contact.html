@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Contact · Pipeline CRM</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+  <style>
+    /* "Breaking change" release of the CRM: relabelled fields, no <dl>, activity table became a timeline */
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:4px 24px; }
+    .field-row { padding:8px 0; border-bottom:1px solid var(--line); display:flex; flex-direction:column; }
+    .field-label { color:var(--muted); font-size:13px; }
+    .timeline { list-style:none; margin:0; padding:0; }
+    .timeline-item { display:grid; grid-template-columns:120px 90px 1fr 90px; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center; }
+    .timeline-item p { margin:0; }
+    .timeline .kind, .timeline .result { font-size:12px; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar"><span class="logo">Pipeline CRM</span>
+    <nav><a href="#">Contacts</a><a href="#">Deals</a><a href="#">Reports</a></nav></header>
+  <main id="root"><p class="loading">Loading contact…</p></main>
+  <script>
+    if (!sessionStorage.getItem("crm-session")) {
+      location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
+    }
+    const money = (n) => "€" + n.toLocaleString("de-DE", { minimumFractionDigits: 2 });
+    const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+    let contact;
+    function activityPanel() {
+      const panel = document.getElementById("panel-activity");
+      panel.innerHTML = '<p class="loading">Loading activity…</p>';
+      // lazy-loaded the first time the tab is opened
+      setTimeout(() => {
+        panel.innerHTML = `
+          <ul class="timeline" role="list">${contact.activities.map((a) => `
+            <li class="timeline-item">
+              <time datetime="${a.date}">${fmtDate(a.date)}</time>
+              <span class="kind">${a.type}</span>
+              <p class="title">${a.subject}</p>
+              <span class="result">${a.outcome}</span>
+            </li>`).join("")}
+          </ul>`;
+        panel.dataset.loaded = "1";
+      }, 350);
+    }
+
+    function selectTab(btn) {
+      document.querySelectorAll("[role=tab]").forEach((t) => t.setAttribute("aria-selected", String(t === btn)));
+      document.querySelectorAll("[role=tabpanel]").forEach((p) => (p.hidden = p.id !== btn.getAttribute("aria-controls")));
+      if (btn.getAttribute("aria-controls") === "panel-activity" && !document.getElementById("panel-activity").dataset.loaded) activityPanel();
+    }
+
+    setTimeout(async () => {
+      const id = Number(new URLSearchParams(location.search).get("id") || 1);
+      contact = (await (await fetch("../crm/data/contacts.json")).json()).find((c) => c.id === id);
+      document.title = `${contact.full_name} · Pipeline CRM`;
+      document.getElementById("root").innerHTML = `
+        <div class="crm">
+          <aside class="card profile">
+            <h1 class="profile-name">${contact.full_name}</h1>
+            <p class="profile-title">${contact.job_title} at ${contact.company}</p>
+            <span class="stage">${contact.stage}</span>
+            <div class="field"><label for="lead-score">Lead score</label>
+              <input id="lead-score" name="lead_score" value="${contact.lead_score}" readonly></div>
+          </aside>
+          <section class="card">
+            <div role="tablist" aria-label="Contact sections">
+              <button role="tab" aria-selected="true" aria-controls="panel-overview">Overview</button>
+              <button role="tab" aria-selected="false" aria-controls="panel-activity">Activity</button>
+            </div>
+            <div id="panel-overview" role="tabpanel">
+              <div class="fields">
+                <div class="field-row"><span class="field-label">E-mail address</span><span class="field-value"><a href="mailto:${contact.email}">${contact.email}</a></span></div>
+                <div class="field-row"><span class="field-label">Mobile</span><span class="field-value">${contact.phone}</span></div>
+                <div class="field-row"><span class="field-label">Organization</span><span class="field-value">${contact.company}</span></div>
+                <div class="field-row"><span class="field-label">Position</span><span class="field-value">${contact.job_title}</span></div>
+                <div class="field-row"><span class="field-label">Deal size</span><span class="field-value">${money(contact.deal_value)}</span></div>
+                <div class="field-row"><span class="field-label">Account owner</span><span class="field-value">${contact.owner}</span></div>
+                <div class="field-row"><span class="field-label">Created on</span><span class="field-value">${fmtDate(contact.created_at)}</span></div>
+              </div>
+            </div>
+            <div id="panel-activity" role="tabpanel" hidden></div>
+          </section>
+        </div>`;
+      document.querySelectorAll("[role=tab]").forEach((b) => b.addEventListener("click", () => selectTab(b)));
+    }, 300);
+  </script>
+</body>
+</html>

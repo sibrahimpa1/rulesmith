@@ -1,0 +1,21 @@
+name: ops_dashboard
+description: Store KPIs and recent orders
+entities:
+  - name: kpis
+    kind: single
+    fields:
+      - {name: revenue, component: money, description: Revenue over the last 30 days}
+      - {name: orders, type: integer}
+      - {name: conversion_rate, component: percentage}
+      - {name: avg_order_value, component: money}
+  - name: orders
+    kind: list
+    key: order_id
+    synonyms: [recent orders]
+    fields:
+      - {name: order_id, type: string}
+      - {name: customer, type: string}
+      - {name: date, component: date}
+      - {name: status, type: string}
+      - {name: items, type: integer}
+      - {name: total, component: money}

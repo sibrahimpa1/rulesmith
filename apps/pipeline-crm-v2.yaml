@@ -1,0 +1,15 @@
+# The CRM after a "breaking" release: fields relabelled (Email -> E-mail address, Phone -> Mobile, ...),
+# the <dl> became generic divs and the activity table became a timeline list. Same data.
+name: pipeline-crm-v2
+description: Pipeline CRM after the contact-page redesign
+base_url: "{demo}/crm-v2"
+pages:
+  - id: contact
+    url: "{base_url}/contact.html?id=1"
+    schema: ../schemas/crm_contact.yaml
+    ground_truth: ../demo_apps/ground_truth/crm-contact.json
+    steps:
+      - {type: fill, selector: {css: "#username"}, value: "${CRM_USER:-demo}", description: login username}
+      - {type: fill, selector: {css: "#password"}, value: "${CRM_PASSWORD:-demo}", description: login password}
+      - {type: click, selector: {css: "button[type=submit]"}, description: sign in}
+      - {type: wait, selector: {css: ".profile-name"}, description: contact page rendered}

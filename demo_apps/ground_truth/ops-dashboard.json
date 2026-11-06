@@ -1,0 +1,130 @@
+{
+ "kpis": {
+  "revenue": 48210.5,
+  "orders": 1284,
+  "conversion_rate": 3.2,
+  "avg_order_value": 37.55
+ },
+ "orders": [
+  {
+   "order_id": "#10250",
+   "customer": "Mia Novak",
+   "date": "2026-11-05",
+   "status": "Paid",
+   "items": 1,
+   "total": 35.0
+  },
+  {
+   "order_id": "#10249",
+   "customer": "Luka Horvat",
+   "date": "2026-11-05",
+   "status": "Refunded",
+   "items": 3,
+   "total": 754.13
+  },
+  {
+   "order_id": "#10248",
+   "customer": "Ema Kovač",
+   "date": "2026-11-04",
+   "status": "Shipped",
+   "items": 5,
+   "total": 573.26
+  },
+  {
+   "order_id": "#10247",
+   "customer": "Ivan Babić",
+   "date": "2026-11-04",
+   "status": "Delivered",
+   "items": 2,
+   "total": 392.39
+  },
+  {
+   "order_id": "#10246",
+   "customer": "Sara Jurić",
+   "date": "2026-11-03",
+   "status": "Pending",
+   "items": 4,
+   "total": 211.52
+  },
+  {
+   "order_id": "#10245",
+   "customer": "Noah Berg",
+   "date": "2026-11-03",
+   "status": "Paid",
+   "items": 1,
+   "total": 930.65
+  },
+  {
+   "order_id": "#10244",
+   "customer": "Ana Šimić",
+   "date": "2026-11-02",
+   "status": "Refunded",
+   "items": 3,
+   "total": 749.78
+  },
+  {
+   "order_id": "#10243",
+   "customer": "Mia Novak",
+   "date": "2026-11-02",
+   "status": "Shipped",
+   "items": 5,
+   "total": 568.91
+  },
+  {
+   "order_id": "#10242",
+   "customer": "Luka Horvat",
+   "date": "2026-11-01",
+   "status": "Delivered",
+   "items": 2,
+   "total": 387.04
+  },
+  {
+   "order_id": "#10241",
+   "customer": "Ema Kovač",
+   "date": "2026-11-01",
+   "status": "Pending",
+   "items": 4,
+   "total": 206.17
+  },
+  {
+   "order_id": "#10240",
+   "customer": "Ivan Babić",
+   "date": "2026-10-31",
+   "status": "Paid",
+   "items": 1,
+   "total": 925.3
+  },
+  {
+   "order_id": "#10239",
+   "customer": "Sara Jurić",
+   "date": "2026-10-31",
+   "status": "Refunded",
+   "items": 3,
+   "total": 744.43
+  },
+  {
+   "order_id": "#10238",
+   "customer": "Noah Berg",
+   "date": "2026-10-30",
+   "status": "Shipped",
+   "items": 5,
+   "total": 563.56
+  },
+  {
+   "order_id": "#10237",
+   "customer": "Ana Šimić",
+   "date": "2026-10-30",
+   "status": "Delivered",
+   "items": 2,
+   "total": 382.69
+  },
+  {
+   "order_id": "#10236",
+   "customer": "Mia Novak",
+   "date": "2026-10-29",
+   "status": "Pending",
+   "items": 4,
+   "total": 201.82
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+name: northwind-ops
+description: Operations dashboard with KPI tiles and an ARIA grid of orders (no <table>)
+base_url: "{demo}/ops"
+pages:
+  - id: dashboard
+    url: "{base_url}/index.html"
+    schema: ../schemas/ops_dashboard.yaml
+    ground_truth: ../demo_apps/ground_truth/ops-dashboard.json

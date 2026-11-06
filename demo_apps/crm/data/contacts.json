@@ -1,0 +1,155 @@
+[
+ {
+  "id": 1,
+  "full_name": "Amelia Hart",
+  "job_title": "VP Operations",
+  "company": "Fjord Logistics",
+  "email": "amelia@fjord.example",
+  "phone": "+387 61 211 407",
+  "owner": "Senka I.",
+  "stage": "Negotiation",
+  "deal_value": 48500,
+  "created_at": "2026-03-31",
+  "lead_score": 82,
+  "activities": [
+   {
+    "date": "2026-04-02",
+    "type": "Call",
+    "subject": "Intro call",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-04-07",
+    "type": "Email",
+    "subject": "Sent pricing deck",
+    "outcome": "No reply"
+   },
+   {
+    "date": "2026-04-12",
+    "type": "Meeting",
+    "subject": "On-site workshop",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-04-17",
+    "type": "Demo",
+    "subject": "Product demo for ops team",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-04-22",
+    "type": "Email",
+    "subject": "Follow-up on security review",
+    "outcome": "Pending"
+   },
+   {
+    "date": "2026-04-27",
+    "type": "Call",
+    "subject": "Contract terms",
+    "outcome": "Pending"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "full_name": "Jonas Weber",
+  "job_title": "Head of IT",
+  "company": "Kestrel Bank",
+  "email": "jonas@kestrel.example",
+  "phone": "+387 61 222 414",
+  "owner": "Marko D.",
+  "stage": "Qualified",
+  "deal_value": 120000,
+  "created_at": "2026-04-17",
+  "lead_score": 67,
+  "activities": [
+   {
+    "date": "2026-04-19",
+    "type": "Call",
+    "subject": "Intro call",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-04-24",
+    "type": "Email",
+    "subject": "Sent pricing deck",
+    "outcome": "No reply"
+   },
+   {
+    "date": "2026-04-29",
+    "type": "Meeting",
+    "subject": "On-site workshop",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-05-04",
+    "type": "Demo",
+    "subject": "Product demo for ops team",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-05-09",
+    "type": "Email",
+    "subject": "Follow-up on security review",
+    "outcome": "Pending"
+   },
+   {
+    "date": "2026-05-14",
+    "type": "Call",
+    "subject": "Contract terms",
+    "outcome": "Pending"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "full_name": "Lina Petrović",
+  "job_title": "Procurement Lead",
+  "company": "Adriatic Foods",
+  "email": "lina@adriatic.example",
+  "phone": "+387 61 233 421",
+  "owner": "Senka I.",
+  "stage": "Proposal",
+  "deal_value": 23750,
+  "created_at": "2026-05-04",
+  "lead_score": 91,
+  "activities": [
+   {
+    "date": "2026-05-06",
+    "type": "Call",
+    "subject": "Intro call",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-05-11",
+    "type": "Email",
+    "subject": "Sent pricing deck",
+    "outcome": "No reply"
+   },
+   {
+    "date": "2026-05-16",
+    "type": "Meeting",
+    "subject": "On-site workshop",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-05-21",
+    "type": "Demo",
+    "subject": "Product demo for ops team",
+    "outcome": "Positive"
+   },
+   {
+    "date": "2026-05-26",
+    "type": "Email",
+    "subject": "Follow-up on security review",
+    "outcome": "Pending"
+   },
+   {
+    "date": "2026-05-31",
+    "type": "Call",
+    "subject": "Contract terms",
+    "outcome": "Pending"
+   }
+  ]
+ }
+]

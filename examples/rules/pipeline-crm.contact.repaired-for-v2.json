@@ -1,0 +1,769 @@
+{
+  "format": "rulesmith/v1",
+  "app": "pipeline-crm",
+  "name": "contact",
+  "version": 1,
+  "description": "CRM contact record and its activity timeline",
+  "generator": {
+    "engine": "heuristic",
+    "rulesmith": "0.1.0",
+    "at": "2026-11-06T13:08:39.782402Z",
+    "repaired": true,
+    "notes": []
+  },
+  "start_page": "contact",
+  "pages": [
+    {
+      "id": "contact",
+      "url": "http://127.0.0.1:8640/demo/crm/contact.html?id=1",
+      "page_type": "detail",
+      "actions": [
+        {
+          "type": "fill",
+          "selector": {
+            "css": "#username",
+            "attr": "text"
+          },
+          "value": "${CRM_USER:-demo}",
+          "timeout_ms": 10000,
+          "optional": false,
+          "description": "login username"
+        },
+        {
+          "type": "fill",
+          "selector": {
+            "css": "#password",
+            "attr": "text"
+          },
+          "value": "${CRM_PASSWORD:-demo}",
+          "timeout_ms": 10000,
+          "optional": false,
+          "description": "login password"
+        },
+        {
+          "type": "click",
+          "selector": {
+            "css": "button[type=submit]",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "optional": false,
+          "description": "sign in"
+        },
+        {
+          "type": "wait",
+          "selector": {
+            "css": ".profile-name",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "optional": false,
+          "description": "contact page rendered"
+        },
+        {
+          "type": "click",
+          "selector": {
+            "xpath": "//*[@role=\"tab\"][normalize-space(.)=\"Activity\"]",
+            "attr": "text",
+            "strategy": "aria"
+          },
+          "timeout_ms": 10000,
+          "optional": false,
+          "description": "open the 'Activity' tab"
+        }
+      ],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "h1.profile-name",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        },
+        {
+          "type": "selector",
+          "selector": {
+            "css": "li.timeline-item",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "contact",
+          "kind": "single",
+          "fields": [
+            {
+              "name": "full_name",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "h1.profile-name",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": "h1",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "css": ".profile-name",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "Amelia Hart"
+                ],
+                "raw_samples": [
+                  "Amelia Hart"
+                ]
+              }
+            },
+            {
+              "name": "job_title",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Position\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[4]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "VP Operations"
+                ],
+                "raw_samples": [
+                  "VP Operations"
+                ]
+              }
+            },
+            {
+              "name": "company",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Organization\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[3]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "Fjord Logistics"
+                ],
+                "raw_samples": [
+                  "Fjord Logistics"
+                ]
+              }
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"E-mail address\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "css": "span.field-value",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".field-value",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                },
+                {
+                  "op": "strip_prefix",
+                  "prefix": "mailto:"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "email",
+                "distinct": 1,
+                "samples": [
+                  "amelia@fjord.example"
+                ],
+                "raw_samples": [
+                  "amelia@fjord.example"
+                ]
+              }
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Mobile\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[2]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 1,
+                "samples": [
+                  "+387 61 211 407"
+                ],
+                "raw_samples": [
+                  "+387 61 211 407"
+                ]
+              }
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "description": "Sales rep who owns the contact",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Account owner\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[6]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "Senka I."
+                ],
+                "raw_samples": [
+                  "Senka I."
+                ]
+              }
+            },
+            {
+              "name": "stage",
+              "type": "string",
+              "description": "Pipeline stage",
+              "selectors": [
+                {
+                  "css": "span.stage",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".stage",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "/html/body/main/div/aside/span",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "Negotiation"
+                ],
+                "raw_samples": [
+                  "Negotiation"
+                ]
+              }
+            },
+            {
+              "name": "deal_value",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Deal size\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[5]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 1,
+                "samples": [
+                  "48500.0"
+                ],
+                "raw_samples": [
+                  "€48.500,00"
+                ]
+              }
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Created on\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/div/section/div[2]/div/div[7]/span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_date",
+                  "dayfirst": true
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "date",
+                "distinct": 1,
+                "samples": [
+                  "2026-03-31"
+                ],
+                "raw_samples": [
+                  "31 Mar 2026"
+                ]
+              }
+            },
+            {
+              "name": "lead_score",
+              "type": "integer",
+              "selectors": [
+                {
+                  "css": "input[name=\"lead_score\"]",
+                  "attr": "value",
+                  "stability": 0.95,
+                  "strategy": "name"
+                },
+                {
+                  "xpath": "//*[@id=//label[normalize-space(.)=\"Lead score\"]/@for]",
+                  "attr": "value",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "css": "#lead-score",
+                  "attr": "value",
+                  "stability": 0.85,
+                  "strategy": "id"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.99,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "integer",
+                "distinct": 1,
+                "samples": [
+                  "82"
+                ],
+                "raw_samples": [
+                  "82"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "activities",
+          "kind": "list",
+          "container": {
+            "selectors": [
+              {
+                "css": "li.timeline-item",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "class"
+              },
+              {
+                "css": "#panel-activity > ul > li",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "ancestor-anchor"
+              },
+              {
+                "css": "ul.timeline > li",
+                "attr": "text",
+                "stability": 0.75,
+                "strategy": "parent-anchor"
+              }
+            ]
+          },
+          "fields": [
+            {
+              "name": "date",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "selectors": [
+                {
+                  "css": "time[datetime]",
+                  "attr": "datetime",
+                  "stability": 0.6,
+                  "strategy": "attr-presence"
+                },
+                {
+                  "css": "time",
+                  "attr": "datetime",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "./time",
+                  "attr": "datetime",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_date",
+                  "dayfirst": false
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.92,
+              "profile": {
+                "records": 6,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "date",
+                "distinct": 6,
+                "samples": [
+                  "2026-04-02",
+                  "2026-04-07",
+                  "2026-04-12",
+                  "2026-04-17",
+                  "2026-04-22",
+                  "2026-04-27"
+                ],
+                "raw_samples": [
+                  "2 Apr 2026",
+                  "7 Apr 2026",
+                  "12 Apr 2026",
+                  "17 Apr 2026",
+                  "22 Apr 2026",
+                  "27 Apr 2026"
+                ]
+              }
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "span.kind",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".kind",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./span[1]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 6,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 4,
+                "samples": [
+                  "Call",
+                  "Email",
+                  "Meeting",
+                  "Demo"
+                ],
+                "raw_samples": [
+                  "Call",
+                  "Email",
+                  "Meeting",
+                  "Demo"
+                ]
+              }
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "p.title",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": "p",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "css": ".title",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 6,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 6,
+                "samples": [
+                  "Intro call",
+                  "Sent pricing deck",
+                  "On-site workshop",
+                  "Product demo for ops team",
+                  "Follow-up on security review",
+                  "Contract terms"
+                ],
+                "raw_samples": [
+                  "Intro call",
+                  "Sent pricing deck",
+                  "On-site workshop",
+                  "Product demo for ops team",
+                  "Follow-up on security review",
+                  "Contract terms"
+                ]
+              }
+            },
+            {
+              "name": "outcome",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "span.result",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".result",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 6,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 3,
+                "samples": [
+                  "Positive",
+                  "No reply",
+                  "Pending"
+                ],
+                "raw_samples": [
+                  "Positive",
+                  "No reply",
+                  "Pending"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

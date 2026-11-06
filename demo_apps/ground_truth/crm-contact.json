@@ -1,0 +1,52 @@
+{
+ "contact": {
+  "full_name": "Amelia Hart",
+  "job_title": "VP Operations",
+  "company": "Fjord Logistics",
+  "email": "amelia@fjord.example",
+  "phone": "+387 61 211 407",
+  "owner": "Senka I.",
+  "stage": "Negotiation",
+  "deal_value": 48500,
+  "created_at": "2026-03-31",
+  "lead_score": 82
+ },
+ "activities": [
+  {
+   "date": "2026-04-02",
+   "type": "Call",
+   "subject": "Intro call",
+   "outcome": "Positive"
+  },
+  {
+   "date": "2026-04-07",
+   "type": "Email",
+   "subject": "Sent pricing deck",
+   "outcome": "No reply"
+  },
+  {
+   "date": "2026-04-12",
+   "type": "Meeting",
+   "subject": "On-site workshop",
+   "outcome": "Positive"
+  },
+  {
+   "date": "2026-04-17",
+   "type": "Demo",
+   "subject": "Product demo for ops team",
+   "outcome": "Positive"
+  },
+  {
+   "date": "2026-04-22",
+   "type": "Email",
+   "subject": "Follow-up on security review",
+   "outcome": "Pending"
+  },
+  {
+   "date": "2026-04-27",
+   "type": "Call",
+   "subject": "Contract terms",
+   "outcome": "Pending"
+  }
+ ]
+}

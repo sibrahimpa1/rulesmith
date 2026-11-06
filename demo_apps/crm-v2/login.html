@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sign in · Pipeline CRM</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <form class="card login" id="login">
+    <h1>Pipeline CRM</h1>
+    <p style="color:var(--muted)">Demo app — sign in with <b>demo</b> / <b>demo</b>.</p>
+    <label for="username">Username</label><input id="username" name="username" autocomplete="username">
+    <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password">
+    <p id="error" style="color:#b42318" hidden>Wrong username or password.</p>
+    <p><button class="btn btn-primary" type="submit">Sign in</button></p>
+  </form>
+  <script>
+    document.getElementById("login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const ok = username.value === "demo" && password.value === "demo";
+      if (!ok) { document.getElementById("error").hidden = false; return; }
+      sessionStorage.setItem("crm-session", "demo-session");
+      const next = new URLSearchParams(location.search).get("next") || "contact.html?id=1";
+      setTimeout(() => location.assign(next), 150);
+    });
+  </script>
+</body>
+</html>

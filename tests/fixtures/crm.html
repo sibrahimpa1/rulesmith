@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <title>Amelia Hart · Pipeline CRM</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <header class="topbar" data-rs-id="1"><span class="logo" data-rs-id="2">Pipeline CRM</span>
+    <nav data-rs-id="3"><a href="#" data-rs-id="4">Contacts</a><a href="#" data-rs-id="5">Deals</a><a href="#" data-rs-id="6">Reports</a></nav></header>
+  <main id="root" data-rs-id="7">
+        <div class="crm" data-rs-id="8">
+          <aside class="card profile" data-rs-id="9">
+            <h1 class="profile-name" data-rs-id="10">Amelia Hart</h1>
+            <p class="profile-title" data-rs-id="11">VP Operations at Fjord Logistics</p>
+            <span class="stage" data-rs-id="12">Negotiation</span>
+            <div class="field" data-rs-id="13"><label for="lead-score" data-rs-id="14">Lead score</label>
+              <input id="lead-score" name="lead_score" value="82" readonly="" data-rs-id="15"></div>
+          </aside>
+          <section class="card" data-rs-id="16">
+            <div role="tablist" aria-label="Contact sections" data-rs-id="17">
+              <button role="tab" aria-selected="false" aria-controls="panel-overview" data-rs-id="18">Overview</button>
+              <button role="tab" aria-selected="true" aria-controls="panel-activity" data-rs-id="19">Activity</button>
+            </div>
+            <div id="panel-overview" role="tabpanel" hidden="" data-rs-id="20">
+              <dl class="details" data-rs-id="21">
+                <div class="row" data-rs-id="22"><dt data-rs-id="23">Email</dt><dd data-rs-id="24"><a href="mailto:amelia@fjord.example" data-rs-id="25">amelia@fjord.example</a></dd></div>
+                <div class="row" data-rs-id="26"><dt data-rs-id="27">Phone</dt><dd data-rs-id="28">+387 61 211 407</dd></div>
+                <div class="row" data-rs-id="29"><dt data-rs-id="30">Company</dt><dd data-rs-id="31">Fjord Logistics</dd></div>
+                <div class="row" data-rs-id="32"><dt data-rs-id="33">Job title</dt><dd data-rs-id="34">VP Operations</dd></div>
+                <div class="row" data-rs-id="35"><dt data-rs-id="36">Deal value</dt><dd data-rs-id="37">€48.500,00</dd></div>
+                <div class="row" data-rs-id="38"><dt data-rs-id="39">Owner</dt><dd data-rs-id="40">Senka I.</dd></div>
+                <div class="row" data-rs-id="41"><dt data-rs-id="42">Created</dt><dd data-rs-id="43">31 Mar 2026</dd></div>
+              </dl>
+            </div>
+            <div id="panel-activity" role="tabpanel" data-loaded="1" data-rs-id="44">
+          <table class="activity" data-rs-id="45">
+            <thead data-rs-id="46"><tr data-rs-id="47"><th data-rs-id="48">Date</th><th data-rs-id="49">Type</th><th data-rs-id="50">Subject</th><th data-rs-id="51">Outcome</th></tr></thead>
+            <tbody data-rs-id="52">
+              <tr data-rs-id="53"><td data-rs-id="54">2 Apr 2026</td><td data-rs-id="55">Call</td><td data-rs-id="56">Intro call</td><td data-rs-id="57">Positive</td></tr>
+              <tr data-rs-id="58"><td data-rs-id="59">7 Apr 2026</td><td data-rs-id="60">Email</td><td data-rs-id="61">Sent pricing deck</td><td data-rs-id="62">No reply</td></tr>
+              <tr data-rs-id="63"><td data-rs-id="64">12 Apr 2026</td><td data-rs-id="65">Meeting</td><td data-rs-id="66">On-site workshop</td><td data-rs-id="67">Positive</td></tr>
+              <tr data-rs-id="68"><td data-rs-id="69">17 Apr 2026</td><td data-rs-id="70">Demo</td><td data-rs-id="71">Product demo for ops team</td><td data-rs-id="72">Positive</td></tr>
+              <tr data-rs-id="73"><td data-rs-id="74">22 Apr 2026</td><td data-rs-id="75">Email</td><td data-rs-id="76">Follow-up on security review</td><td data-rs-id="77">Pending</td></tr>
+              <tr data-rs-id="78"><td data-rs-id="79">27 Apr 2026</td><td data-rs-id="80">Call</td><td data-rs-id="81">Contract terms</td><td data-rs-id="82">Pending</td></tr>
+            </tbody>
+          </table></div>
+          </section>
+        </div></main>
+  <script data-rs-id="83">
+    if (!sessionStorage.getItem("crm-session")) {
+      location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search));
+    }
+    const money = (n) => "€" + n.toLocaleString("de-DE", { minimumFractionDigits: 2 });
+    const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+    let contact;
+    function activityPanel() {
+      const panel = document.getElementById("panel-activity");
+      panel.innerHTML = '<p class="loading">Loading activity…</p>';
+      // lazy-loaded the first time the tab is opened
+      setTimeout(() => {
+        panel.innerHTML = `
+          <table class="activity">
+            <thead><tr><th>Date</th><th>Type</th><th>Subject</th><th>Outcome</th></tr></thead>
+            <tbody>${contact.activities.map((a) => `
+              <tr><td>${fmtDate(a.date)}</td><td>${a.type}</td><td>${a.subject}</td><td>${a.outcome}</td></tr>`).join("")}
+            </tbody>
+          </table>`;
+        panel.dataset.loaded = "1";
+      }, 350);
+    }
+
+    function selectTab(btn) {
+      document.querySelectorAll("[role=tab]").forEach((t) => t.setAttribute("aria-selected", String(t === btn)));
+      document.querySelectorAll("[role=tabpanel]").forEach((p) => (p.hidden = p.id !== btn.getAttribute("aria-controls")));
+      if (btn.getAttribute("aria-controls") === "panel-activity" && !document.getElementById("panel-activity").dataset.loaded) activityPanel();
+    }
+
+    setTimeout(async () => {
+      const id = Number(new URLSearchParams(location.search).get("id") || 1);
+      contact = (await (await fetch("data/contacts.json")).json()).find((c) => c.id === id);
+      document.title = `${contact.full_name} · Pipeline CRM`;
+      document.getElementById("root").innerHTML = `
+        <div class="crm">
+          <aside class="card profile">
+            <h1 class="profile-name">${contact.full_name}</h1>
+            <p class="profile-title">${contact.job_title} at ${contact.company}</p>
+            <span class="stage">${contact.stage}</span>
+            <div class="field"><label for="lead-score">Lead score</label>
+              <input id="lead-score" name="lead_score" value="${contact.lead_score}" readonly></div>
+          </aside>
+          <section class="card">
+            <div role="tablist" aria-label="Contact sections">
+              <button role="tab" aria-selected="true" aria-controls="panel-overview">Overview</button>
+              <button role="tab" aria-selected="false" aria-controls="panel-activity">Activity</button>
+            </div>
+            <div id="panel-overview" role="tabpanel">
+              <dl class="details">
+                <div class="row"><dt>Email</dt><dd><a href="mailto:${contact.email}">${contact.email}</a></dd></div>
+                <div class="row"><dt>Phone</dt><dd>${contact.phone}</dd></div>
+                <div class="row"><dt>Company</dt><dd>${contact.company}</dd></div>
+                <div class="row"><dt>Job title</dt><dd>${contact.job_title}</dd></div>
+                <div class="row"><dt>Deal value</dt><dd>${money(contact.deal_value)}</dd></div>
+                <div class="row"><dt>Owner</dt><dd>${contact.owner}</dd></div>
+                <div class="row"><dt>Created</dt><dd>${fmtDate(contact.created_at)}</dd></div>
+              </dl>
+            </div>
+            <div id="panel-activity" role="tabpanel" hidden></div>
+          </section>
+        </div>`;
+      document.querySelectorAll("[role=tab]").forEach((b) => b.addEventListener("click", () => selectTab(b)));
+    }, 300);
+  </script>
+
+
+</body></html>

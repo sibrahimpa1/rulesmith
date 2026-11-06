@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Ops dashboard · Northwind Gear</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <header class="topbar"><span class="logo">Northwind Ops</span>
+    <nav><a href="#">Overview</a><a href="#">Orders</a><a href="#">Inventory</a></nav></header>
+  <main>
+    <h1>Store overview</h1>
+    <section class="kpis" id="kpis"></section>
+    <h2 style="font-size:17px">Recent orders</h2>
+    <!-- ARIA grid built from divs (no <table>), rendered after an async fetch -->
+    <div class="grid" role="grid" aria-label="Recent orders" id="orders"><p class="loading" style="padding:16px">Loading…</p></div>
+  </main>
+  <script>
+    const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    const kpi = (label, value, delta) => `
+      <div class="kpi"><div class="kpi__label">${label}</div><div class="kpi__value">${value}</div><div class="kpi__delta">${delta}</div></div>`;
+
+    setTimeout(async () => {
+      const d = await (await fetch("data/dashboard.json")).json();
+      document.getElementById("kpis").innerHTML =
+        kpi("Revenue (30d)", money(d.kpis.revenue), "+12.4% vs last period") +
+        kpi("Orders", d.kpis.orders.toLocaleString("en-US"), "+3.1%") +
+        kpi("Conversion rate", d.kpis.conversion_rate + "%", "+0.4 pp") +
+        kpi("Avg. order value", money(d.kpis.avg_order_value), "-1.2%");
+      setTimeout(() => {
+        document.getElementById("orders").innerHTML = `
+          <div role="row" class="grid-header">
+            <div role="columnheader">Order</div><div role="columnheader">Customer</div><div role="columnheader">Date</div>
+            <div role="columnheader">Status</div><div role="columnheader">Items</div><div role="columnheader">Total</div>
+          </div>
+          ${d.orders.map((o) => `
+          <div role="row" class="grid-row">
+            <div role="gridcell">${o.order_id}</div><div role="gridcell">${o.customer}</div>
+            <div role="gridcell">${fmtDate(o.date)}</div><div role="gridcell"><span class="status">${o.status}</span></div>
+            <div role="gridcell">${o.items}</div><div role="gridcell">${money(o.total)}</div>
+          </div>`).join("")}`;
+      }, 400);
+    }, 300);
+  </script>
+</body>
+</html>

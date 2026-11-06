@@ -1,0 +1,116 @@
+{
+  "engine": "heuristic",
+  "model": null,
+  "rows": [
+    {
+      "scenario": "generate",
+      "app": "northwind-ops",
+      "page": "dashboard",
+      "engine": "heuristic",
+      "fields": 10,
+      "records": 16,
+      "before": 1.0,
+      "after": 1.0,
+      "repair_steps": 0,
+      "seconds": 3.7,
+      "notes": []
+    },
+    {
+      "scenario": "generate",
+      "app": "northwind-shop",
+      "page": "catalog",
+      "engine": "heuristic",
+      "fields": 8,
+      "records": 24,
+      "before": 1.0,
+      "after": 1.0,
+      "repair_steps": 0,
+      "seconds": 12.6,
+      "notes": []
+    },
+    {
+      "scenario": "generate",
+      "app": "northwind-shop",
+      "page": "product",
+      "engine": "heuristic",
+      "fields": 7,
+      "records": 1,
+      "before": 1.0,
+      "after": 1.0,
+      "repair_steps": 0,
+      "seconds": 3.4,
+      "notes": []
+    },
+    {
+      "scenario": "generate",
+      "app": "pipeline-crm",
+      "page": "contact",
+      "engine": "heuristic",
+      "fields": 14,
+      "records": 7,
+      "before": 1.0,
+      "after": 1.0,
+      "repair_steps": 0,
+      "seconds": 7.8,
+      "notes": []
+    },
+    {
+      "scenario": "drift (labels)",
+      "app": "northwind-shop-v2",
+      "page": "catalog",
+      "engine": "heuristic",
+      "fields": 8,
+      "records": 24,
+      "before": 0.0,
+      "after": 1.0,
+      "repair_steps": 10,
+      "seconds": 21.5,
+      "notes": []
+    },
+    {
+      "scenario": "drift (no labels)",
+      "app": "northwind-shop-v2",
+      "page": "catalog",
+      "engine": "heuristic",
+      "fields": 8,
+      "records": 24,
+      "before": 0.0,
+      "after": 1.0,
+      "repair_steps": 10,
+      "seconds": 21.7,
+      "notes": []
+    },
+    {
+      "scenario": "drift (labels)",
+      "app": "pipeline-crm-v2",
+      "page": "contact",
+      "engine": "heuristic",
+      "fields": 14,
+      "records": 7,
+      "before": 0.2143,
+      "after": 1.0,
+      "repair_steps": 12,
+      "seconds": 20.8,
+      "notes": []
+    },
+    {
+      "scenario": "drift (no labels)",
+      "app": "pipeline-crm-v2",
+      "page": "contact",
+      "engine": "heuristic",
+      "fields": 14,
+      "records": 7,
+      "before": 0.2143,
+      "after": 1.0,
+      "repair_steps": 12,
+      "seconds": 20.9,
+      "notes": []
+    }
+  ],
+  "summary": {
+    "generate_before": 1.0,
+    "generate_after": 1.0,
+    "drift_before": 0.1071,
+    "drift_after": 1.0
+  }
+}

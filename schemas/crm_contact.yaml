@@ -1,0 +1,23 @@
+name: crm_contact
+description: CRM contact record and its activity timeline
+entities:
+  - name: contact
+    kind: single
+    fields:
+      - {name: full_name, type: string}
+      - {name: job_title, type: string}
+      - {name: company, type: string}
+      - {name: email, component: email}
+      - {name: phone, component: phone}
+      - {name: owner, type: string, description: Sales rep who owns the contact}
+      - {name: stage, type: string, description: Pipeline stage}
+      - {name: deal_value, component: money}
+      - {name: created_at, component: date}
+      - {name: lead_score, type: integer}
+  - name: activities
+    kind: list
+    fields:
+      - {name: date, component: date}
+      - {name: type, type: string}
+      - {name: subject, type: string}
+      - {name: outcome, type: string}

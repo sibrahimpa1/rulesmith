@@ -1,0 +1,13 @@
+name: northwind-shop
+description: Northwind Gear storefront (JS-rendered catalogue with client-side pagination + product pages)
+base_url: "{demo}/shop"
+pages:
+  - id: catalog
+    url: "{base_url}/index.html"
+    schema: ../schemas/northwind_catalog.yaml
+    ground_truth: ../demo_apps/ground_truth/shop-catalog.json
+    explore: {max_pages: 10, follow_detail: true}
+  - id: product
+    url: "{base_url}/product.html?id=1"
+    schema: ../schemas/northwind_product.yaml
+    ground_truth: ../demo_apps/ground_truth/shop-product.json

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Northwind Gear · Outdoor catalogue</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+</head>
+<body>
+  <header class="topbar"><span class="logo">Northwind Gear</span>
+    <nav><a href="index.html">Catalogue</a><a href="#">Stores</a><a href="#">Help</a></nav></header>
+  <main>
+    <h1>Outdoor gear</h1>
+    <p class="loading" id="loading">Loading products…</p>
+    <!-- Products are rendered client-side from data/products.json -->
+    <div class="product-grid" data-testid="product-grid" id="grid"></div>
+    <nav class="pagination" aria-label="Pagination">
+      <button class="btn pagination__prev" type="button">Previous</button>
+      <span class="pagination__status"></span>
+      <button class="btn pagination__next" type="button" rel="next">Next</button>
+    </nav>
+  </main>
+  <script>
+    const PER_PAGE = 8;
+    let page = 1, products = [];
+    const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const stars = (r) => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
+
+    function card(p) {
+      return `
+      <article class="product-card" data-testid="product-card" data-sku="${p.sku}">
+        <a class="product-card__thumb" href="product.html?id=${p.id}" aria-hidden="true" tabindex="-1"></a>
+        <h2 class="product-card__title"><a href="product.html?id=${p.id}">${p.name}</a></h2>
+        <span class="product-card__category">${p.category}</span>
+        <div class="product-card__rating" aria-label="Rated ${p.rating} out of 5">${stars(p.rating)}
+          <span class="count">(${p.reviews})</span></div>
+        <p class="product-card__price">${p.old_price ? `<span class="price-old">${money(p.old_price)}</span>` : ""}<span class="price">${money(p.price)}</span></p>
+        <span class="badge ${p.in_stock ? "" : "badge--out"}">${p.in_stock ? "In stock" : "Out of stock"}</span>
+        <button class="btn add-to-cart" type="button">Add to cart</button>
+      </article>`;
+    }
+
+    function render() {
+      const pages = Math.ceil(products.length / PER_PAGE);
+      document.getElementById("grid").innerHTML =
+        products.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(card).join("");
+      document.querySelector(".pagination__status").textContent = `Page ${page} of ${pages}`;
+      document.querySelector(".pagination__prev").disabled = page === 1;
+      document.querySelector(".pagination__next").disabled = page === pages;
+    }
+
+    document.querySelector(".pagination__next").addEventListener("click", () => {
+      // simulate a network round-trip on page change
+      document.getElementById("grid").innerHTML = "";
+      setTimeout(() => { page += 1; render(); }, 250);
+    });
+    document.querySelector(".pagination__prev").addEventListener("click", () => {
+      document.getElementById("grid").innerHTML = "";
+      setTimeout(() => { page -= 1; render(); }, 250);
+    });
+
+    // JS-rendered content: nothing is in the initial HTML
+    setTimeout(async () => {
+      products = await (await fetch("data/products.json")).json();
+      document.getElementById("loading").remove();
+      render();
+    }, 400);
+  </script>
+</body>
+</html>

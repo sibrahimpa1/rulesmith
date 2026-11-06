@@ -1,0 +1,885 @@
+{
+  "$defs": {
+    "AbsoluteUrl": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "absolute_url",
+          "default": "absolute_url",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "title": "AbsoluteUrl",
+      "type": "object"
+    },
+    "Action": {
+      "additionalProperties": false,
+      "description": "A browser step run before extraction (login, open a tab, accept a dialog...).",
+      "properties": {
+        "type": {
+          "enum": [
+            "goto",
+            "click",
+            "fill",
+            "press",
+            "select",
+            "wait",
+            "scroll"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Selector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Text to type / key to press / option / URL. '${ENV_VAR}' is expanded at run time.",
+          "title": "Value"
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Container": {
+      "additionalProperties": false,
+      "properties": {
+        "selectors": {
+          "items": {
+            "$ref": "#/$defs/Selector"
+          },
+          "minItems": 1,
+          "title": "Selectors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "selectors"
+      ],
+      "title": "Container",
+      "type": "object"
+    },
+    "Default": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "default",
+          "default": "default",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "title": "Default",
+      "type": "object"
+    },
+    "DetailRelation": {
+      "additionalProperties": false,
+      "description": "Follow each item's link field and extract the linked page with another page rule.",
+      "properties": {
+        "link_field": {
+          "title": "Link Field",
+          "type": "string"
+        },
+        "page": {
+          "description": "id of the page rule used for the linked pages",
+          "title": "Page",
+          "type": "string"
+        },
+        "max_items": {
+          "default": 25,
+          "minimum": 1,
+          "title": "Max Items",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "link_field",
+        "page"
+      ],
+      "title": "DetailRelation",
+      "type": "object"
+    },
+    "EntityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "single",
+            "list"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "container": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Container"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Repeated item element for 'list' entities (optional scope for 'single')."
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Field that uniquely identifies a record (dedupe/alignment).",
+          "title": "Key"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/FieldRule"
+          },
+          "minItems": 1,
+          "title": "Fields",
+          "type": "array"
+        },
+        "pagination": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pagination"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetailRelation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "fields"
+      ],
+      "title": "EntityRule",
+      "type": "object"
+    },
+    "FieldRule": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "default": "string",
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "date",
+            "url",
+            "email"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "selectors": {
+          "description": "Primary selector first, then fallbacks.",
+          "items": {
+            "$ref": "#/$defs/Selector"
+          },
+          "minItems": 1,
+          "title": "Selectors",
+          "type": "array"
+        },
+        "transforms": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "absolute_url": "#/$defs/AbsoluteUrl",
+                "default": "#/$defs/Default",
+                "lowercase": "#/$defs/Lowercase",
+                "parse_bool": "#/$defs/ParseBool",
+                "parse_date": "#/$defs/ParseDate",
+                "parse_int": "#/$defs/ParseInt",
+                "parse_number": "#/$defs/ParseNumber",
+                "regex": "#/$defs/Regex",
+                "replace": "#/$defs/Replace",
+                "strip": "#/$defs/Strip",
+                "strip_prefix": "#/$defs/Prefix"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Strip"
+              },
+              {
+                "$ref": "#/$defs/Regex"
+              },
+              {
+                "$ref": "#/$defs/Replace"
+              },
+              {
+                "$ref": "#/$defs/ParseNumber"
+              },
+              {
+                "$ref": "#/$defs/ParseInt"
+              },
+              {
+                "$ref": "#/$defs/ParseBool"
+              },
+              {
+                "$ref": "#/$defs/ParseDate"
+              },
+              {
+                "$ref": "#/$defs/AbsoluteUrl"
+              },
+              {
+                "$ref": "#/$defs/Prefix"
+              },
+              {
+                "$ref": "#/$defs/Lowercase"
+              },
+              {
+                "$ref": "#/$defs/Default"
+              }
+            ]
+          },
+          "title": "Transforms",
+          "type": "array"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "multiple": {
+          "default": false,
+          "description": "Collect all matches as a list instead of the first one.",
+          "title": "Multiple",
+          "type": "boolean"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Baseline statistics captured at validation time (coverage, value pattern, samples). Used for drift detection.",
+          "title": "Profile"
+        }
+      },
+      "required": [
+        "name",
+        "selectors"
+      ],
+      "title": "FieldRule",
+      "type": "object"
+    },
+    "Generator": {
+      "additionalProperties": false,
+      "properties": {
+        "engine": {
+          "description": "'heuristic' or the Claude model id that produced the rules",
+          "title": "Engine",
+          "type": "string"
+        },
+        "rulesmith": {
+          "default": "0.1.0",
+          "title": "Rulesmith",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "repaired": {
+          "default": false,
+          "title": "Repaired",
+          "type": "boolean"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "engine"
+      ],
+      "title": "Generator",
+      "type": "object"
+    },
+    "Lowercase": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "lowercase",
+          "default": "lowercase",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "title": "Lowercase",
+      "type": "object"
+    },
+    "PageRule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Start URL. Detail pages get their URL from a DetailRelation.",
+          "title": "Url"
+        },
+        "page_type": {
+          "default": "unknown",
+          "enum": [
+            "list",
+            "detail",
+            "form",
+            "table",
+            "dashboard",
+            "unknown"
+          ],
+          "title": "Page Type",
+          "type": "string"
+        },
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "wait_for": {
+          "items": {
+            "$ref": "#/$defs/WaitCondition"
+          },
+          "title": "Wait For",
+          "type": "array"
+        },
+        "entities": {
+          "items": {
+            "$ref": "#/$defs/EntityRule"
+          },
+          "minItems": 1,
+          "title": "Entities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "entities"
+      ],
+      "title": "PageRule",
+      "type": "object"
+    },
+    "Pagination": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "next_button",
+            "url_param",
+            "infinite_scroll"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Selector"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Next-page control (next_button).",
+          "title": "Next"
+        },
+        "param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Query parameter holding the page number (url_param).",
+          "title": "Param"
+        },
+        "start": {
+          "default": 1,
+          "title": "Start",
+          "type": "integer"
+        },
+        "max_pages": {
+          "default": 10,
+          "maximum": 500,
+          "minimum": 1,
+          "title": "Max Pages",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Pagination",
+      "type": "object"
+    },
+    "ParseBool": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "parse_bool",
+          "default": "parse_bool",
+          "title": "Op",
+          "type": "string"
+        },
+        "true_values": {
+          "items": {
+            "type": "string"
+          },
+          "title": "True Values",
+          "type": "array"
+        },
+        "match": {
+          "default": "exact",
+          "enum": [
+            "exact",
+            "contains"
+          ],
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "title": "ParseBool",
+      "type": "object"
+    },
+    "ParseDate": {
+      "additionalProperties": false,
+      "description": "Parse a human date ('Nov 3, 2026', '14 Mar 2026') to ISO 'YYYY-MM-DD'.",
+      "properties": {
+        "op": {
+          "const": "parse_date",
+          "default": "parse_date",
+          "title": "Op",
+          "type": "string"
+        },
+        "dayfirst": {
+          "default": false,
+          "title": "Dayfirst",
+          "type": "boolean"
+        }
+      },
+      "title": "ParseDate",
+      "type": "object"
+    },
+    "ParseInt": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "parse_int",
+          "default": "parse_int",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "title": "ParseInt",
+      "type": "object"
+    },
+    "ParseNumber": {
+      "additionalProperties": false,
+      "description": "Pull the first number out of text: '$1,299.00' -> 1299.0, '\u20ac48.500,00' -> 48500.0, '3.2%' -> 3.2.",
+      "properties": {
+        "op": {
+          "const": "parse_number",
+          "default": "parse_number",
+          "title": "Op",
+          "type": "string"
+        },
+        "decimal": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            ".",
+            ","
+          ],
+          "title": "Decimal",
+          "type": "string"
+        }
+      },
+      "title": "ParseNumber",
+      "type": "object"
+    },
+    "Prefix": {
+      "additionalProperties": false,
+      "description": "Remove a leading prefix such as 'mailto:' or 'SKU:'.",
+      "properties": {
+        "op": {
+          "const": "strip_prefix",
+          "default": "strip_prefix",
+          "title": "Op",
+          "type": "string"
+        },
+        "prefix": {
+          "title": "Prefix",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prefix"
+      ],
+      "title": "Prefix",
+      "type": "object"
+    },
+    "Regex": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "regex",
+          "default": "regex",
+          "title": "Op",
+          "type": "string"
+        },
+        "pattern": {
+          "title": "Pattern",
+          "type": "string"
+        },
+        "group": {
+          "default": 1,
+          "title": "Group",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "pattern"
+      ],
+      "title": "Regex",
+      "type": "object"
+    },
+    "Replace": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "replace",
+          "default": "replace",
+          "title": "Op",
+          "type": "string"
+        },
+        "old": {
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "default": "",
+          "title": "New",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old"
+      ],
+      "title": "Replace",
+      "type": "object"
+    },
+    "Selector": {
+      "additionalProperties": false,
+      "description": "One way to locate an element. Exactly one of `css` / `xpath` is set.\n\nInside an entity container, selectors are evaluated relative to each item.",
+      "properties": {
+        "css": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Css"
+        },
+        "xpath": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xpath"
+        },
+        "attr": {
+          "default": "text",
+          "description": "What to read from the element: 'text' (normalised text content), 'html', or any attribute name such as 'href', 'src', 'value', 'aria-label', 'data-sku'.",
+          "title": "Attr",
+          "type": "string"
+        },
+        "stability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Generator's estimate of how resistant this selector is to UI changes.",
+          "title": "Stability"
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How the selector was built: testid, itemprop, aria, label, header, class, structural...",
+          "title": "Strategy"
+        }
+      },
+      "title": "Selector",
+      "type": "object"
+    },
+    "Strip": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "strip",
+          "default": "strip",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "title": "Strip",
+      "type": "object"
+    },
+    "WaitCondition": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "selector",
+            "network_idle",
+            "timeout",
+            "dom_stable"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Selector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timeout_ms": {
+          "default": 10000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        },
+        "min_count": {
+          "default": 1,
+          "title": "Min Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "WaitCondition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "rulesmith/v1",
+      "default": "rulesmith/v1",
+      "title": "Format",
+      "type": "string"
+    },
+    "app": {
+      "title": "App",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "generator": {
+      "$ref": "#/$defs/Generator"
+    },
+    "start_page": {
+      "title": "Start Page",
+      "type": "string"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/PageRule"
+      },
+      "minItems": 1,
+      "title": "Pages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "app",
+    "name",
+    "generator",
+    "start_page",
+    "pages"
+  ],
+  "title": "rulesmith/v1 RuleSet",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sibrahimpa1/rulesmith/schemas/ruleset.v1.json"
+}

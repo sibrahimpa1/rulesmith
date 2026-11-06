@@ -1,0 +1,557 @@
+{
+  "format": "rulesmith/v1",
+  "app": "northwind-ops",
+  "name": "dashboard",
+  "version": 1,
+  "description": "Store KPIs and recent orders",
+  "generator": {
+    "engine": "heuristic",
+    "rulesmith": "0.1.0",
+    "at": "2026-11-06T13:08:17.816101Z",
+    "repaired": false,
+    "notes": []
+  },
+  "start_page": "dashboard",
+  "pages": [
+    {
+      "id": "dashboard",
+      "url": "http://127.0.0.1:8640/demo/ops/index.html",
+      "page_type": "dashboard",
+      "actions": [],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "div.kpi__value",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        },
+        {
+          "type": "selector",
+          "selector": {
+            "css": "[role=\"row\"].grid-row",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "kpis",
+          "kind": "single",
+          "fields": [
+            {
+              "name": "revenue",
+              "type": "number",
+              "description": "Revenue over the last 30 days",
+              "selectors": [
+                {
+                  "css": "div.kpi__value",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[1]/div[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                },
+                {
+                  "css": ".kpi__value",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.962,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 1,
+                "samples": [
+                  "48210.5"
+                ],
+                "raw_samples": [
+                  "$48,210.50"
+                ]
+              }
+            },
+            {
+              "name": "orders",
+              "type": "integer",
+              "selectors": [
+                {
+                  "xpath": "/html/body/main/section/div[2]/div[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.91,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "integer",
+                "distinct": 1,
+                "samples": [
+                  "1284"
+                ],
+                "raw_samples": [
+                  "1,284"
+                ]
+              }
+            },
+            {
+              "name": "conversion_rate",
+              "type": "number",
+              "description": "A percentage as a plain number (3.2% -> 3.2).",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Conversion rate\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[3]/div[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.978,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "percent",
+                "distinct": 1,
+                "samples": [
+                  "3.2"
+                ],
+                "raw_samples": [
+                  "3.2%"
+                ]
+              }
+            },
+            {
+              "name": "avg_order_value",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "xpath": "//*[normalize-space(text())=\"Avg. order value\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[4]/div[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.978,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 1,
+                "samples": [
+                  "37.55"
+                ],
+                "raw_samples": [
+                  "$37.55"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "orders",
+          "kind": "list",
+          "container": {
+            "selectors": [
+              {
+                "css": "[role=\"row\"].grid-row",
+                "attr": "text",
+                "stability": 0.82,
+                "strategy": "role+class"
+              },
+              {
+                "css": "div.grid-row",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "class"
+              },
+              {
+                "xpath": "/html/body/main/div/div[contains(concat(' ', normalize-space(@class), ' '), ' grid-row ')]",
+                "attr": "text",
+                "stability": 0.4,
+                "strategy": "structural"
+              }
+            ]
+          },
+          "key": "order_id",
+          "fields": [
+            {
+              "name": "order_id",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Order\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "css": "[role=\"gridcell\"]",
+                  "attr": "text",
+                  "stability": 0.6,
+                  "strategy": "role"
+                },
+                {
+                  "xpath": "./div[1]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 15,
+                "samples": [
+                  "#10250",
+                  "#10249",
+                  "#10248",
+                  "#10247",
+                  "#10246",
+                  "#10245",
+                  "#10244",
+                  "#10243",
+                  "#10242",
+                  "#10241",
+                  "#10240",
+                  "#10239"
+                ],
+                "raw_samples": [
+                  "#10250",
+                  "#10249",
+                  "#10248",
+                  "#10247",
+                  "#10246",
+                  "#10245"
+                ]
+              }
+            },
+            {
+              "name": "customer",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Customer\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "xpath": "./div[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 7,
+                "samples": [
+                  "Mia Novak",
+                  "Luka Horvat",
+                  "Ema Kovač",
+                  "Ivan Babić",
+                  "Sara Jurić",
+                  "Noah Berg",
+                  "Ana Šimić"
+                ],
+                "raw_samples": [
+                  "Mia Novak",
+                  "Luka Horvat",
+                  "Ema Kovač",
+                  "Ivan Babić",
+                  "Sara Jurić",
+                  "Noah Berg"
+                ]
+              }
+            },
+            {
+              "name": "date",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Date\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "xpath": "./div[3]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_date",
+                  "dayfirst": false
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "date",
+                "distinct": 8,
+                "samples": [
+                  "2026-11-05",
+                  "2026-11-04",
+                  "2026-11-03",
+                  "2026-11-02",
+                  "2026-11-01",
+                  "2026-10-31",
+                  "2026-10-30",
+                  "2026-10-29"
+                ],
+                "raw_samples": [
+                  "Nov 5, 2026",
+                  "Nov 4, 2026",
+                  "Nov 3, 2026",
+                  "Nov 2, 2026",
+                  "Nov 1, 2026",
+                  "Oct 31, 2026"
+                ]
+              }
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Status\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "xpath": "./div[4]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 5,
+                "samples": [
+                  "Paid",
+                  "Refunded",
+                  "Shipped",
+                  "Delivered",
+                  "Pending"
+                ],
+                "raw_samples": [
+                  "Paid",
+                  "Refunded",
+                  "Shipped",
+                  "Delivered",
+                  "Pending"
+                ]
+              }
+            },
+            {
+              "name": "items",
+              "type": "integer",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Items\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "xpath": "./div[5]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "integer",
+                "distinct": 5,
+                "samples": [
+                  "1",
+                  "3",
+                  "5",
+                  "2",
+                  "4"
+                ],
+                "raw_samples": [
+                  "1",
+                  "3",
+                  "5",
+                  "2",
+                  "4"
+                ]
+              }
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "xpath": "./*[@role=\"gridcell\"][count(ancestor::*[@role=\"grid\"][1]//*[@role=\"row\"][*[@role=\"columnheader\"]][1]/*[@role=\"columnheader\"][normalize-space(.)=\"Total\"]/preceding-sibling::*[@role=\"columnheader\"]) + 1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "header"
+                },
+                {
+                  "xpath": "./div[6]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 15,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 15,
+                "samples": [
+                  "35.0",
+                  "754.13",
+                  "573.26",
+                  "392.39",
+                  "211.52",
+                  "930.65",
+                  "749.78",
+                  "568.91",
+                  "387.04",
+                  "206.17",
+                  "925.3",
+                  "744.43"
+                ],
+                "raw_samples": [
+                  "$35.00",
+                  "$754.13",
+                  "$573.26",
+                  "$392.39",
+                  "$211.52",
+                  "$930.65"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

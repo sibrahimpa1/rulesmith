@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Northwind Gear · Shop</title>
+  <link rel="stylesheet" href="../assets/demo.css">
+  <style>
+    /* "Breaking change" release: the frontend moved to CSS-in-JS. Class names are hashed,
+       the test ids were renamed, wrappers were added and some copy changed. Same data. */
+    .css-1v3k9q { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+    .css-k3j9x2 { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .css-0a1b2c { display:flex; flex-direction:column; gap:6px; }
+    .css-pl2m1 { text-decoration:none; }
+    .css-9thumb { height:120px; border-radius:10px; background:linear-gradient(135deg,#f3d9c4,#e0a77f); margin-bottom:8px; }
+    .css-t9z0 { font-size:16px; margin:0; }
+    .css-x01 { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+    .css-r55 { color:#b7791f; font-size:13px; }
+    .css-pp1 { font-weight:700; font-size:18px; }
+    .css-pp1 del { color:var(--muted); font-weight:400; font-size:14px; margin-left:6px; }
+    .css-st { font-size:12px; color:#1e7a46; }
+    .css-st[data-state=oos] { color:#b42318; }
+    .css-pg { display:flex; gap:10px; align-items:center; margin-top:22px; }
+  </style>
+</head>
+<body>
+  <header class="topbar"><span class="logo">Northwind Gear</span>
+    <nav><a href="index.html">Shop</a><a href="#">Stores</a><a href="#">Help</a></nav></header>
+  <main>
+    <h1>Shop all gear</h1>
+    <div id="app"><p class="loading">Loading…</p></div>
+  </main>
+  <script>
+    const PER_PAGE = 9;
+    let page = 1, products = [];
+    const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const stars = (r) => "★".repeat(Math.round(r)) + "☆".repeat(5 - Math.round(r));
+
+    const tile = (p) => `
+      <div class="css-k3j9x2" data-component="ProductTile" data-product-id="${p.sku}">
+        <div class="css-0a1b2c">
+          <a class="css-pl2m1" href="product.html?id=${p.id}">
+            <div class="css-9thumb"></div>
+            <h3 class="css-t9z0">${p.name}</h3>
+          </a>
+          <div class="css-x01">${p.category}</div>
+          <div class="css-r55" data-rating="${p.rating}" title="${p.rating} stars">${stars(p.rating)}
+            <small>${p.reviews} reviews</small></div>
+          <div class="css-pp1"><span aria-label="Price">${money(p.price)}</span>${p.old_price ? `<del>${money(p.old_price)}</del>` : ""}</div>
+          <div class="css-st" data-state="${p.in_stock ? "ok" : "oos"}">${p.in_stock ? "Available" : "Sold out"}</div>
+        </div>
+      </div>`;
+
+    function render() {
+      const pages = Math.ceil(products.length / PER_PAGE);
+      document.getElementById("app").innerHTML = `
+        <section class="css-1v3k9q" aria-label="Products">${products.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(tile).join("")}</section>
+        <div class="css-pg">
+          <button class="btn css-pb" aria-label="Go to previous page" ${page === 1 ? "disabled" : ""}>‹</button>
+          <span>${page} / ${pages}</span>
+          <button class="btn css-nb" aria-label="Go to next page" ${page === pages ? "disabled" : ""}>›</button>
+        </div>`;
+      document.querySelector(".css-nb").onclick = () => { page += 1; setTimeout(render, 200); };
+      document.querySelector(".css-pb").onclick = () => { page -= 1; setTimeout(render, 200); };
+    }
+
+    setTimeout(async () => {
+      products = await (await fetch("../shop/data/products.json")).json();
+      render();
+    }, 500);
+  </script>
+</body>
+</html>

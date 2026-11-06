@@ -1,0 +1,244 @@
+{
+ "products": [
+  {
+   "sku": "NW-1001",
+   "name": "Ridgeline Dome Tent 2P",
+   "category": "Tents",
+   "price": 19.99,
+   "rating": 4.0,
+   "review_count": 917,
+   "in_stock": true,
+   "url": "product.html?id=1"
+  },
+  {
+   "sku": "NW-1002",
+   "name": "Ridgeline Daypack 28L",
+   "category": "Backpacks",
+   "price": 249,
+   "rating": 3.5,
+   "review_count": 898,
+   "in_stock": true,
+   "url": "product.html?id=2"
+  },
+  {
+   "sku": "NW-1003",
+   "name": "Alpine Down Bag -5°C",
+   "category": "Sleeping bags",
+   "price": 1299,
+   "rating": 4.0,
+   "review_count": 1842,
+   "in_stock": true,
+   "url": "product.html?id=3"
+  },
+  {
+   "sku": "NW-1004",
+   "name": "Alpine Trail Runner",
+   "category": "Footwear",
+   "price": 49.99,
+   "rating": 4.2,
+   "review_count": 1141,
+   "in_stock": false,
+   "url": "product.html?id=4"
+  },
+  {
+   "sku": "NW-1005",
+   "name": "Boreal Titanium Pot 900ml",
+   "category": "Cookware",
+   "price": 29,
+   "rating": 3.5,
+   "review_count": 1473,
+   "in_stock": true,
+   "url": "product.html?id=5"
+  },
+  {
+   "sku": "NW-1006",
+   "name": "Alpine Headlamp 400lm",
+   "category": "Lighting",
+   "price": 399.99,
+   "rating": 4.5,
+   "review_count": 325,
+   "in_stock": true,
+   "url": "product.html?id=6"
+  },
+  {
+   "sku": "NW-1007",
+   "name": "Boreal Ultralight Shelter",
+   "category": "Tents",
+   "price": 79.99,
+   "rating": 3.5,
+   "review_count": 936,
+   "in_stock": true,
+   "url": "product.html?id=7"
+  },
+  {
+   "sku": "NW-1008",
+   "name": "Trailhead Trekking Pack 55L",
+   "category": "Backpacks",
+   "price": 29.5,
+   "rating": 4.5,
+   "review_count": 1497,
+   "in_stock": false,
+   "url": "product.html?id=8"
+  },
+  {
+   "sku": "NW-1009",
+   "name": "Trailhead Synthetic Quilt",
+   "category": "Sleeping bags",
+   "price": 129.99,
+   "rating": 4.7,
+   "review_count": 703,
+   "in_stock": true,
+   "url": "product.html?id=9"
+  },
+  {
+   "sku": "NW-1010",
+   "name": "Summit Hiking Boot GTX",
+   "category": "Footwear",
+   "price": 399.5,
+   "rating": 4.9,
+   "review_count": 2284,
+   "in_stock": true,
+   "url": "product.html?id=10"
+  },
+  {
+   "sku": "NW-1011",
+   "name": "Alpine Stove Kit",
+   "category": "Cookware",
+   "price": 79,
+   "rating": 4.5,
+   "review_count": 1099,
+   "in_stock": true,
+   "url": "product.html?id=11"
+  },
+  {
+   "sku": "NW-1012",
+   "name": "Boreal Lantern",
+   "category": "Lighting",
+   "price": 79.99,
+   "rating": 4.5,
+   "review_count": 1882,
+   "in_stock": false,
+   "url": "product.html?id=12"
+  },
+  {
+   "sku": "NW-1013",
+   "name": "Trailhead Basecamp Tent 4P",
+   "category": "Tents",
+   "price": 1299.99,
+   "rating": 4.9,
+   "review_count": 2397,
+   "in_stock": true,
+   "url": "product.html?id=13"
+  },
+  {
+   "sku": "NW-1014",
+   "name": "Granite Hydration Pack",
+   "category": "Backpacks",
+   "price": 189,
+   "rating": 4.7,
+   "review_count": 2024,
+   "in_stock": true,
+   "url": "product.html?id=14"
+  },
+  {
+   "sku": "NW-1015",
+   "name": "Ridgeline Mummy Bag 0°C",
+   "category": "Sleeping bags",
+   "price": 49.99,
+   "rating": 4.9,
+   "review_count": 1732,
+   "in_stock": true,
+   "url": "product.html?id=15"
+  },
+  {
+   "sku": "NW-1016",
+   "name": "Granite Approach Shoe",
+   "category": "Footwear",
+   "price": 399.99,
+   "rating": 4.7,
+   "review_count": 50,
+   "in_stock": false,
+   "url": "product.html?id=16"
+  },
+  {
+   "sku": "NW-1017",
+   "name": "Cascade Mug Set",
+   "category": "Cookware",
+   "price": 189,
+   "rating": 4.5,
+   "review_count": 650,
+   "in_stock": true,
+   "url": "product.html?id=17"
+  },
+  {
+   "sku": "NW-1018",
+   "name": "Cascade Bike Light",
+   "category": "Lighting",
+   "price": 1299,
+   "rating": 4.9,
+   "review_count": 1225,
+   "in_stock": true,
+   "url": "product.html?id=18"
+  },
+  {
+   "sku": "NW-1019",
+   "name": "Summit Bivy",
+   "category": "Tents",
+   "price": 189,
+   "rating": 4.7,
+   "review_count": 1330,
+   "in_stock": true,
+   "url": "product.html?id=19"
+  },
+  {
+   "sku": "NW-1020",
+   "name": "Boreal Summit Bag 40L",
+   "category": "Backpacks",
+   "price": 129,
+   "rating": 4.0,
+   "review_count": 2326,
+   "in_stock": false,
+   "url": "product.html?id=20"
+  },
+  {
+   "sku": "NW-1021",
+   "name": "Tundra Liner",
+   "category": "Sleeping bags",
+   "price": 29.99,
+   "rating": 4.0,
+   "review_count": 1949,
+   "in_stock": true,
+   "url": "product.html?id=21"
+  },
+  {
+   "sku": "NW-1022",
+   "name": "Granite Camp Sandal",
+   "category": "Footwear",
+   "price": 79.99,
+   "rating": 4.9,
+   "review_count": 1279,
+   "in_stock": true,
+   "url": "product.html?id=22"
+  },
+  {
+   "sku": "NW-1023",
+   "name": "Boreal Pan & Lid",
+   "category": "Cookware",
+   "price": 399.99,
+   "rating": 3.5,
+   "review_count": 1018,
+   "in_stock": true,
+   "url": "product.html?id=23"
+  },
+  {
+   "sku": "NW-1024",
+   "name": "Alpine Rechargeable Torch",
+   "category": "Lighting",
+   "price": 1299,
+   "rating": 3.5,
+   "review_count": 293,
+   "in_stock": false,
+   "url": "product.html?id=24"
+  }
+ ]
+}

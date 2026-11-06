@@ -1,0 +1,887 @@
+{
+  "format": "rulesmith/v1",
+  "app": "northwind-shop",
+  "name": "catalog",
+  "version": 1,
+  "description": "Product listing of an outdoor-gear shop",
+  "generator": {
+    "engine": "heuristic",
+    "rulesmith": "0.1.0",
+    "at": "2026-11-06T13:08:23.067534Z",
+    "repaired": true,
+    "notes": []
+  },
+  "start_page": "catalog",
+  "pages": [
+    {
+      "id": "catalog",
+      "url": "http://127.0.0.1:8640/demo/shop/index.html",
+      "page_type": "list",
+      "actions": [],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "div[data-component=\"ProductTile\"]",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "products",
+          "kind": "list",
+          "container": {
+            "selectors": [
+              {
+                "css": "div[data-component=\"ProductTile\"]",
+                "attr": "text",
+                "stability": 0.95,
+                "strategy": "data-component"
+              },
+              {
+                "css": "section[aria-label=\"Products\"] > div",
+                "attr": "text",
+                "stability": 0.85,
+                "strategy": "parent-anchor"
+              },
+              {
+                "css": "#app > section > div",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "ancestor-anchor"
+              }
+            ]
+          },
+          "key": "sku",
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "description": "Stock keeping unit, e.g. NW-1001",
+              "selectors": [
+                {
+                  "xpath": ".",
+                  "attr": "data-product-id",
+                  "stability": 1.0,
+                  "strategy": "self"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 1.0,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 24,
+                "samples": [
+                  "NW-1001",
+                  "NW-1002",
+                  "NW-1003",
+                  "NW-1004",
+                  "NW-1005",
+                  "NW-1006",
+                  "NW-1007",
+                  "NW-1008",
+                  "NW-1009",
+                  "NW-1010",
+                  "NW-1011",
+                  "NW-1012"
+                ],
+                "raw_samples": [
+                  "NW-1001",
+                  "NW-1002",
+                  "NW-1003",
+                  "NW-1004",
+                  "NW-1005",
+                  "NW-1006"
+                ]
+              }
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Product name",
+              "selectors": [
+                {
+                  "css": "h3",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "./div/a/h3",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.91,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 24,
+                "samples": [
+                  "Ridgeline Dome Tent 2P",
+                  "Ridgeline Daypack 28L",
+                  "Alpine Down Bag -5°C",
+                  "Alpine Trail Runner",
+                  "Boreal Titanium Pot 900ml",
+                  "Alpine Headlamp 400lm",
+                  "Boreal Ultralight Shelter",
+                  "Trailhead Trekking Pack 55L",
+                  "Trailhead Synthetic Quilt",
+                  "Summit Hiking Boot GTX",
+                  "Alpine Stove Kit",
+                  "Boreal Lantern"
+                ],
+                "raw_samples": [
+                  "Ridgeline Dome Tent 2P",
+                  "Ridgeline Daypack 28L",
+                  "Alpine Down Bag -5°C",
+                  "Alpine Trail Runner",
+                  "Boreal Titanium Pot 900ml",
+                  "Alpine Headlamp 400lm"
+                ]
+              }
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "./div/div[1]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.88,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 6,
+                "samples": [
+                  "Tents",
+                  "Backpacks",
+                  "Sleeping bags",
+                  "Footwear",
+                  "Cookware",
+                  "Lighting"
+                ],
+                "raw_samples": [
+                  "Tents",
+                  "Backpacks",
+                  "Sleeping bags",
+                  "Footwear",
+                  "Cookware",
+                  "Lighting"
+                ]
+              }
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "Current selling price",
+              "selectors": [
+                {
+                  "css": "span[aria-label=\"Price\"]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "aria"
+                },
+                {
+                  "xpath": "./div/div[3]/span",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.97,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 15,
+                "samples": [
+                  "19.99",
+                  "249.0",
+                  "1299.0",
+                  "49.99",
+                  "29.0",
+                  "399.99",
+                  "79.99",
+                  "29.5",
+                  "129.99",
+                  "399.5",
+                  "79.0",
+                  "1299.99"
+                ],
+                "raw_samples": [
+                  "$19.99",
+                  "$249.00",
+                  "$1,299.00",
+                  "$49.99",
+                  "$29.00",
+                  "$399.99"
+                ]
+              }
+            },
+            {
+              "name": "rating",
+              "type": "number",
+              "description": "Average star rating 0-5",
+              "selectors": [
+                {
+                  "css": "div[title]",
+                  "attr": "title",
+                  "stability": 0.6,
+                  "strategy": "attr-presence"
+                },
+                {
+                  "xpath": "./div/div[2]",
+                  "attr": "title",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.92,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 6,
+                "samples": [
+                  "4.0",
+                  "3.5",
+                  "4.2",
+                  "4.5",
+                  "4.7",
+                  "4.9"
+                ],
+                "raw_samples": [
+                  "Rated 4 out of 5",
+                  "Rated 3.5 out of 5",
+                  "Rated 4.2 out of 5",
+                  "Rated 4.5 out of 5",
+                  "Rated 4.7 out of 5",
+                  "Rated 4.9 out of 5"
+                ]
+              }
+            },
+            {
+              "name": "review_count",
+              "type": "integer",
+              "description": "Number of reviews",
+              "selectors": [
+                {
+                  "css": "small",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "./div/div[2]/small",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.91,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 24,
+                "samples": [
+                  "917",
+                  "898",
+                  "1842",
+                  "1141",
+                  "1473",
+                  "325",
+                  "936",
+                  "1497",
+                  "703",
+                  "2284",
+                  "1099",
+                  "1882"
+                ],
+                "raw_samples": [
+                  "(917)",
+                  "(898)",
+                  "(1842)",
+                  "(1141)",
+                  "(1473)",
+                  "(325)"
+                ]
+              }
+            },
+            {
+              "name": "in_stock",
+              "type": "boolean",
+              "selectors": [
+                {
+                  "css": "div[data-state]",
+                  "attr": "data-state",
+                  "stability": 0.6,
+                  "strategy": "attr-presence"
+                },
+                {
+                  "xpath": "./div/div[4]",
+                  "attr": "data-state",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_bool",
+                  "true_values": [
+                    "ok"
+                  ],
+                  "match": "exact"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.92,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 2,
+                "samples": [
+                  "True",
+                  "False"
+                ],
+                "raw_samples": [
+                  "In stock",
+                  "Out of stock"
+                ],
+                "true_ratio": 0.75
+              }
+            },
+            {
+              "name": "url",
+              "type": "url",
+              "description": "Link to the product page",
+              "selectors": [
+                {
+                  "css": "a[href]",
+                  "attr": "href",
+                  "stability": 0.6,
+                  "strategy": "attr-presence"
+                },
+                {
+                  "css": "a",
+                  "attr": "href",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "./div/a",
+                  "attr": "href",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                },
+                {
+                  "op": "absolute_url"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.92,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "url",
+                "distinct": 24,
+                "samples": [
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=1",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=2",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=3",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=4",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=5",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=6",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=7",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=8",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=9",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=10",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=11",
+                  "http://127.0.0.1:50242/demo/shop/product.html?id=12"
+                ],
+                "raw_samples": [
+                  "product.html?id=1",
+                  "product.html?id=2",
+                  "product.html?id=3",
+                  "product.html?id=4",
+                  "product.html?id=5",
+                  "product.html?id=6"
+                ]
+              }
+            }
+          ],
+          "pagination": {
+            "type": "next_button",
+            "next": [
+              {
+                "css": "button[aria-label=\"Go to next page\"]",
+                "attr": "text",
+                "stability": 0.85,
+                "strategy": "aria"
+              },
+              {
+                "xpath": "//button[normalize-space(.)=\"›\"]",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "text"
+              },
+              {
+                "xpath": "/html/body/main/div/div/button[2]",
+                "attr": "text",
+                "stability": 0.4,
+                "strategy": "structural"
+              }
+            ],
+            "start": 1,
+            "max_pages": 10
+          },
+          "detail": {
+            "link_field": "url",
+            "page": "product",
+            "max_items": 25
+          }
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "page_type": "detail",
+      "actions": [],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "span[itemprop=\"sku\"]",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "product",
+          "kind": "single",
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "span[itemprop=\"sku\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "xpath": "//*[starts-with(normalize-space(text()), \"SKU\")]/*[1]",
+                  "attr": "text",
+                  "stability": 0.8,
+                  "strategy": "label"
+                },
+                {
+                  "css": ".sku > span",
+                  "attr": "text",
+                  "stability": 0.7,
+                  "strategy": "class-chain"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.99,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 3,
+                "samples": [
+                  "NW-1001",
+                  "NW-1002",
+                  "NW-1003"
+                ],
+                "raw_samples": [
+                  "NW-1001",
+                  "NW-1002",
+                  "NW-1003"
+                ]
+              }
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "h1[itemprop=\"name\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "h1",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "/html/body/main/h1",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.99,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 3,
+                "samples": [
+                  "Ridgeline Dome Tent 2P",
+                  "Ridgeline Daypack 28L",
+                  "Alpine Down Bag -5°C"
+                ],
+                "raw_samples": [
+                  "Ridgeline Dome Tent 2P",
+                  "Ridgeline Daypack 28L",
+                  "Alpine Down Bag -5°C"
+                ]
+              }
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "css": "span[itemprop=\"price\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "span.price",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": "span.price-current",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.99,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 3,
+                "samples": [
+                  "19.99",
+                  "249.0",
+                  "1299.0"
+                ],
+                "raw_samples": [
+                  "$19.99",
+                  "$249.00",
+                  "$1,299.00"
+                ]
+              }
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Brand\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Brand\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[1]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.98,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 2,
+                "samples": [
+                  "Fjordhaus",
+                  "Polaris"
+                ],
+                "raw_samples": [
+                  "Fjordhaus",
+                  "Polaris"
+                ]
+              }
+            },
+            {
+              "name": "weight_kg",
+              "type": "number",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Weight\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Weight\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[2]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.98,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 3,
+                "samples": [
+                  "3.34",
+                  "2.32",
+                  "1.32"
+                ],
+                "raw_samples": [
+                  "3.34 kg",
+                  "2.32 kg",
+                  "1.32 kg"
+                ]
+              }
+            },
+            {
+              "name": "warranty_years",
+              "type": "integer",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Warranty\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Warranty\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[3]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.98,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 3,
+                "samples": [
+                  "3",
+                  "1",
+                  "5"
+                ],
+                "raw_samples": [
+                  "3 years",
+                  "1 year",
+                  "5 years"
+                ]
+              }
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "p[itemprop=\"description\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "p.description",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".description",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.99,
+              "profile": {
+                "records": 3,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 3,
+                "samples": [
+                  "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty.",
+                  "The Ridgeline Daypack 28L is built for long days outdoors: tested in the field, repairable, and backed by a 1-year warranty.",
+                  "The Alpine Down Bag -5°C is built for long days outdoors: tested in the field, repairable, and backed by a 5-year warranty."
+                ],
+                "raw_samples": [
+                  "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty.",
+                  "The Ridgeline Daypack 28L is built for long days outdoors: tested in the field, repairable, and backed by a 1-year warranty.",
+                  "The Alpine Down Bag -5°C is built for long days outdoors: tested in the field, repairable, and backed by a 5-year warranty."
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rulesmith</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23215c46'/><path d='M9 22l6-12 2 5 6-3-8 13-2-5z' fill='white'/></svg>">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="mark">◆</span> Rulesmith <small>scraping-rule agent</small></div>
+    <div class="status" id="status"></div>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <h2>Apps</h2>
+      <ul id="apps" class="apps"></ul>
+      <h2>Recent jobs</h2>
+      <ul id="jobs" class="jobs"></ul>
+    </aside>
+    <main class="main">
+      <section id="empty" class="empty">
+        <h1>Pick an app page on the left</h1>
+        <p>Generate rules, validate them against the live page, self-repair, and check for drift after a release.</p>
+      </section>
+      <section id="detail" hidden>
+        <div class="head">
+          <div>
+            <h1 id="title"></h1>
+            <div class="sub" id="subtitle"></div>
+          </div>
+          <div class="versions"><label>Version <select id="version"></select></label><span id="vstatus" class="pill"></span></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" data-op="generate">Generate</button>
+          <button class="btn" data-op="validate">Validate</button>
+          <button class="btn" data-op="repair">Repair</button>
+          <button class="btn" data-op="drift">Check drift</button>
+          <input id="url" class="url" placeholder="Override URL (e.g. a new release of the page)">
+          <label class="check"><input type="checkbox" id="labels" checked> use labels</label>
+        </div>
+        <div id="proposal" class="banner" hidden></div>
+        <div id="joblog" class="joblog" hidden></div>
+        <div class="kpis" id="kpis"></div>
+        <nav class="tabs" id="tabs">
+          <button data-tab="page" class="on">Page &amp; detected elements</button>
+          <button data-tab="rules">Rules JSON</button>
+          <button data-tab="accuracy">Per-field accuracy</button>
+          <button data-tab="changes">Repair &amp; diff</button>
+          <button data-tab="data">Extracted data</button>
+        </nav>
+        <div class="tab" data-pane="page">
+          <div class="legend" id="legend"></div>
+          <div class="shotwrap"><div class="shot" id="shot"><img id="shotimg" alt="Page screenshot with detected elements"><div id="boxes"></div></div></div>
+          <div class="tip" id="tip" hidden></div>
+        </div>
+        <div class="tab" data-pane="rules" hidden>
+          <div class="row"><label>Adapter <select id="adapter"></select></label><a class="btn" id="download" download>Download</a></div>
+          <pre class="code" id="rules"></pre>
+        </div>
+        <div class="tab" data-pane="accuracy" hidden><div id="acc"></div></div>
+        <div class="tab" data-pane="changes" hidden><div id="changes"></div></div>
+        <div class="tab" data-pane="data" hidden><pre class="code" id="data"></pre></div>
+      </section>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

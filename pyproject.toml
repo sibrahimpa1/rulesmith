@@ -1,0 +1,69 @@
+[project]
+name = "rulesmith"
+version = "0.1.0"
+description = "AI agent that explores web applications and generates, validates, self-repairs and maintains structured JSON scraping rules."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Senka Ibrahimpašić", email = "sibrahimpa1@gmail.com" }]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=1.0",
+    "fastapi>=0.115",
+    "jsonschema>=4.23",
+    "parsel>=1.9",
+    "playwright>=1.49",
+    "pydantic>=2.9",
+    "python-dateutil>=2.9",
+    "python-dotenv>=1.0",
+    "pyyaml>=6.0",
+    "rich>=13.9",
+    "tenacity>=9.0",
+    "typer>=0.15",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+rulesmith = "rulesmith.cli:app"
+
+[project.entry-points."rulesmith.adapters"]
+native = "rulesmith.adapters.native:NativeAdapter"
+crawl4ai = "rulesmith.adapters.crawl4ai:Crawl4AIAdapter"
+scrapy = "rulesmith.adapters.scrapy:ScrapyAdapter"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-python-dateutil",
+    "types-pyyaml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rulesmith"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "B008", "E501"]  # long lines: ruff format owns wrapping
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+check_untyped_defs = true
+files = ["src/rulesmith"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["browser: tests that drive a real Chromium via Playwright"]

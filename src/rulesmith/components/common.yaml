@@ -1,0 +1,25 @@
+# Reusable field definitions shared by all app schemas (`component: <name>`).
+money:
+  type: number
+  description: A monetary amount; currency symbol and thousands separators are stripped.
+  synonyms: [price, cost, amount, total, value, sum]
+email:
+  type: email
+  synonyms: [e-mail, mail, email address]
+phone:
+  type: string
+  synonyms: [telephone, tel, mobile, phone number]
+date:
+  type: date
+  description: Calendar date normalised to ISO 8601 (YYYY-MM-DD).
+  synonyms: [date, created, updated, placed]
+rating:
+  type: number
+  synonyms: [stars, rated, score, review score]
+link:
+  type: url
+  synonyms: [url, link, href, permalink, details]
+percentage:
+  type: number
+  description: A percentage as a plain number (3.2% -> 3.2).
+  synonyms: [rate, percent, ratio]

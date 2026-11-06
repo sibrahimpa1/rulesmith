@@ -1,0 +1,361 @@
+{
+  "format": "rulesmith/v1",
+  "app": "northwind-shop",
+  "name": "product",
+  "version": 1,
+  "description": "Product detail page",
+  "generator": {
+    "engine": "heuristic",
+    "rulesmith": "0.1.0",
+    "at": "2026-11-06T13:08:33.862198Z",
+    "repaired": false,
+    "notes": []
+  },
+  "start_page": "product",
+  "pages": [
+    {
+      "id": "product",
+      "url": "http://127.0.0.1:8640/demo/shop/product.html?id=1",
+      "page_type": "detail",
+      "actions": [],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "span[itemprop=\"sku\"]",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "product",
+          "kind": "single",
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "description": "Stock keeping unit",
+              "selectors": [
+                {
+                  "css": "span[itemprop=\"sku\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "xpath": "//*[starts-with(normalize-space(text()), \"SKU\")]/*[1]",
+                  "attr": "text",
+                  "stability": 0.8,
+                  "strategy": "label"
+                },
+                {
+                  "css": ".sku > span",
+                  "attr": "text",
+                  "stability": 0.7,
+                  "strategy": "class-chain"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.992,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 1,
+                "samples": [
+                  "NW-1001"
+                ],
+                "raw_samples": [
+                  "NW-1001"
+                ]
+              }
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "h1[itemprop=\"name\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "h1",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "/html/body/main/h1",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.992,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 1,
+                "samples": [
+                  "Ridgeline Dome Tent 2P"
+                ],
+                "raw_samples": [
+                  "Ridgeline Dome Tent 2P"
+                ]
+              }
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "css": "span[itemprop=\"price\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "span.price",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": "span.price-current",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.992,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 1,
+                "samples": [
+                  "19.99"
+                ],
+                "raw_samples": [
+                  "$19.99"
+                ]
+              }
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Brand\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Brand\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[1]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "Fjordhaus"
+                ],
+                "raw_samples": [
+                  "Fjordhaus"
+                ]
+              }
+            },
+            {
+              "name": "weight_kg",
+              "type": "number",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Weight\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Weight\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[2]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 1,
+                "samples": [
+                  "3.34"
+                ],
+                "raw_samples": [
+                  "3.34 kg"
+                ]
+              }
+            },
+            {
+              "name": "warranty_years",
+              "type": "integer",
+              "selectors": [
+                {
+                  "xpath": "//tr[th[normalize-space(.)=\"Warranty\"]]/td[1]",
+                  "attr": "text",
+                  "stability": 0.9,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "//*[normalize-space(text())=\"Warranty\"]/following-sibling::*[1]",
+                  "attr": "text",
+                  "stability": 0.85,
+                  "strategy": "label"
+                },
+                {
+                  "xpath": "/html/body/main/section/div[2]/table/tbody/tr[3]/td",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.985,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 1,
+                "samples": [
+                  "3"
+                ],
+                "raw_samples": [
+                  "3 years"
+                ]
+              }
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "p[itemprop=\"description\"]",
+                  "attr": "text",
+                  "stability": 0.95,
+                  "strategy": "itemprop"
+                },
+                {
+                  "css": "p.description",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".description",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.992,
+              "profile": {
+                "records": 1,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 1,
+                "samples": [
+                  "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty."
+                ],
+                "raw_samples": [
+                  "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty."
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

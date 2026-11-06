@@ -1,0 +1,13 @@
+name: northwind_product
+description: Product detail page
+entities:
+  - name: product
+    kind: single
+    fields:
+      - {name: sku, type: string, description: Stock keeping unit}
+      - {name: name, type: string}
+      - {name: price, component: money}
+      - {name: brand, type: string}
+      - {name: weight_kg, type: number}
+      - {name: warranty_years, type: integer}
+      - {name: description, type: string}

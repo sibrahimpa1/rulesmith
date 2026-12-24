@@ -1,4 +1,7 @@
-"""Capture README screenshots of the running UI (`rulesmith serve`) with Playwright."""
+"""Capture the README screenshots from a freshly started demo (`rulesmith serve` with an empty home).
+
+uv run python scripts/screenshots.py [base-url]
+"""
 
 from __future__ import annotations
 
@@ -9,32 +12,34 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8640"
 OUT = Path(__file__).resolve().parents[1] / "docs" / "screenshots"
+PAGE = f"{BASE}/#/fathom-chandlery/parts"
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch()
-        page = b.new_page(viewport={"width": 1440, "height": 1000}, device_scale_factor=1)
+        page = b.new_page(viewport={"width": 1400, "height": 860})
 
-        def open_(q: str, tab: str | None = None) -> None:
-            page.goto(f"{BASE}/?{q}")
-            page.wait_for_selector("#kpis .kpi")
-            page.wait_for_timeout(800)
-            if tab:
-                page.click(f"#tabs button[data-tab={tab}]")
-                page.wait_for_timeout(600)
+        def shot(name: str) -> None:
+            page.mouse.move(0, 0)
+            page.wait_for_timeout(900)
+            page.screenshot(path=OUT / f"{name}.png")
 
-        open_("app=northwind-shop&page=catalog&v=1")
-        page.screenshot(path=OUT / "ui-detected-elements.png")
-        open_("app=northwind-shop&page=catalog&v=1", "rules")
-        page.screenshot(path=OUT / "ui-rules-json.png")
-        open_("app=pipeline-crm&page=contact&v=1", "accuracy")
-        page.screenshot(path=OUT / "ui-accuracy.png")
-        open_("app=northwind-shop&page=catalog&v=2", "changes")
-        page.screenshot(path=OUT / "ui-drift-repair.png", full_page=False)
-        open_("app=northwind-ops&page=dashboard&v=1")
-        page.screenshot(path=OUT / "ui-dashboard.png")
+        page.goto(f"{PAGE}/runs")
+        page.click('[data-key="go-fathom-09"]')
+        shot("held-run")
+        page.goto(f"{PAGE}/releases")
+        page.click('[data-key="run-fathom-06"]')
+        page.click('[data-key="ver-2"]')
+        shot("releases")
+        page.goto(f"{PAGE}/rules")
+        page.click('[data-key="run-fathom-13"]')
+        page.click('[data-key="repair"]')
+        page.wait_for_selector('[data-key="release"]:not([disabled])')
+        page.click('[data-key="rec+"]')
+        page.click('[data-key="rule-price"]')
+        shot("workbench")
         b.close()
     print("screenshots in", OUT)
 

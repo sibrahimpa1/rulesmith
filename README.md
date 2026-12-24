@@ -1,245 +1,147 @@
 # Rulesmith
 
-**An AI agent that explores a web application, understands its data, and writes the scraping rules for you, then tests them, repairs them, and keeps them working after the next release.**
+Writes the extraction rules for a web page, watches the data they produce, and gets them working again when
+the site changes.
 
-Point it at a page and a business schema ("I need products with name, price, rating, stock…").
-Rulesmith drives a real browser, finds the data on the page, writes versioned JSON extraction
-rules with stable selectors and fallbacks, checks them against the live app, scores each field,
-and repairs the fields that fail. When the target app ships a redesign, it notices the drift and
-proposes a fixed rule set with a diff.
+![Repairing rules on a redesigned page](docs/screenshots/workbench.png)
 
-It runs with or without an API key. With an `ANTHROPIC_API_KEY` it uses a Claude tool-use agent
-(`claude-opus-5-5`); without one it uses a heuristic engine built into the project, so the tests,
-the demo and CI need no key at all.
+- **Generate.** Point it at a page and a schema. It drives a real browser, finds the records, and writes
+  versioned JSON rules with fallbacks for every field.
+- **Monitor.** Each scheduled visit is captured and checked against earlier runs. Data that looks wrong is held,
+  and the last good data stays published.
+- **Repair.** Click a value on the captured page, or let it repair everything at once. Every edit shows the
+  values it reads, what it would have read on past runs, and how much page change it survives.
+- **Release.** New rules run next to the active ones first. A failed check stops them. If they fail right after
+  going live and the old rules would not, the old rules come back.
 
-![Detected elements highlighted on the page screenshot](docs/screenshots/ui-detected-elements.png)
+It works without an API key. With `ANTHROPIC_API_KEY` set, a Claude tool-use agent writes the rules instead of the
+built-in heuristics; validation, monitoring and releases are the same code either way.
 
-## Results
-
-`rulesmith eval` runs everything against the bundled demo apps and scores the output against
-hand-labelled ground truth. These are the real numbers from the run committed in
-[`eval/results-heuristic.md`](eval/results-heuristic.md) (offline engine, no API key):
-
-| Scenario | App / page | Fields | Records | Accuracy before repair | After self-repair | Repairs |
-|---|---|---:|---:|---:|---:|---:|
-| generate | northwind-ops / dashboard (KPI tiles + ARIA grid) | 10 | 16 | 100.0% | **100.0%** | 0 |
-| generate | northwind-shop / catalog (JS-rendered, 3 pages) | 8 | 24 | 100.0% | **100.0%** | 0 |
-| generate | northwind-shop / product (detail page) | 7 | 1 | 100.0% | **100.0%** | 0 |
-| generate | pipeline-crm / contact (login + lazy tab) | 14 | 7 | 100.0% | **100.0%** | 0 |
-| drift, repair with labels | northwind-shop **v2** / catalog | 8 | 24 | 0.0% | **100.0%** | 10 |
-| drift, repair **without** labels | northwind-shop **v2** / catalog | 8 | 24 | 0.0% | **100.0%** | 10 |
-| drift, repair with labels | pipeline-crm **v2** / contact | 14 | 7 | 21.4% | **100.0%** | 12 |
-| drift, repair **without** labels | pipeline-crm **v2** / contact | 14 | 7 | 21.4% | **100.0%** | 12 |
-
-* **generate**: rules generated from scratch for each app. Before repair, they are already at
-  100% on these apps, so the repair loop has nothing to fix there.
-* **drift**: the v1 rules are run against a breaking release of the same app, then
-  self-repaired. *Without labels* means the repair never sees the ground truth. It relies only on
-  coverage, type checks and the field profiles saved at generation time. The result is still
-  scored against the labels afterwards.
-  * `shop-v2` moved to CSS-in-JS: hashed class names, renamed test ids, new wrappers, the
-    "Next" button became an icon, "In stock" became "Available", and the rating moved to `data-rating`.
-  * `crm-v2` relabelled every field ("Email" became "E-mail address", "Phone" became "Mobile", …),
-    replaced the `<dl>` with generic divs, and turned the activity table into a timeline list.
-
-## What it does
-
-1. **Explore.** Playwright opens the app, runs the configured login steps, waits for JS-rendered
-   content (network idle + a DOM-stability check), clicks through ARIA tabs to find lazily loaded
-   panels, and follows pagination and detail links. Each state is captured as annotated HTML,
-   element bounding boxes, an accessibility snapshot and a full-page screenshot. `robots.txt` is
-   respected.
-2. **Understand.** It classifies the page (list, detail, form, table, dashboard) and finds data
-   regions: repeated cards, tables and ARIA grids with their column headers, label/value pairs
-   (`dt/dd`, `th/td`, `label[for]`, "Label:" value, KPI tiles), pagination controls and buttons.
-   Each region is mapped to the business schema using label tokens, synonyms, value types and
-   reusable schema components. With no schema, it infers one and asks for approval.
-3. **Generate.** It writes `rulesmith/v1` rules, documented in
-   [docs/rule-format.md](docs/rule-format.md) and defined by Pydantic models plus a JSON Schema.
-   The rules include containers, up to 3 selectors per field (stable attributes first, then label-
-   or header-anchored XPath, never hashed classes), transforms, types, pagination, list→detail
-   relations, wait conditions and actions. Every selector is **verified against the captured DOM**
-   before it is kept.
-4. **Validate and self-correct.** A reference extractor runs the rules in the browser and
-   scores each field (accuracy against labels or LLM-read ground truth, coverage, type validity,
-   fallback use, confidence). Failing fields are diagnosed (`container_missing`, `no_match`,
-   `wrong_value`, `type_error`, `partial`) and repaired: fallbacks are promoted, the field is
-   re-anchored on its labelled values (transforms such as boolean mappings are learned too) or
-   re-mapped semantically, and the agent is asked for candidates when Claude is enabled. Each
-   change is re-tested live, with exponential backoff between iterations.
-5. **Maintain.** `rulesmith drift` compares a live run with each field's baseline profile,
-   proposes a repaired version (status `proposed`), and shows a semantic change list and a
-   unified diff. You review it, then promote it.
-6. **Multi-app.** Each app has its own config (`apps/*.yaml`) with URLs, login steps, schema and
-   labels. Schema components are reusable (`component: money`), rules live in a versioned
-   registry, and output adapters are pluggable.
-
-## Architecture
-
-```mermaid
-flowchart LR
-  subgraph Inputs
-    CFG[apps/*.yaml<br/>URL, login steps, labels]
-    SCH[Business schema<br/>+ reusable components]
-  end
-  subgraph Explore
-    PW[Playwright Chromium<br/>actions · waits · tabs · pagination]
-    CAP[Capture<br/>annotated HTML · boxes · ARIA · screenshot]
-  end
-  subgraph Understand & Generate
-    H[Heuristic analyzer<br/>regions · slots · page type]
-    AG[Claude agent<br/>tool use: query_selector · preview_rules · submit_rules]
-    MAP[Schema mapping]
-    SEL[Selector generator<br/>stability-ranked + DOM-verified]
-  end
-  subgraph Validate & Repair
-    EX[Reference extractor<br/>parsel CSS/XPath + transforms]
-    SC[Scorer<br/>labels / LLM truth / consistency]
-    RP[Repair loop<br/>promote · value anchor · semantic · LLM]
-  end
-  REG[(Registry<br/>versions · reports · screenshots)]
-  AD[Adapters<br/>native · crawl4ai · scrapy · plugins]
-  OUT[CLI · FastAPI · Web UI]
-
-  CFG --> PW --> CAP --> H --> MAP --> SEL
-  SCH --> MAP
-  CAP --> AG --> SEL
-  SEL --> EX --> SC --> RP --> EX
-  SC --> REG --> AD
-  REG --> OUT
-  REG -- drift check --> EX
-```
-
-| Module | Responsibility |
-|---|---|
-| `browser.py` | Playwright session, actions, soft/hard waits, pagination, tab discovery, robots.txt |
-| `analyze/heuristic.py` | regions, slots, label tokens, page classification |
-| `analyze/mapping.py` | schema ↔ slot assignment, schema inference |
-| `analyze/selectors.py` | candidate generation, hashed-class detection, verification |
-| `analyze/generator.py` | builds `EntityRule` / `PageRule` from matches |
-| `llm/agent.py`, `llm/client.py` | Claude tool-use agent (generate, repair, LLM-read truth), record/replay |
-| `engine.py` | reference extractor (pure HTML extraction + browser run with detail pages) |
-| `scoring.py`, `repair.py`, `maintain.py` | per-field metrics, repair loop, drift detection and diffs |
-| `registry.py`, `adapters/` | versioned storage, output formats |
-| `cli.py`, `api.py`, `web/` | interfaces |
-
-## Quick start
+## Run it
 
 ```bash
 git clone https://github.com/sibrahimpa1/rulesmith && cd rulesmith
 uv sync
 uv run playwright install chromium
-```
-
-```bash
-uv run rulesmith eval
-```
-
-The eval starts the demo apps on a free port, generates, validates and repairs everything, and
-writes `eval/results-heuristic.md`.
-
-Generate rules for a configured app. The demo apps start automatically on `127.0.0.1:8640`:
-
-```bash
-uv run rulesmith generate --app northwind-shop --page catalog
-```
-
-Simulate a release and let the agent detect the drift and propose a fix:
-
-```bash
-uv run rulesmith drift northwind-shop catalog --url http://127.0.0.1:8640/demo/shop-v2/index.html
-```
-
-```bash
-uv run rulesmith registry promote northwind-shop catalog 2
-```
-
-Any URL plus your own schema (or none, in which case it infers one and asks for approval):
-
-```bash
-uv run rulesmith generate https://example.com/products --schema schemas/my_products.yaml --app shop --page products
-```
-
-Other commands:
-
-```bash
-uv run rulesmith validate pipeline-crm contact --data
-uv run rulesmith repair northwind-ops dashboard
-uv run rulesmith export northwind-shop catalog --adapter crawl4ai
-uv run rulesmith schema export
-```
-
-### Web UI and API
-
-```bash
 uv run rulesmith serve
 ```
 
-Then open <http://127.0.0.1:8640>. The demo apps are served by the same process under `/demo/`,
-and the OpenAPI docs are at `/docs`.
+Open <http://127.0.0.1:8640>. The first start loads a demo history for four fictional sites. One of them, Fathom
+Chandlery, has just been redesigned and its latest run is held. `RULESMITH_SEED=0` starts empty.
 
-The UI shows the page screenshot with every detected field highlighted (hover a box to see its
-value), the generated JSON through any adapter, per-field accuracy with the selector chain, and
-the repair log with the diff of a proposed version.
+The demo history was recorded by `scripts/build_demo.py`, which runs the real pipeline over two simulated weeks. The
+sites and every name on them are made up.
 
-| | |
-|---|---|
-| ![Per-field accuracy](docs/screenshots/ui-accuracy.png) | ![Drift repair](docs/screenshots/ui-drift-repair.png) |
-| ![Rules JSON](docs/screenshots/ui-rules-json.png) | ![Dashboard page](docs/screenshots/ui-dashboard.png) |
-
-API: `POST /api/jobs` with `{"op": "generate|validate|repair|drift", "app": "...", "page": "...", "url": null}`,
-poll `GET /api/jobs/{id}`, then read results under `/api/registry/{app}/{page}`, and export with
-`/api/registry/{app}/{page}/v/{n}/export?adapter=crawl4ai`.
-
-### Docker
+With Docker (refuses to start without a token):
 
 ```bash
 docker build -t rulesmith .
 docker run -p 8640:8640 -v rulesmith-data:/data -e RULESMITH_TOKEN="$(openssl rand -hex 24)" rulesmith
 ```
 
-The container runs as an unprivileged user and refuses to start without a token.
+Command line:
+
+```bash
+uv run rulesmith generate --app northwind-shop --page catalog
+uv run rulesmith run northwind-shop catalog              # visit, check, publish or hold (exit code 2)
+uv run rulesmith drift northwind-shop catalog --url http://127.0.0.1:8640/demo/shop-v2/index.html
+uv run rulesmith export northwind-shop catalog --adapter crawl4ai
+uv run rulesmith generate https://example.com/products --schema schemas/my_products.yaml --app shop --page products
+```
+
+## Notable parts
+
+**Wrong data is worse than no data.** A run is compared with earlier good runs: record count, missing fields, values of
+the wrong type, one value on every record, and numbers that jump more than three times over. Each finding says whether
+the page layout moved (fix the rules) or stayed the same (the site itself is wrong).
+
+![A run held because of a price feed error](docs/screenshots/held-run.png)
+
+**Strength is tested, not guessed.** The captured page is changed the way front-end releases change pages: classes and
+test ids renamed, wrappers and badges added, blocks reordered, labels reworded. Selectors run on every variant, and strength
+is the weighted share they survive. The best chain of up to three selectors is found by trying every ordered combination
+of the leading candidates, where silently reading another element counts against a chain twice as much as a miss.
+
+**Repair checks itself against known records.** After a redesign two numbers can both look like a stock count. The
+records have the same keys as last time, so the right element is the one that still says roughly what it said.
+
+**Releases separate bad rules from a bad day.** A canary is judged on the same visit as the active version. If the
+site's own data looks wrong, the verdict is put on hold and the run does not count for or against it.
+
+![Release history with a stopped canary](docs/screenshots/releases.png)
+
+**Drafts merge.** A draft is a base version plus a list of edits. Saving on top of a version that moved on carries over
+edits to untouched fields and reports the ones that clash.
+
+## Results on the demo sites
+
+From [`eval/results-heuristic.md`](eval/results-heuristic.md), built-in engine, scored against labelled data. Labelled
+fields without a rule count as wrong.
+
+| Scenario | Page | Before repair | After |
+|---|---|---:|---:|
+| generate | all five demo pages | 100% | 100% |
+| new release, repaired without labels | shop catalogue, hashed classes and renamed test ids | 0% | 100% |
+| new release, repaired without labels | CRM contact, every label reworded | 21.4% | 100% |
+
+These sites were built for this project, so read the numbers as a regression check and not as a promise about the open
+web. `uv run rulesmith eval` reproduces them.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  S[Schedule or Run now] --> J[(Job queue<br/>SQLite)] --> B[Browser behind<br/>the network guard]
+  B --> C[(Captures<br/>HTML, boxes, picture)]
+  C --> X[Extractor]
+  R[(Rule versions)] --> X
+  X --> Q{Quality checks}
+  Q -->|ok| P[(Published data)]
+  Q -->|fail| H[Held]
+  X --> K[Canary verdict] --> R
+  C --> W[Workbench<br/>pick, impact, strength, repair] --> R
+```
+
+| Module | What it does |
+|---|---|
+| `analyze/`, `pipeline.py`, `llm/` | find records and fields, write rules, optional Claude agent |
+| `engine.py` | runs rules in the browser, or replays them on a capture |
+| `quality.py`, `monitor.py` | checks, held data, canary state machine, schedule |
+| `workbench.py`, `strength.py` | edits on captures, impact on past runs, selector strength |
+| `guard.py`, `auth.py` | crawler network guard, politeness and budgets, sign-in |
+| `store.py`, `jobs.py`, `registry.py`, `snapshots.py` | SQLite state, leased jobs, rule versions, captures |
+
+The rule format is documented in [docs/rule-format.md](docs/rule-format.md). The API schema is at `/openapi.json`.
+
+Choices worth knowing:
+
+- The workbench runs on stored captures, so trying an idea never visits the site.
+- The UI shows a picture of the captured page with boxes on top. Captured HTML is never sent to your browser.
+- One SQLite file and one worker. That fits one machine and keeps a page from overlapping itself.
 
 ## Security
 
-* **Where the crawler may go.** All browser and robots.txt traffic passes a small built-in proxy that resolves
-  each name once, refuses private, loopback and link-local addresses, and connects to the address it checked.
-  Redirects, iframes and `fetch()` calls inside a crawled page go the same way. Private hosts need
-  `RULESMITH_ALLOW_HOSTS`.
-* **Logins.** `${VAR}` expands only if that app's own steps name it, and is typed only into that app's origin.
-  When Claude writes the rules, the browser steps it may add are limited to clicks, scrolls and waits.
-* **Access.** `RULESMITH_TOKEN` gives full access, `RULESMITH_VIEW_TOKEN` read only. Without a token the server
-  binds to loopback only and checks the Host and Origin headers.
-* **Politeness.** Page loads are spaced per host, `Crawl-delay` is honoured, robots.txt that answers 5xx means
-  stop, 429 and 503 end the run, and each run has a page, time and download limit.
-* **Jobs.** Stored in SQLite with a lease. A job whose worker died is run again once, and saving a version is
-  idempotent per job.
+- All crawler traffic goes through a built-in proxy that resolves each name once, refuses private, loopback and
+  link-local addresses, and connects to the address it checked. Redirects and requests made by the page go the same way.
+  Private hosts need `RULESMITH_ALLOW_HOSTS`.
+- Login values expand only in the app that names them and are typed only into that app's origin.
+- `RULESMITH_TOKEN` gives full access, `RULESMITH_VIEW_TOKEN` read only. Without a token the server listens on this
+  computer only and checks the Host and Origin headers.
+- Page loads are spaced per host, robots.txt and `Crawl-delay` are followed, 429 and 503 end the run, and every run has
+  a page, time and download limit. A page that keeps failing backs off and then pauses.
+- A job whose worker died is picked up again. Repeating it does not add a second version or count a canary run twice.
+- CSV exports neutralise cells that a spreadsheet would run as a formula.
 
 ## Using Claude
 
-Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. `RULESMITH_LLM=auto` (the default)
-then switches to the Claude engine:
+Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. The agent gets the screenshot, the accessibility tree, the
+cleaned HTML and the heuristic pre-analysis, inspects the page with tools, and submits rules that pass through the same
+validation as everything else. It never sees the labels, and the browser steps it may add are limited to clicks, scrolls
+and waits. `RULESMITH_RECORD=1` saves responses and `RULESMITH_LLM=replay` replays them offline.
 
-* Exploration results go to a **tool-use agent** (`claude-opus-5-5`, adaptive thinking,
-  streaming). The agent receives the screenshot, the accessibility snapshot, the cleaned HTML and
-  the heuristic pre-analysis. It inspects the real DOM with `query_selector` and `get_html`, dry-runs
-  drafts with `preview_rules`, and submits a `PageRule`. That rule is validated by the same
-  Pydantic models and scorer as the heuristic output, so a bad answer comes back to the model as a
-  tool error. The agent never sees the labels.
-* During repair, the agent proposes selectors for failing fields with `test_field` and
-  `submit_field`. Its candidates compete with the heuristic ones under the same scoring.
-* `rulesmith validate APP PAGE --truth llm` has Claude read the expected values from the page
-  (structured JSON output). This gives an accuracy score for apps that have no labelled fixture.
-* Requests use the API's server-side refusal fallback (`fallbacks: "default"`), SDK retries plus
-  tenacity backoff, and they fall back to the heuristic engine if the API is unavailable.
-* `RULESMITH_RECORD=1` saves every response to `recordings/`. `RULESMITH_LLM=replay` then replays
-  them without network access, so a Claude run can be reproduced in CI.
+This path is tested with a scripted client. No results with a live model are included here.
 
-The Claude path is covered by tests that use a scripted client and record/replay. The numbers
-above come from the offline engine. Run `uv run rulesmith eval --engine claude` with a key to get
-the Claude numbers.
-
-## Adding an app
+## Adding a site
 
 ```yaml
 # apps/acme-portal.yaml
@@ -248,37 +150,28 @@ base_url: https://portal.acme.example
 pages:
   - id: invoices
     url: "{base_url}/invoices"
-    schema: ../schemas/acme_invoices.yaml        # fields reuse `component: money`, `date`, `email`, …
-    ground_truth: ../labels/acme-invoices.json   # optional, enables labelled accuracy
+    schema: ../schemas/acme_invoices.yaml        # fields can reuse `component: money`, `date`, `email`
+    ground_truth: ../labels/acme-invoices.json   # optional
     steps:
       - {type: fill, selector: {css: "#email"}, value: "${ACME_USER}"}
       - {type: fill, selector: {css: "#password"}, value: "${ACME_PASSWORD}"}
       - {type: click, selector: {css: "button[type=submit]"}}
 ```
 
-Only point Rulesmith at sites you are allowed to scrape. It honours `robots.txt` and has no
-CAPTCHA or anti-bot bypassing.
+## Limits
+
+- Only for sites you are allowed to read. There is no CAPTCHA or bot-detection bypass.
+- Quality checks need history. The first runs of a page are judged on missing required fields and types only.
+- The weights in the strength score are a judgement about how often each kind of change happens.
+- Two access levels, shared tokens, no user accounts.
 
 ## Development
 
 ```bash
 uv run pytest
-uv run ruff check src tests scripts
-uv run mypy
-uv run python scripts/capture_fixtures.py
-uv run python scripts/gen_demo_data.py
+uv run ruff check . && uv run mypy
+uv run python scripts/build_demo.py     # record the demo history again
+uv run python scripts/screenshots.py    # against a freshly started server
 ```
 
-`pytest` runs offline tests plus end-to-end tests in a real Chromium. `capture_fixtures.py`
-refreshes the HTML fixtures used by the offline tests, and `gen_demo_data.py` regenerates the demo
-data and labels.
-
-CI (GitHub Actions) runs lint, format check, mypy, all tests in a real Chromium, the full eval
-(uploaded as an artifact), and a Docker build with a smoke test.
-
-## Author
-
-**Senka Ibrahimpašić**
-GitHub [@sibrahimpa1](https://github.com/sibrahimpa1)
-
-Licensed under the [MIT License](LICENSE).
+By Senka Ibrahimpašić, [@sibrahimpa1](https://github.com/sibrahimpa1). [MIT License](LICENSE).

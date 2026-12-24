@@ -752,7 +752,7 @@
     ]
   },
   "errors": [],
-  "seconds": 3.48,
+  "seconds": 3.38,
   "generation": {
     "engine": "heuristic",
     "page_type": "detail",
@@ -1179,8 +1179,8 @@
                 "source": "text",
                 "label": "Job title",
                 "labels": [
-                  "job",
-                  "title"
+                  "title",
+                  "job"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -1229,8 +1229,8 @@
                 "source": "value",
                 "label": "Lead score",
                 "labels": [
-                  "score",
-                  "lead"
+                  "lead",
+                  "score"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -1251,8 +1251,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "name",
                   "profile",
+                  "name",
                   "crm",
                   "heading",
                   "title"
@@ -1295,8 +1295,8 @@
                 "source": "value",
                 "label": null,
                 "labels": [
-                  "score",
                   "lead",
+                  "score",
                   "field",
                   "profile",
                   "crm"
@@ -1471,8 +1471,8 @@
                   "source": "text",
                   "label": "Job title",
                   "labels": [
-                    "job",
-                    "title"
+                    "title",
+                    "job"
                   ],
                   "coverage": 1.0,
                   "sample": [
@@ -1521,8 +1521,8 @@
                   "source": "value",
                   "label": "Lead score",
                   "labels": [
-                    "score",
-                    "lead"
+                    "lead",
+                    "score"
                   ],
                   "coverage": 1.0,
                   "sample": [
@@ -1543,8 +1543,8 @@
                   "source": "text",
                   "label": null,
                   "labels": [
-                    "name",
                     "profile",
+                    "name",
                     "crm",
                     "heading",
                     "title"
@@ -1587,8 +1587,8 @@
                   "source": "value",
                   "label": null,
                   "labels": [
-                    "score",
                     "lead",
+                    "score",
                     "field",
                     "profile",
                     "crm"

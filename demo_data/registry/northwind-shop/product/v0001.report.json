@@ -245,7 +245,7 @@
     }
   },
   "errors": [],
-  "seconds": 1.67,
+  "seconds": 1.61,
   "generation": {
     "engine": "heuristic",
     "page_type": "detail",
@@ -429,10 +429,10 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "weight",
-                  "warranty",
                   "category",
-                  "brand"
+                  "brand",
+                  "weight",
+                  "warranty"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -446,10 +446,10 @@
                 "source": "text",
                 "label": null,
                 "labels": [
+                  "fjordhau",
                   "year",
                   "tent",
-                  "kg",
-                  "fjordhau"
+                  "kg"
                 ],
                 "coverage": 1.0,
                 "sample": [

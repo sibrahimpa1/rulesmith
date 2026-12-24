@@ -1750,7 +1750,7 @@
     ]
   },
   "errors": [],
-  "seconds": 1.68,
+  "seconds": 1.82,
   "generation": {
     "engine": "heuristic",
     "page_type": "dashboard",
@@ -2048,10 +2048,10 @@
                 "label": null,
                 "labels": [
                   "label",
-                  "value",
                   "order",
-                  "avg",
-                  "conversion"
+                  "rate",
+                  "conversion",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2104,10 +2104,10 @@
                 "label": null,
                 "labels": [
                   "statu",
-                  "shipped",
+                  "refunded",
                   "pending",
-                  "paid",
-                  "delivered"
+                  "shipped",
+                  "paid"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2229,8 +2229,8 @@
                 "label": "Orders",
                 "labels": [
                   "order",
-                  "value",
-                  "kpi"
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2242,10 +2242,10 @@
                 "source": "text",
                 "label": "Conversion rate",
                 "labels": [
-                  "conversion",
                   "rate",
-                  "value",
-                  "kpi"
+                  "conversion",
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2257,8 +2257,8 @@
                 "source": "text",
                 "label": "Avg. order value",
                 "labels": [
-                  "value",
                   "order",
+                  "value",
                   "avg",
                   "kpi"
                 ],
@@ -2295,8 +2295,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "label",
-                  "kpi"
+                  "kpi",
+                  "label"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2308,8 +2308,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "value",
-                  "kpi"
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2321,8 +2321,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "delta",
-                  "kpi"
+                  "kpi",
+                  "delta"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2334,8 +2334,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "label",
-                  "kpi"
+                  "kpi",
+                  "label"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2347,8 +2347,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "value",
-                  "kpi"
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2360,8 +2360,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "delta",
-                  "kpi"
+                  "kpi",
+                  "delta"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2373,8 +2373,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "label",
-                  "kpi"
+                  "kpi",
+                  "label"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2386,8 +2386,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "value",
-                  "kpi"
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2399,8 +2399,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "delta",
-                  "kpi"
+                  "kpi",
+                  "delta"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2412,8 +2412,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "label",
-                  "kpi"
+                  "kpi",
+                  "label"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2425,8 +2425,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "value",
-                  "kpi"
+                  "kpi",
+                  "value"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -2438,8 +2438,8 @@
                 "source": "text",
                 "label": null,
                 "labels": [
-                  "delta",
-                  "kpi"
+                  "kpi",
+                  "delta"
                 ],
                 "coverage": 1.0,
                 "sample": [

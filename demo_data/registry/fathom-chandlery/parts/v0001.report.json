@@ -1611,7 +1611,7 @@
     ]
   },
   "errors": [],
-  "seconds": 2.51,
+  "seconds": 2.59,
   "generation": {
     "engine": "heuristic",
     "page_type": "list",
@@ -1837,8 +1837,8 @@
                 "source": "href",
                 "label": null,
                 "labels": [
-                  "url",
                   "link",
+                  "url",
                   "name"
                 ],
                 "coverage": 1.0,
@@ -1869,10 +1869,10 @@
                 "label": null,
                 "labels": [
                   "brand",
-                  "halden",
-                  "tidewell",
-                  "norrsken",
-                  "kelpwork"
+                  "kelpwork",
+                  "bay",
+                  "osprey",
+                  "norrsken"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -1952,8 +1952,8 @@
                 "source": "text",
                 "label": "Deck hardware",
                 "labels": [
-                  "hardware",
-                  "deck"
+                  "deck",
+                  "hardware"
                 ],
                 "coverage": 1.0,
                 "sample": [

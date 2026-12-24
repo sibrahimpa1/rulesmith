@@ -15,6 +15,7 @@ from rulesmith.browser import BrowserError, Capture
 from rulesmith.dom import Doc
 from rulesmith.engine import replay_ruleset
 from rulesmith.guard import BudgetExceeded
+from rulesmith.maintain import semantic_changes
 from rulesmith.pages_api import csv_cell, to_csv
 from rulesmith.quality import check, measure, verdict
 from rulesmith.rules.models import FieldRule, Selector
@@ -347,6 +348,19 @@ def test_canary_is_not_blamed_for_values_both_versions_read(seeded, visit, canar
     bump = lambda h: re.sub(r"(\d+) in stock", lambda m: f"{int(m[1]) + 2} in stock", h)  # noqa: E731
     visit("fathom-12", change=bump)
     assert seeded.open_release(*REF)["passed"] == 1
+
+
+def test_a_fallback_only_edit_counts_as_an_edit(seeded):
+    old, new, same = rules(3), rules(3), rules(3)
+    f = next(f for _, e in new.entities() for f in e.fields if f.name == "name")
+    f.selectors = f.selectors[:1]
+    assert monitor.edited_fields(old, new) == {("parts", "name")}
+    (c,) = semantic_changes(old, new)
+    assert (c["kind"], c["field"], c["new"]) == ("fallbacks", "name", None) and c["old"]
+    for _, e in same.entities():
+        for f in e.fields:
+            f.selectors[0].strategy = "manual"  # how it was found is not what it reads
+    assert monitor.edited_fields(old, same) == set() and semantic_changes(old, same) == []
 
 
 def test_canary_stops_when_a_field_breaks(seeded, visit, canary):

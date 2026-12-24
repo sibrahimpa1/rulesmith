@@ -23,7 +23,7 @@ from rulesmith.browser import BrowserError, RobotsDisallowed, Throttled, origin_
 from rulesmith.config import env_scope
 from rulesmith.engine import RunResult, replay_ruleset, run_ruleset
 from rulesmith.guard import BlockedAddress, Budget, BudgetExceeded
-from rulesmith.maintain import semantic_changes
+from rulesmith.maintain import chain
 from rulesmith.quality import Finding, Past, changed, check, index_records, measure, verdict
 from rulesmith.registry import VersionConflict
 from rulesmith.rules.models import RuleSet
@@ -190,7 +190,20 @@ def _record_failure(
 
 
 def edited_fields(old: RuleSet, new: RuleSet) -> set[tuple[str, str | None]]:
-    return {(c.get("entity", ""), c.get("field")) for c in semantic_changes(old, new)}
+    """Fields a new version reads differently, fallbacks included. New records mean every field."""
+    out: set[tuple[str, str | None]] = set()
+    for _, b in new.entities():
+        a = next((e for _, e in old.entities() if e.name == b.name), None)
+        for f in b.fields:
+            g = next((x for x in a.fields if x.name == f.name), None) if a else None
+            if (
+                a is None
+                or g is None
+                or a.container != b.container
+                or (chain(g), g.transforms) != (chain(f), f.transforms)
+            ):
+                out.add((b.name, f.name))
+    return out
 
 
 def compare(old: RuleSet, new: RuleSet, a: RunResult, b: RunResult) -> list[dict[str, Any]]:

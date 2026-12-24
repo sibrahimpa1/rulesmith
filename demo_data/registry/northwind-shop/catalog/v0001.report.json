@@ -1372,7 +1372,7 @@
     ]
   },
   "errors": [],
-  "seconds": 8.79,
+  "seconds": 9.06,
   "generation": {
     "engine": "heuristic",
     "page_type": "list",
@@ -1776,8 +1776,8 @@
                 "label": null,
                 "labels": [
                   "thumb",
-                  "url",
-                  "link"
+                  "link",
+                  "url"
                 ],
                 "coverage": 1.0,
                 "sample": [
@@ -1807,8 +1807,8 @@
                 "source": "href",
                 "label": null,
                 "labels": [
-                  "url",
                   "link",
+                  "url",
                   "title"
                 ],
                 "coverage": 1.0,
@@ -1838,8 +1838,8 @@
                 "label": null,
                 "labels": [
                   "rating",
-                  "out",
-                  "rated"
+                  "rated",
+                  "out"
                 ],
                 "coverage": 1.0,
                 "sample": [

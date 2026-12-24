@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 from rulesmith.engine import RunResult
-from rulesmith.rules.models import RuleSet
+from rulesmith.rules.models import FieldRule, RuleSet
 from rulesmith.scoring import ScoreReport
 
 
@@ -113,6 +113,11 @@ def ruleset_diff(old: RuleSet, new: RuleSet) -> str:
     )
 
 
+def chain(f: FieldRule) -> list[str]:
+    """What a field reads, in order. How a selector was found does not make it a different rule."""
+    return [s.describe() for s in f.selectors]
+
+
 def semantic_changes(old: RuleSet, new: RuleSet) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for p_new in new.pages:
@@ -156,7 +161,7 @@ def semantic_changes(old: RuleSet, new: RuleSet) -> list[dict[str, Any]]:
                 if f_old is None:
                     out.append({"kind": "field_added", "entity": e_new.name, "field": f_new.name})
                     continue
-                if f_old.selectors[0] != f_new.selectors[0]:
+                if chain(f_old)[0] != chain(f_new)[0]:
                     out.append(
                         {
                             "kind": "selector",
@@ -164,6 +169,16 @@ def semantic_changes(old: RuleSet, new: RuleSet) -> list[dict[str, Any]]:
                             "field": f_new.name,
                             "old": f_old.selectors[0].describe(),
                             "new": f_new.selectors[0].describe(),
+                        }
+                    )
+                elif chain(f_old) != chain(f_new):
+                    out.append(
+                        {
+                            "kind": "fallbacks",
+                            "entity": e_new.name,
+                            "field": f_new.name,
+                            "old": ", ".join(chain(f_old)[1:]) or None,
+                            "new": ", ".join(chain(f_new)[1:]) or None,
                         }
                     )
                 if [t.model_dump() for t in f_old.transforms] != [t.model_dump() for t in f_new.transforms]:

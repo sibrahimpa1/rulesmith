@@ -11,11 +11,19 @@ from playwright.sync_api import sync_playwright
 from rulesmith.demo_seed import SOURCE
 from rulesmith.dom import RSID, Doc, normalize_ws, own_text, text_of
 from rulesmith.rules.models import Selector
-from rulesmith.rules.transforms import classify_value, coerce, parse_date, parse_number
+from rulesmith.rules.transforms import (
+    apply_transforms,
+    classify_value,
+    coerce,
+    parse_date,
+    parse_number,
+    transforms_for_type,
+)
 from rulesmith.service import UserError
 from rulesmith.workbench import SelectorIn, to_selector
 
-from .twin import PARTS, StaticSite, Twin
+from .test_wrong_values import PRICES, findings, items_page, shop
+from .twin import PARTS, StaticSite, Twin, difference, plain
 
 pytestmark = pytest.mark.browser
 
@@ -73,6 +81,10 @@ DATE_WORDS = (
     "3 14 31 2026 26 99 0 12 13 1.2.24 2025-03-04 Mar March sept May Mon friday of at , . - / : 10:30 10:30:15 9pm am PM "
     "UTC EST z + -05:00 T20:15 20260314 101112 5h h 3.5 1,234 12,5 $ # rd 3rd nan ' Sep. 7th a p 0400 ad"
 )
+NUMBERS = (
+    "-$45.00 −£12.50 ($1,234.50) $(45.00) (€5) (1006) $.99 .5 No.5 0,125 0.125 1.299 48,50 SKU-1234 10-20 1’299.00 "
+    "-US$4 12 345 678 99 €1.299,00 1,00,000 - ( ) $ € % 1.2.3,4 1,2.3,4 ,5 5, -.5 03.04.2026 13/02/2026 02/13/26 3-4-2026"
+)
 TYPES = ["integer", "number", "boolean", "date", "url", "email"]
 
 
@@ -87,6 +99,9 @@ def test_texts_read_the_same(page, site, captures):
     for _ in range(4000):
         parts = [rnd.choice(words) for _ in range(rnd.randint(1, 7))]
         texts.add(" ".join(rnd.choice([" ", ""]).join(parts).split()))
+    words = NUMBERS.split()
+    for _ in range(3000):
+        texts.add(rnd.choice(["", " "]).join(rnd.choice(words) for _ in range(rnd.randint(1, 4))))
     order = sorted(texts)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")  # unknown time zones
@@ -114,6 +129,71 @@ def test_texts_read_the_same(page, site, captures):
     ]  # JavaScript has one number type
     got = [[float(x) if type(x) is int else x for x in row] for row in got]
     assert [(t, a, b) for t, a, b in zip(order, as_js, got, strict=True) if a != b] == []
+
+
+def test_columns_read_the_same(page, site):
+    """How one value is written decides how the others are read."""
+    rnd, words = random.Random(9), [*NUMBERS.split(), "14 Mar 2026", "2026-03-04", "2.450 €", "12 Stück"]
+    columns = [[rnd.choice(words) for _ in range(rnd.randint(1, 5))] for _ in range(1500)]
+    columns += [["1.299 €", "48,50 €"], ["13/02/2026", "03/04/2026"], ["03.04.2026"], ["1.299 Stück"]]
+    kinds = ("number", "integer", "date")
+
+    def read(kind, column):
+        steps = transforms_for_type(kind, column)
+        return [[s.model_dump() for s in steps], [attempt(apply_transforms, x, steps) for x in column]]
+
+    got = page.evaluate(
+        """async ([base, columns, kinds]) => {
+          const v = await import(base + "values.js");
+          const attempt = (fn) => { try { return fn(); } catch (e) { return "error: " + e.message; } };
+          return columns.map((c) => kinds.map((k) => { const s = v.transformsFor(k, c); return [s, c.map((x) => attempt(() => v.applyTransforms(x, s)))]; }));
+        }""",
+        [site.url, columns, kinds],
+    )
+    want = [[read(k, c) for k in kinds] for c in columns]
+    assert [
+        (c, a, b) for c, a, b in zip(columns, want, got, strict=True) if difference(plain(a), plain(b))
+    ] == []
+
+
+CHECKED = [
+    ("id", PRICES, [p * 100 for p in PRICES], 1001),
+    ("id", PRICES, PRICES, 9001),
+    (None, PRICES, [p * 100 for p in PRICES], 1001),
+    ("id", PRICES, [0] * 4 + PRICES[4:], 1001),
+    ("id", PRICES, [0, 0, *PRICES[2:]], 1001),
+    ("id", [0, *PRICES[1:]], [0] * 4 + PRICES[4:], 1001),
+]
+
+
+@pytest.mark.parametrize("key, before, after, first_id", CHECKED)
+def test_checks_find_the_same(page, site, key, before, after, first_id):
+    rs, old, new = shop(key), items_page(before), items_page(after, first_id)
+    got = page.evaluate(
+        """async ([base, rs, old, now]) => {
+          const { Doc } = await import(base + "dom.js"), e = await import(base + "engine.js");
+          const read = (html) => { const run = e.replay(rs, { p: [Doc.parse(html, "http://x.test/")] }); return [e.measure(run, rs), e.dataOf(run)]; };
+          const [metrics, data] = read(old), [m, d] = read(now);
+          return e.check(m, d, rs, [{ metrics, data }]);
+        }""",
+        [site.url, rs.model_dump(mode="json", exclude_none=True), old, new],
+    )
+    want = [f.to_json() for f in findings(key, before, after, first_id=first_id)]
+    assert not difference(plain(want), plain(got))
+
+
+def test_scrolled_pages_give_the_same_records(page, site):
+    rule = shop(None).model_dump(mode="json", exclude_none=True)["pages"][0]["entities"][0]
+    rule["pagination"] = {"type": "infinite_scroll"}
+    htmls = ["".join(f'<li data-rs-id="{i}"><b>x</b><i>5</i></li>' for i in range(n)) for n in (3, 8)]
+    got = page.evaluate(
+        """async ([base, rule, htmls]) => {
+          const { Doc } = await import(base + "dom.js"), { extractEntity } = await import(base + "engine.js");
+          return extractEntity(htmls.map((h) => Doc.parse(h, "http://x.test/")), rule).records.length;
+        }""",
+        [site.url, rule, htmls],
+    )
+    assert got == 8
 
 
 CSS = """*;div;a[href];[data-item];h1, h2;h1,h2 , h3;ul > li;ul>li:first-child;li:last-child;li:nth-child(2);

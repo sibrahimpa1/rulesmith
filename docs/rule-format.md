@@ -67,13 +67,18 @@ Label/header anchoring is what makes rules survive layout changes:
 | `op` | Example | Result |
 |---|---|---|
 | `strip` | `"  Tents \n"` | `"Tents"` |
-| `parse_number` | `"$1,299.00"`, `"€48.500,00"`, `"3.2%"`, `"Rated 4.5 out of 5"` | `1299.0`, `48500.0`, `3.2`, `4.5` |
-| `parse_int` | `"(1006)"`, `"1,284"` | `1006`, `1284` |
+| `parse_number` | `"$1,299.00"`, `"€48.500,00"`, `"-$45.00"`, `"($45.00)"`, `"Rated 4.5 out of 5"` | `1299.0`, `48500.0`, `-45.0`, `-45.0`, `4.5` |
+| | `{"decimal": ","}` on `"1.299 €"` | `1299.0` |
+| `parse_int` | `"(1006)"`, `"1,284"`, `"1.284"` | `1006`, `1284`, `1284` |
 | `parse_bool` | `{"true_values": ["in stock"]}` on `"Out of stock"` | `false` |
 | `parse_date` | `"Nov 3, 2026"`, `{"dayfirst": true}` on `"14 Mar 2026"` | `"2026-11-03"`, `"2026-03-14"` |
 | `strip_prefix` | `{"prefix": "mailto:"}` | `"amelia@…"` |
 | `regex` | `{"pattern": "#(\\d+)", "group": 1}` | first match / group |
 | `replace`, `lowercase`, `absolute_url`, `default` | | |
+
+Rules are written from a whole column: one `48,50 €` sets the decimal comma for every price, and one `13/02/2026` puts
+the day first for every date. A date without a year is in this year, one without a day is the first of the month, and a
+text without a month ("3 days ago") is not a date.
 
 ## Actions and wait conditions
 

@@ -180,13 +180,13 @@ function read(text, dayfirst) {
   return { ...out, year, month, day };
 }
 
-/** The date in a text as YYYY-MM-DD, or null. What the text leaves out comes from today, as on the server. */
+/** The date in a text as YYYY-MM-DD, or null: this year and the first of the month if they are left out. */
 export function findDate(text, dayfirst = false) {
   let r;
   try { r = read(text, dayfirst); } catch (e) { if (e instanceof Unreadable) return null; throw e; }
-  const now = new Date(), year = r.year ?? now.getFullYear(), month = r.month ?? now.getMonth() + 1;
-  if (year < 1 || year > 9999 || month < 1 || month > 12 || r.hour > 23 || r.minute > 59 || r.second > 59) return null;
-  const last = daysIn(year, month), day = r.day ?? Math.min(now.getDate(), last);
+  const year = r.year ?? new Date().getFullYear(), { month } = r;
+  if (month === undefined || year < 1 || year > 9999 || month < 1 || month > 12 || r.hour > 23 || r.minute > 59 || r.second > 59) return null;
+  const last = daysIn(year, month), day = r.day ?? 1;
   if (day < 1 || day > last) return null;
   const date = new Date(Date.UTC(2000, month - 1, day));
   date.setUTCFullYear(year, month - 1, day);

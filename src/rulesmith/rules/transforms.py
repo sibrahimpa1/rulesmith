@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date, datetime
 from typing import Any
 from urllib.parse import urljoin
 
@@ -24,7 +25,13 @@ from rulesmith.rules.models import (
     Transform,
 )
 
-_NUM_RE = re.compile(r"-?\d[\d.,\s  ']*\d|-?\d")
+_NUM_RE = re.compile(
+    r"((?<![0-9A-Za-z.,)%])-(?:[A-Z]{0,3}[$€£¥]\s?)?)?"  # a minus belongs to the number, a dash after a word does not
+    r"(\d{1,3}(?:[ \u00a0\u202f\u2009'’]\d{3})+(?!\d)(?:[.,]\d+)?|\d[\d.,]*\d|\d|(?<![0-9A-Za-z.,])\.\d+)"
+)
+_CREDIT = re.compile(r"^(?:\(\s*(?:[$€£¥]\s*[\d., ]+|[\d., ]+[$€£¥])\s*\)|[$€£¥]\s*\([\d., ]+\))$")
+_ISO_DATE = re.compile(r"(?<!\d)\d{4}-\d{1,2}-\d{1,2}(?!\d)")
+_SHORT_DATE = re.compile(r"(?<!\d)(\d{1,2})([./-])(\d{1,2})\2\d{2,4}(?!\d)")
 _WS = re.compile(r"\s+")
 EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
 CURRENCY_RE = re.compile(r"^[\s$€£¥]*-?[\d.,\s ]+\s*(?:[$€£¥]|EUR|USD|GBP|KM|BAM)?$")
@@ -42,35 +49,49 @@ def normalize_ws(value: str) -> str:
     return _WS.sub(" ", value.replace(" ", " ")).strip()
 
 
-def parse_number(text: str, decimal: str = "auto") -> float:
-    m = _NUM_RE.search(text.replace("−", "-"))
+def parse_number(text: str, decimal: str = "auto", whole: bool = False) -> float:
+    """The first number in a text. `whole` reads "1.299" as thousands, for counts."""
+    text = text.replace("−", "-")
+    m = _NUM_RE.search(text)
     if not m:
         raise TransformError(f"no number in {text!r}")
-    raw = re.sub(r"[\s  ']", "", m.group(0))
+    raw = re.sub(r"[\s'’]", "", m.group(2))
     if decimal == "auto":
         last_dot, last_comma = raw.rfind("."), raw.rfind(",")
         if last_dot >= 0 and last_comma >= 0:
             decimal = "." if last_dot > last_comma else ","
         elif last_comma >= 0:
-            # "1,284" / "12,345,678" are thousands; "3,5" / "48,50" are decimals
+            # "1,284" / "12,345,678" are thousands; "3,5" / "48,50" / "0,125" are decimals
             tail = raw[last_comma + 1 :]
-            decimal = "." if raw.count(",") > 1 or len(tail) == 3 else ","
+            decimal = "." if raw.count(",") > 1 or (len(tail) == 3 and raw[0] != "0") else ","
         else:
             decimal = "."
-            if raw.count(".") > 1:  # "1.234.567"
+            if raw.count(".") > 1 or (whole and re.fullmatch(r"[1-9]\d{0,2}\.\d{3}", raw)):  # "1.234.567"
                 decimal = ","
     raw = raw.replace(",", "") if decimal == "." else raw.replace(".", "").replace(",", ".")
     try:
-        return float(raw)
+        value = float(raw)
     except ValueError as exc:
         raise TransformError(f"bad number {text!r}") from exc
+    return -value if value and (m.group(1) or _CREDIT.match(normalize_ws(text))) else value
 
 
 def parse_date(text: str, dayfirst: bool = False) -> str:
+    """A missing year is this year and a missing day is the first. Without a month it is not a date: "3 days
+    ago" must not turn into the third of whatever month it is."""
+    if _ISO_DATE.search(text):
+        dayfirst = False
+    year = date.today().year
     try:
-        return dateparser.parse(text, dayfirst=dayfirst, fuzzy=True).date().isoformat()
+        found, other = (
+            dateparser.parse(text, dayfirst=dayfirst, fuzzy=True, default=datetime(year, m, 1))
+            for m in (1, 3)
+        )
     except (ValueError, OverflowError) as exc:
         raise TransformError(f"bad date {text!r}") from exc
+    if found.month != other.month:
+        raise TransformError(f"bad date {text!r}")
+    return found.date().isoformat()
 
 
 def apply_transforms(value: Any, transforms: list[Transform], base_url: str | None = None) -> Any:
@@ -88,7 +109,7 @@ def apply_transforms(value: Any, transforms: list[Transform], base_url: str | No
             case ParseNumber(decimal=d):
                 value = parse_number(str(value), d)
             case ParseInt():
-                value = round(parse_number(str(value)))
+                value = round(parse_number(str(value), whole=True))
             case ParseBool(true_values=tv, match=mode):
                 v = normalize_ws(str(value)).casefold()
                 tvs = [x.casefold() for x in tv]
@@ -164,7 +185,7 @@ def classify_value(value: str) -> str:
         return "url"
     if re.fullmatch(r"-?[\d.,]+\s*%", v):
         return "percent"
-    if re.fullmatch(r"[$€£¥]\s*-?[\d.,]+|-?[\d.,]+\s*(?:[$€£¥]|EUR|USD|GBP|KM)", v):
+    if re.fullmatch(r"-?[$€£¥]\s*-?[\d.,]+|-?[\d.,]+\s*(?:[$€£¥]|EUR|USD|GBP|KM)", v):
         return "currency"
     if re.fullmatch(r"[-+]?\d{1,3}(,\d{3})+|[-+]?\d+", v):
         return "integer"
@@ -218,16 +239,32 @@ def suggest_type_and_transforms(values: list[str]) -> tuple[FieldType, list[Tran
     return "string", [Strip()]
 
 
+def _comma_decimals(values: list[str]) -> bool:
+    """ "1.299 €" alone could be either. Next to "48,50 €" it is a thousand and something."""
+    comma = any(re.search(r"\d,\d{1,2}(?![\d.,])", v) for v in values)
+    dot = any(re.search(r"\d\.\d{1,2}(?![\d.,])", v) for v in values)
+    return comma and not dot and any("," not in v and re.search(r"\d\.\d{3}(?!\d)", v) for v in values)
+
+
+def _day_first(values: list[str]) -> bool:
+    """One 13/02/2026 settles how the whole column is written. Dots mean day first unless a value says otherwise."""
+    if any(re.match(r"^\d{1,2}\s+[A-Za-z]", normalize_ws(v)) for v in values):
+        return True
+    found = [m for v in values if (m := _SHORT_DATE.search(v))]
+    if any(int(m[1]) > 12 for m in found):
+        return True
+    return any(m[2] == "." for m in found) and not any(int(m[3]) > 12 for m in found)
+
+
 def transforms_for_type(ftype: FieldType, values: list[str]) -> list[Transform]:
     """Transform chain that turns these raw values into `ftype`."""
     shapes = [classify_value(v) for v in values if normalize_ws(v)]
     if ftype == "number":
-        return [ParseNumber()]
+        return [ParseNumber(decimal="," if _comma_decimals(values) else "auto")]
     if ftype == "integer":
         return [ParseInt()]
     if ftype == "date":
-        dayfirst = any(re.match(r"^\d{1,2}\s+[A-Za-z]", normalize_ws(v)) for v in values)
-        return [ParseDate(dayfirst=dayfirst)]
+        return [ParseDate(dayfirst=_day_first(values))]
     if ftype == "url":
         return [Strip(), AbsoluteUrl()]
     if ftype == "email":

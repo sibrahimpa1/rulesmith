@@ -429,6 +429,7 @@ class Browser:
             return
         if pagination.type == "url_param":
             assert pagination.param
+            seen = {_signature(page)}
             for n in range(pagination.start + 1, pagination.start + pagination.max_pages):
                 url = _with_param(page.url, pagination.param, str(n))
                 try:
@@ -437,8 +438,11 @@ class Browser:
                     self.errors.append(str(exc))
                     return
                 self.wait(page, waits, soft=True)
-                cap = self.capture(page, screenshot_rest, state=f"page-{n}")
-                yield cap
+                sig = _signature(page)
+                if sig in seen:  # past the last page, or the site ignores the number
+                    return
+                seen.add(sig)
+                yield self.capture(page, screenshot_rest, state=f"page-{n}")
             return
         seen = {_signature(page)}
         for n in range(2, pagination.max_pages + 1):
@@ -511,6 +515,5 @@ def _signature(page: Page) -> int:
 
 def _with_param(url: str, param: str, value: str) -> str:
     p = urlparse(url)
-    q = dict(parse_qsl(p.query))
-    q[param] = value
-    return urlunparse(p._replace(query=urlencode(q)))
+    q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k != param]
+    return urlunparse(p._replace(query=urlencode([*q, (param, value)])))

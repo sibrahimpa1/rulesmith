@@ -122,11 +122,16 @@ def similarity(a: Sequence[str], b: Sequence[str]) -> float:
     return len(x & y) / len(x | y) if x or y else 1.0
 
 
+def keyed(e: EntityRule, records: Sequence[dict[str, Any]]) -> bool:
+    """Every record can be told apart: it has a key and no two share one."""
+    keys = {str(r[e.key]) for r in records if e.key and r.get(e.key) is not None}
+    return bool(e.key) and len(keys) == len(records)
+
+
 def index_records(e: EntityRule, records: Sequence[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Records by key. Without a usable key (or with repeats) by position."""
-    keys = [str(r.get(e.key)) for r in records if e.key and r.get(e.key) is not None]
-    if e.key and len(keys) == len(records) and len(set(keys)) == len(keys):
-        return dict(zip(keys, records, strict=True))
+    if keyed(e, records):
+        return {str(r[e.key or ""]): r for r in records}
     return {str(i): r for i, r in enumerate(records)}
 
 
@@ -190,10 +195,10 @@ def check(
                         "rules" if moved or m["container"] else "site", f"{n} records, {round(med)} expected",
                     )
                 )  # fmt: skip
-        records = index_records(e, data.get(e.name) or [])
-        before = index_records(e, history[-1].data.get(e.name) or []) if history else {}
+        rows, last = data.get(e.name) or [], (history[-1].data.get(e.name) or []) if history else []
+        records, before = index_records(e, rows), index_records(e, last)
         shared = [(k, before[k], r) for k, r in records.items() if k in before]
-        by_key = e.kind == "single" or not all(k.isdigit() for k in records)
+        by_key = e.kind == "single" or (keyed(e, rows) and keyed(e, last))
         if e.kind == "list" and by_key and before and len(shared) < 0.5 * min(len(before), len(records)):
             out.append(
                 Finding(
@@ -269,6 +274,16 @@ def _check_field(
             add("jump", "fail" if len(jumps) >= 0.2 * len(pairs) else "warn", cause,
                 f"Changed more than {JUMP:g} times over on {len(jumps)} of {len(pairs)} records", _rows(e, f, jumps))  # fmt: skip
             return out
+        gone = [p for p in moved_rows if f.type == "number" and p[2][f.name] <= 0 < p[1][f.name]]
+        if len(gone) >= 3 and len(gone) >= 0.2 * len(pairs) and _always_positive(e, f, history):
+            add(
+                "jump",
+                "fail",
+                cause,
+                f"Fell to zero on {len(gone)} of {len(pairs)} records",
+                _rows(e, f, gone),
+            )
+            return out
     normal = _usual_change(e, f, history)
     if (strict or len(history) >= 3) and len(pairs) >= 4 and share > 0.5 and share > normal + 0.35:
         add("values", "fail" if strict else "warn", cause,
@@ -276,11 +291,19 @@ def _check_field(
     return out
 
 
+def _always_positive(e: EntityRule, f: FieldRule, history: Sequence[Past]) -> bool:
+    vals = [r.get(f.name) for h in history for r in h.data.get(e.name) or []]
+    return all(v > 0 for v in vals if v is not None and _number(v))
+
+
 def _usual_change(e: EntityRule, f: FieldRule, history: Sequence[Past]) -> float:
     """Median share of records whose value moved from one earlier run to the next."""
     shares = []
     for a, b in itertools.pairwise(history[-8:]):
-        x, y = index_records(e, a.data.get(e.name) or []), index_records(e, b.data.get(e.name) or [])
+        old, new = a.data.get(e.name) or [], b.data.get(e.name) or []
+        if e.kind == "list" and not (keyed(e, old) and keyed(e, new)):
+            continue
+        x, y = index_records(e, old), index_records(e, new)
         both = [k for k in x if k in y]
         if both:
             shares.append(sum(changed(f, x[k].get(f.name), y[k].get(f.name)) for k in both) / len(both))

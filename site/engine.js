@@ -47,13 +47,14 @@ export function extractEntity(docs, e) {
     res.hits.push(hits); res.records.push(values(hits)); res.docs.push(0);
     return res;
   }
-  const seen = new Set();
+  const seen = new Set(), same = new Set(), scrolled = e.pagination?.type === "infinite_scroll"; // the later capture shows the first records again
   docs.forEach((doc, n) => {
     const [i, found] = doc.selectAny(e.container.selectors);
     res.container ??= i;
     for (const item of found) {
       const hits = all(doc, item), rec = values(hits);
       if (Object.values(rec).every((v) => v === null)) continue;
+      if (scrolled && rsid(item)) { const id = `${rsid(item)} ${JSON.stringify(rec)}`; if (same.has(id)) continue; same.add(id); }
       if (e.key && (rec[e.key] ?? null) !== null) { if (seen.has(rec[e.key])) continue; seen.add(rec[e.key]); }
       res.records.push(rec); res.hits.push(hits); res.items.push(rsid(item)); res.docs.push(n);
     }
@@ -194,11 +195,13 @@ function similar(a, b) {
   return all ? both / all : 1;
 }
 
+/** Every record can be told apart: it has a key and no two share one. */
+export const keyed = (e, records) => Boolean(e.key) && new Set(records.map((r) => r[e.key]).filter(has).map(String)).size === records.length;
+
 /** Records by key. Without a usable key, or with repeats, by position. */
 export function byKey(e, records) {
-  const keys = e.key ? records.map((r) => r[e.key]).filter(has).map(String) : [];
-  const good = e.key && keys.length === records.length && new Set(keys).size === keys.length;
-  return new Map(records.map((r, i) => [good ? keys[i] : String(i), r]));
+  const good = keyed(e, records);
+  return new Map(records.map((r, i) => [String(good ? r[e.key] : i), r]));
 }
 
 const pathOf = (u) => { const [, path, q] = /^(?:[a-z][a-z0-9+.-]*:)?(?:\/\/[^/?#]*)?([^?#]*)(?:\?([^#]*))?/i.exec(u); return `${path}?${q || ""}`; };
@@ -225,11 +228,11 @@ export function check(metrics, data, rs, past, strict = false) {
       const med = median(counts), off = Math.abs(n - med), spread = 1.4826 * median(counts.map((v) => Math.abs(v - med)));
       if (off > Math.max(0.2 * med, 3 * spread, 1)) add(null, "records", off > 0.5 * med ? "fail" : "warn", moved || m.container ? "rules" : "site", `${n} records, ${round(med)} expected`);
     }
-    const now = byKey(e, data[e.name] || []), before = past.length ? byKey(e, past.at(-1).data[e.name] || []) : new Map();
+    const rows = data[e.name] || [], last = past.at(-1)?.data[e.name] || [], now = byKey(e, rows), before = byKey(e, last);
     const shared = [...now].filter(([k]) => before.has(k)).map(([k, r]) => [k, before.get(k), r]);
-    const keyed = e.kind === "single" || ![...now.keys()].every((k) => /^\d+$/.test(k));
-    if (e.kind === "list" && keyed && before.size && shared.length < 0.5 * Math.min(before.size, now.size)) add(e.key ?? null, "keys", "warn", moved ? "rules" : "site", `Only ${shared.length} of ${now.size} records were there last time`);
-    for (const f of e.fields) checkField(e, f, m, olds, past, keyed ? shared : [], moved, strict, (...a) => add(f.name, ...a));
+    const same = e.kind === "single" || (keyed(e, rows) && keyed(e, last));
+    if (e.kind === "list" && same && before.size && shared.length < 0.5 * Math.min(before.size, now.size)) add(e.key ?? null, "keys", "warn", moved ? "rules" : "site", `Only ${shared.length} of ${now.size} records were there last time`);
+    for (const f of e.fields) checkField(e, f, m, olds, past, same ? shared : [], moved, strict, (...a) => add(f.name, ...a));
   }
   return out;
 }
@@ -254,6 +257,8 @@ function checkField(e, f, m, all, past, shared, moved, strict, add) {
   if (f.type === "number" || f.type === "integer") {
     const jumps = diff.filter(([, x, y]) => { const a = x[f.name], b = y[f.name]; return a && b && a * b > 0 && Math.abs(Math.log(b / a)) > Math.log(3) && Math.abs(b - a) > 5; });
     if (jumps.length && (jumps.length >= 3 || jumps.length >= 0.1 * pairs.length)) { add("jump", jumps.length >= 0.2 * pairs.length ? "fail" : "warn", cause, `Changed more than 3 times over on ${jumps.length} of ${pairs.length} records`, rows(jumps)); return; }
+    const gone = f.type === "number" ? diff.filter(([, a, b]) => a[f.name] > 0 && b[f.name] <= 0) : [], positive = () => past.every((h) => (h.data[e.name] || []).every((r) => typeof r[f.name] !== "number" || r[f.name] > 0));
+    if (gone.length >= 3 && gone.length >= 0.2 * pairs.length && positive()) { add("jump", "fail", cause, `Fell to zero on ${gone.length} of ${pairs.length} records`, rows(gone)); return; }
   }
   if ((strict || past.length >= 3) && pairs.length >= 4 && share > 0.5 && share > usualChange(e, f, past) + 0.35) add("values", strict ? "fail" : "warn", cause, `Changed on ${diff.length} of ${pairs.length} records`, rows(diff));
 }
@@ -261,7 +266,9 @@ function checkField(e, f, m, all, past, shared, moved, strict, add) {
 function usualChange(e, f, past) {
   const last = past.slice(-8), shares = [];
   for (let i = 1; i < last.length; i++) {
-    const x = byKey(e, last[i - 1].data[e.name] || []), y = byKey(e, last[i].data[e.name] || []), both = [...x.keys()].filter((k) => y.has(k));
+    const a = last[i - 1].data[e.name] || [], b = last[i].data[e.name] || [];
+    if (e.kind === "list" && !(keyed(e, a) && keyed(e, b))) continue;
+    const x = byKey(e, a), y = byKey(e, b), both = [...x.keys()].filter((k) => y.has(k));
     if (both.length) shares.push(both.filter((k) => changed(f.type, x.get(k)[f.name], y.get(k)[f.name])).length / both.length);
   }
   return shares.length ? median(shares) : 0;

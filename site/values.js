@@ -35,29 +35,47 @@ export function str(v, type) {
 export class TransformError extends Error {}
 const repr = (v) => (typeof v !== "string" ? String(v) : v.includes("'") && !v.includes('"') ? `"${v}"` : `'${v.replaceAll("'", "\\'")}'`);
 
-const NUM = /-?\d[\d.,\s']*\d|-?\d/;
+const NUM = /((?<![0-9A-Za-z.,)%])-(?:[A-Z]{0,3}[$€£¥]\s?)?)?(\d{1,3}(?:[ \u00a0\u202f\u2009'’]\d{3})+(?!\d)(?:[.,]\d+)?|\d[\d.,]*\d|\d|(?<![0-9A-Za-z.,])\.\d+)/;
+const CREDIT = /^(?:\(\s*(?:[$€£¥]\s*[\d., ]+|[\d., ]+[$€£¥])\s*\)|[$€£¥]\s*\([\d., ]+\))$/;
 
-export function parseNumber(text, decimal = "auto") {
-  const m = NUM.exec(text.replace(/\u2212/g, "-"));
+/** The first number in a text. `whole` reads "1.299" as thousands, for counts. */
+export function parseNumber(text, decimal = "auto", whole = false) {
+  text = text.replace(/\u2212/g, "-");
+  const m = NUM.exec(text);
   if (!m) throw new TransformError(`no number in ${repr(text)}`);
-  let raw = m[0].replace(/[\s']/g, "");
+  let raw = m[2].replace(/[\s'’]/g, "");
   const count = (c) => raw.split(c).length - 1;
   if (decimal === "auto") {
     const dot = raw.lastIndexOf("."), comma = raw.lastIndexOf(",");
     if (dot >= 0 && comma >= 0) decimal = dot > comma ? "." : ",";
-    else if (comma >= 0) decimal = count(",") > 1 || raw.length - comma - 1 === 3 ? "." : ",";
-    else decimal = count(".") > 1 ? "," : ".";
+    else if (comma >= 0) decimal = count(",") > 1 || (raw.length - comma - 1 === 3 && raw[0] !== "0") ? "." : ",";
+    else decimal = count(".") > 1 || (whole && /^[1-9]\d{0,2}\.\d{3}$/.test(raw)) ? "," : ".";
   }
   raw = decimal === "." ? raw.replaceAll(",", "") : raw.replaceAll(".", "").replaceAll(",", ".");
   const v = Number(raw);
   if (raw === "" || Number.isNaN(v)) throw new TransformError(`bad number ${repr(text)}`);
-  return v;
+  return v && (m[1] || CREDIT.test(norm(text))) ? -v : v;
 }
 
+/** A text without a month is not a date. */
 export function parseDate(text, dayfirst = false) {
-  const d = findDate(text, dayfirst);
+  const d = findDate(text, dayfirst && !/(?<!\d)\d{4}-\d{1,2}-\d{1,2}(?!\d)/.test(text));
   if (!d) throw new TransformError(`bad date ${repr(text)}`);
   return d;
+}
+
+/** "1.299 €" alone could be either. Next to "48,50 €" it is a thousand and something. */
+function commaDecimals(values) {
+  const some = (re) => values.some((v) => re.test(v));
+  return some(/\d,\d{1,2}(?![\d.,])/) && !some(/\d\.\d{1,2}(?![\d.,])/) && values.some((v) => !v.includes(",") && /\d\.\d{3}(?!\d)/.test(v));
+}
+
+/** One 13/02/2026 settles how the whole column is written. Dots mean day first unless a value says otherwise. */
+function dayFirst(values) {
+  if (values.some((v) => /^\d{1,2}\s+[A-Za-z]/.test(norm(v)))) return true;
+  const found = values.map((v) => /(?<!\d)(\d{1,2})([./-])(\d{1,2})\2\d{2,4}(?!\d)/.exec(v)).filter(Boolean);
+  if (found.some((m) => Number(m[1]) > 12)) return true;
+  return found.some((m) => m[2] === ".") && !found.some((m) => Number(m[3]) > 12);
 }
 
 /** urljoin(): unlike URL(), it keeps spaces and does not add an empty fragment. */
@@ -76,7 +94,7 @@ export function applyTransforms(value, steps, base) {
       case "regex": { const m = new RegExp(t.pattern).exec(String(value)); value = m ? (m.length > 1 ? m[t.group ?? 1] ?? null : m[0]) : null; break; }
       case "replace": value = String(value).replaceAll(t.old, t.new ?? ""); break;
       case "parse_number": value = parseNumber(String(value), t.decimal || "auto"); break;
-      case "parse_int": value = round(parseNumber(String(value))); break;
+      case "parse_int": value = round(parseNumber(String(value), "auto", true)); break;
       case "parse_bool": {
         const v = fold(value), yes = (t.true_values || TRUE).map((x) => x.toLowerCase());
         value = t.match === "contains" ? yes.some((x) => v.includes(x)) : yes.includes(v);
@@ -135,7 +153,7 @@ export function classify(value) {
   if (EMAIL.test(v.replace(/^mailto:/, ""))) return "email";
   if (/^(https?:\/\/|\/|\.\.?\/|[\w-]+\.html)/.test(v) || v.includes("?id=")) return "url";
   if (/^-?[\d.,]+\s*%$/.test(v)) return "percent";
-  if (/^(?:[$€£¥]\s*-?[\d.,]+|-?[\d.,]+\s*(?:[$€£¥]|EUR|USD|GBP|KM))$/.test(v)) return "currency";
+  if (/^(?:-?[$€£¥]\s*-?[\d.,]+|-?[\d.,]+\s*(?:[$€£¥]|EUR|USD|GBP|KM))$/.test(v)) return "currency";
   if (/^(?:[-+]?\d{1,3}(,\d{3})+|[-+]?\d+)$/.test(v)) return "integer";
   if (/^[-+]?\d+[.,]\d+$/.test(v)) return "decimal";
   if (HINT.test(v) && v.length <= 24) { try { parseDate(v); return "date"; } catch { /* only looks like one */ } }
@@ -156,9 +174,9 @@ export function mostCommon(list) {
 
 export function transformsFor(type, values) {
   const some = values.filter((v) => norm(v));
-  if (type === "number") return [{ op: "parse_number", decimal: "auto" }];
+  if (type === "number") return [{ op: "parse_number", decimal: commaDecimals(values) ? "," : "auto" }];
   if (type === "integer") return [{ op: "parse_int" }];
-  if (type === "date") return [{ op: "parse_date", dayfirst: values.some((v) => /^\d{1,2}\s+[A-Za-z]/.test(norm(v))) }];
+  if (type === "date") return [{ op: "parse_date", dayfirst: dayFirst(values) }];
   if (type === "url") return [{ op: "strip" }, { op: "absolute_url" }];
   if (type === "email") return [{ op: "strip" }, { op: "strip_prefix", prefix: "mailto:" }];
   if (type === "boolean") {

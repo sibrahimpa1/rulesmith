@@ -114,6 +114,9 @@ def extract_entity(docs: list[Doc], entity: EntityRule) -> EntityResult:
 
     assert entity.container
     seen_keys: set[Any] = set()
+    # the later capture of a scrolled page shows the first records again
+    scrolled = entity.pagination is not None and entity.pagination.type == "infinite_scroll"
+    seen_items: set[str] = set()
     for n, doc in enumerate(docs):
         idx, items = doc.select_any(entity.container.selectors)
         if res.container_index is None:
@@ -123,6 +126,11 @@ def extract_entity(docs: list[Doc], entity: EntityRule) -> EntityResult:
             rec = {k: h.value for k, h in hits.items()}
             if not any(v is not None for v in rec.values()):
                 continue
+            if scrolled and rsid(item):
+                same = f"{rsid(item)} {rec!r}"
+                if same in seen_items:
+                    continue
+                seen_items.add(same)
             if entity.key and rec.get(entity.key) is not None:
                 if rec[entity.key] in seen_keys:
                     continue

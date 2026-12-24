@@ -64,7 +64,7 @@ uv run rulesmith generate https://example.com/products --schema schemas/my_produ
 ## Notable parts
 
 **Wrong data is worse than no data.** A run is compared with earlier good runs: record count, missing fields, values of
-the wrong type, one value on every record, and numbers that jump more than three times over. Each finding says whether
+the wrong type, one value on every record, and prices that jump more than three times over or fall to zero. Each finding says whether
 the page layout moved (fix the rules) or stayed the same (the site itself is wrong).
 
 ![A run held because of a price feed error](docs/screenshots/held-run.png)
@@ -174,6 +174,7 @@ pages:
 
 - Only for sites you are allowed to read. There is no CAPTCHA or bot-detection bypass.
 - Quality checks need history. The first runs of a page are judged on missing required fields and types only.
+- A column like `03/04/2026` with no day above 12 is read month first, unless the dates are written with dots.
 - The weights in the strength score are a judgement about how often each kind of change happens.
 - Two access levels, shared tokens, no user accounts.
 

@@ -1,264 +1,365 @@
-// Rulesmith UI — plain JS, talks to the FastAPI service.
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const PALETTE = ["#e8590c", "#1c7ed6", "#2f9e44", "#ae3ec9", "#f08c00", "#0c8599", "#e03131", "#5f3dc4",
-                 "#66a80f", "#c2255c", "#1971c2", "#d9480f"];
-const state = { apps: [], sel: null, data: null, version: null, polling: null };
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const pct = (x) => (x === null || x === undefined ? "—" : `${(x * 100).toFixed(1)}%`);
+import { h, api, ago, cap, label } from "./core.js";
+import { Stage } from "./stage.js";
+import { VIEWS, sheet } from "./sheet.js";
 
-async function api(path, opts = {}) {
-  const r = await fetch(path, { headers: { "content-type": "application/json" }, ...opts });
-  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
-  const ct = r.headers.get("content-type") || "";
-  return ct.includes("json") ? r.json() : r.text();
-}
+const REPO = "https://github.com/sibrahimpa1/rulesmith";
+const $ = (q) => document.querySelector(q);
+const enc = encodeURIComponent;
+const same = (a, b) => a.target === b.target && a.entity === b.entity && (a.field || null) === (b.field || null);
 
-async function loadStatus() {
-  const s = await api("/api/status");
-  $("#status").innerHTML = `<span>engine <b>${esc(s.engine)}</b></span><span>model <b>${esc(s.model)}</b></span>` +
-    `<span>API key <b>${s.api_key ? "set" : "not set (offline heuristics)"}</b></span><span>v${esc(s.version)}</span>`;
-}
-
-async function loadApps() {
-  const [apps, reg] = await Promise.all([api("/api/apps"), api("/api/registry")]);
-  state.apps = apps;
-  const byKey = Object.fromEntries(reg.map((r) => [`${r.app}/${r.name}`, r]));
-  // rules that exist only in the registry (e.g. generated from a raw URL)
-  for (const r of reg) if (!apps.find((a) => a.app === r.app && a.page === r.name)) apps.push({ app: r.app, page: r.name, url: "", labelled: false });
-  $("#apps").innerHTML = apps.map((a) => {
-    const r = byKey[`${a.app}/${a.page}`];
-    const v = r ? r.versions[r.versions.length - 1] : null;
-    const badge = v ? `v${v.version} · ${v.accuracy == null ? "—" : pct(v.accuracy)}` : "no rules";
-    const on = state.sel && state.sel.app === a.app && state.sel.page === a.page ? "on" : "";
-    return `<li class="${on}" data-app="${esc(a.app)}" data-page="${esc(a.page)}"><div class="a">${esc(a.app)}</div>` +
-      `<div class="p"><span>${esc(a.page)}</span><span>${badge}</span></div></li>`;
-  }).join("");
-  $$("#apps li").forEach((li) => li.addEventListener("click", () => select(li.dataset.app, li.dataset.page)));
-}
-
-async function loadJobs() {
-  const jobs = await api("/api/jobs");
-  $("#jobs").innerHTML = jobs.slice().reverse().slice(0, 8).map((j) =>
-    `<li><b>${esc(j.op)}</b> ${esc(j.app)}/${esc(j.page)} — ${esc(j.status)}</li>`).join("") || "<li>none yet</li>";
-}
-
-async function select(app, page, version) {
-  state.sel = { app, page };
-  $("#empty").hidden = true;
-  $("#detail").hidden = false;
-  $("#title").textContent = `${app} / ${page}`;
-  const cfg = state.apps.find((a) => a.app === app && a.page === page);
-  $("#subtitle").textContent = cfg?.url || "";
-  if (app === "northwind-shop" && page === "catalog" && !$("#url").value) $("#url").placeholder = "e.g. " + (cfg?.url || "").replace("/shop/", "/shop-v2/");
-  await loadApps();
-  try {
-    state.data = await api(`/api/registry/${encodeURIComponent(app)}/${encodeURIComponent(page)}` + (version ? `?version=${version}` : ""));
-  } catch (e) {
-    state.data = null;
+class App {
+  constructor() {
+    this.s = { view: "rules", pages: null, session: null, detail: null, run: null, version: null, edits: [], undo: [], redo: [], ent: 0, rec: 0, field: null, shot: 0, armed: null };
+    this.cache = new Map();
+    this.seq = 0;
   }
-  render();
-}
 
-function render() {
-  const d = state.data;
-  if (!d) {
-    $("#version").innerHTML = "";
-    $("#vstatus").textContent = "no rules yet";
-    $("#kpis").innerHTML = `<div class="kpi"><div class="l">Status</div><div class="v">Click “Generate”</div></div>`;
-    ["#rules", "#data"].forEach((s) => ($(s).textContent = ""));
-    $("#acc").innerHTML = ""; $("#changes").innerHTML = ""; $("#boxes").innerHTML = ""; $("#shotimg").removeAttribute("src"); $("#legend").innerHTML = "";
-    $("#proposal").hidden = true;
-    return;
-  }
-  const idx = d.index;
-  const start = d.ruleset.pages.find((p) => p.id === d.ruleset.start_page) || d.ruleset.pages[0];
-  $("#subtitle").textContent = start.url || "";
-  $("#version").innerHTML = idx.versions.slice().reverse().map((v) =>
-    `<option value="${v.version}" ${v.version === d.version ? "selected" : ""}>v${v.version} · ${v.status}${v.note ? " · " + esc(v.note) : ""}</option>`).join("");
-  const cur = idx.versions.find((v) => v.version === d.version);
-  $("#vstatus").textContent = cur.status;
-  $("#vstatus").className = `pill ${cur.status}`;
-  const proposed = idx.versions.filter((v) => v.status === "proposed" && v.version > (idx.active || 0));
-  const pb = $("#proposal");
-  if (proposed.length) {
-    const p = proposed[proposed.length - 1];
-    pb.hidden = false;
-    pb.innerHTML = `<span>Drift repair proposed as <b>v${p.version}</b> (${esc(p.note || "")}). Review the diff, then promote it.</span>` +
-      `<span><button class="btn" id="viewp">View v${p.version}</button> <button class="btn primary" id="promote">Promote v${p.version}</button></span>`;
-    $("#viewp").onclick = () => select(state.sel.app, state.sel.page, p.version);
-    $("#promote").onclick = async () => { await api(`/api/registry/${state.sel.app}/${state.sel.page}/promote?version=${p.version}`, { method: "POST" }); select(state.sel.app, state.sel.page, p.version); };
-  } else pb.hidden = true;
+  base(p = this.s) { return `/api/pages/${enc(p.app)}/${enc(p.page)}`; }
+  entity() { return this.s.values?.entities?.[this.s.ent]; }
+  rule() { return this.s.values?.rules?.[this.s.ent]; }
+  get pageId() { return this.entity()?.page_id; }
+  get canEdit() { return this.s.session?.role !== "viewer"; }
 
-  const rep = d.report || {};
-  const val = rep.validation || {};
-  const fields = (val.entities || []).flatMap((e) => e.fields);
-  const gen = rep.generation || {};
-  const repair = rep.repair;
-  const kp = [
-    ["Accuracy", pct(val.accuracy), val.passed ? "ok" : "bad", val.mode === "labelled" ? "vs labelled fixture" : "consistency (no labels)"],
-    ["Fields", fields.length, "", `${fields.filter((f) => f.quality >= (val.threshold || 0.95)).length} passing`],
-    ["Records", (val.entities || []).map((e) => `${e.extracted_records}`).join(" + "), "", (val.entities || []).map((e) => e.name).join(", ")],
-    ["Page type", gen.page_type || start.page_type || "—", "", `engine: ${d.ruleset.generator.engine}`],
-  ];
-  if (repair) kp.push(["Self-repair", `${pct(repair.before)} → ${pct(repair.after)}`, repair.after >= repair.before ? "ok" : "bad", `${repair.steps.filter((s) => s.accepted).length} changes, ${repair.iterations} iteration(s)`]);
-  $("#kpis").innerHTML = kp.map(([l, v, c, s]) => `<div class="kpi"><div class="l">${esc(l)}</div><div class="v ${c}">${esc(v)}</div><div class="l">${esc(s)}</div></div>`).join("");
-
-  renderShot(d, rep);
-  renderRules();
-  renderAccuracy(val, d.ruleset);
-  renderChanges(d, rep);
-  $("#data").textContent = JSON.stringify(rep.data || {}, null, 2);
-}
-
-function fieldColors(rs) {
-  const names = [];
-  for (const p of rs.pages) for (const e of p.entities) for (const f of e.fields) names.push(`${e.name}.${f.name}`);
-  return Object.fromEntries(names.map((n, i) => [n, PALETTE[i % PALETTE.length]]));
-}
-
-function renderShot(d, rep) {
-  const img = $("#shotimg");
-  const boxes = $("#boxes");
-  boxes.innerHTML = "";
-  if (!d.screenshot) { img.removeAttribute("src"); return; }
-  img.src = `/api/registry/${d.index.app}/${d.index.name}/v/${d.version}/screenshot.png?t=${Date.now()}`;
-  const [W, H] = rep.screenshot_size || [1280, 900];
-  const colors = fieldColors(d.ruleset);
-  const hl = rep.highlights || [];
-  const used = new Set();
-  const itemBoxes = new Set(hl.filter((h) => !h.field).map((h) => h.box.join(",")));
-  for (const h of hl) {
-    const [x, y, w, hh] = h.box;
-    const el = document.createElement("div");
-    const key = `${h.entity}.${h.field}`;
-    el.className = h.field ? `box ${h.ok ? "" : "fail"}` : "box item";
-    el.style.left = `${(x / W) * 100}%`; el.style.top = `${(y / H) * 100}%`;
-    el.style.width = `${(w / W) * 100}%`; el.style.height = `${(hh / H) * 100}%`;
-    if (h.field) {
-      used.add(key);
-      el.style.borderColor = colors[key] || "#888";
-      if (!itemBoxes.has(h.box.join(","))) el.style.background = `${colors[key] || "#888"}1f`;
-      el.dataset.tip = `${key} = ${h.value === null ? "∅" : h.value}`;
-      el.addEventListener("mousemove", (ev) => { const t = $("#tip"); t.hidden = false; t.textContent = el.dataset.tip; t.style.left = `${ev.clientX + 12}px`; t.style.top = `${ev.clientY + 12}px`; });
-      el.addEventListener("mouseleave", () => ($("#tip").hidden = true));
+  // ---- start -------------------------------------------------------------------------------
+  async start() {
+    const old = new URLSearchParams(location.search); // links from the first version of this UI
+    if (old.get("app") && old.get("page")) {
+      history.replaceState(null, "", `/#/${enc(old.get("app"))}/${enc(old.get("page"))}/rules${old.get("v") ? `?v=${enc(old.get("v"))}` : ""}`);
     }
-    boxes.appendChild(el);
+    addEventListener("hashchange", () => this.route());
+    addEventListener("keydown", (e) => this.keys(e));
+    addEventListener("resize", () => this.stage?.follow());
+    this.split(Number(localStorage.getItem("rs.split")) || 50);
+    try {
+      this.s.session = await api("/api/session");
+    } catch (e) { return this.fatal(e); }
+    if (this.s.session.required && !this.s.session.role) return this.signIn();
+    this.shell();
+    this.s.status = await api("/api/status").catch(() => ({}));
+    await this.reload();
+    this.route();
+    setInterval(() => { if (!document.hidden && !this.s.job) this.reload(true); }, 30000);
   }
-  const startIds = new Set((d.ruleset.pages.find((p) => p.id === d.ruleset.start_page) || d.ruleset.pages[0]).entities.map((e) => e.name));
-  const hidden = Object.keys(colors).filter((k) => startIds.has(k.split(".")[0]) && !used.has(k));
-  $("#legend").innerHTML = [...used].map((k) => `<span style="border-color:${colors[k]};color:${colors[k]}">${esc(k)}</span>`).join("") +
-    (hl.length ? `<span style="border-style:dashed;color:var(--muted)">item container</span>` : "") +
-    (hidden.length ? `<span style="border-color:transparent;color:var(--muted)">not visible in this screenshot (e.g. behind another tab): ${esc(hidden.join(", "))}</span>` : "");
+
+  fatal(e) {
+    $("#app").replaceChildren(h("div", { class: "signin" }, h("form", { onsubmit: (x) => { x.preventDefault(); location.reload(); } }, h("h2", null, e.message), h("button", { class: "btn main" }, "Try again"))));
+  }
+
+  signIn(error) {
+    const submit = async (e) => {
+      e.preventDefault();
+      try { await api("/api/session", { method: "POST", body: { token: new FormData(e.target).get("token") } }); location.reload(); } catch (x) { this.signIn(x.message); }
+    };
+    $("#app").replaceChildren(h("main", { class: "signin" }, h("form", { onsubmit: submit },
+      h("h2", null, "Rulesmith"), h("label", { for: "token" }, "Access token"),
+      h("input", { id: "token", name: "token", type: "password", autocomplete: "current-password", required: true, "aria-describedby": error ? "terr" : null }),
+      error && h("p", { id: "terr", class: "bad", role: "alert" }, cap(error)), h("button", { class: "btn main" }, "Sign in"))));
+    $("#token").focus();
+  }
+
+  shell() {
+    this.stage = new Stage(this);
+    this.top = h("header", { class: "top on-metal" });
+    this.main = h("main", { class: "sheet" });
+    this.rail = h("nav", { class: "rail", "aria-label": "Views" });
+    this.main.addEventListener("scroll", () => this.stage.follow());
+    const bar = h("div", { class: "bar", role: "separator", tabindex: "0", "aria-label": "Page width", "aria-orientation": "vertical", "aria-valuemin": 25, "aria-valuemax": 70, "aria-valuenow": Math.round(this.width) });
+    bar.addEventListener("pointerdown", (e) => {
+      bar.setPointerCapture(e.pointerId);
+      const move = (x) => this.split((x.clientX / innerWidth) * 100);
+      bar.addEventListener("pointermove", move);
+      bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
+    });
+    bar.addEventListener("keydown", (e) => { const d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d) { this.split(this.width + d); bar.setAttribute("aria-valuenow", Math.round(this.width)); } });
+    $("#app").replaceChildren(this.top, this.stage.root, bar, this.main, this.rail, this.stage.lead);
+  }
+
+  split(p) {
+    this.width = Math.min(70, Math.max(25, p));
+    localStorage.setItem("rs.split", this.width);
+    document.documentElement.style.setProperty("--split", `${this.width}%`);
+    this.stage?.follow();
+  }
+
+  // ---- routing -----------------------------------------------------------------------------
+  go(view, extra = {}) {
+    const p = { ...this.s, view, ...extra };
+    location.hash = `#/${enc(p.app)}/${enc(p.page)}/${p.view}`;
+  }
+
+  route() {
+    const [path, q] = location.hash.slice(2).split("?");
+    let [app, page, view] = path.split("/").map(decodeURIComponent);
+    const pages = this.s.pages || [];
+    if (!pages.some((p) => p.app === app && p.page === page) && !(app && page)) {
+      const first = pages.find((p) => p.status === "fail") || pages[0];
+      if (!first) return this.render();
+      ({ app, page } = first);
+    }
+    if (!(view in VIEWS)) view = "rules";
+    const v = Number(new URLSearchParams(q).get("v")) || null;
+    const moved = app !== this.s.app || page !== this.s.page;
+    Object.assign(this.s, { app, page, view, armed: null });
+    document.body.classList.toggle("m-page", view === "page");
+    document.title = `${page}, ${app} · Rulesmith`;
+    if (moved) this.open(v); else this.render();
+  }
+
+  async reload(quiet) {
+    try {
+      this.s.pages = await api("/api/pages");
+      if (this.s.app && this.s.detail) {
+        const newest = this.s.detail.runs[0]?.id;
+        const following = this.s.run?.id === newest;
+        const d = await api(this.base());
+        const active = this.s.detail.active;
+        this.s.detail = d;
+        if (this.s.version === active && !this.s.edits.length) this.s.version = d.active;
+        if (following && d.runs[0] && d.runs[0].id !== newest && !this.s.edits.length) return this.selectRun(d.runs[0].id);
+        this.s.run = d.runs.find((r) => r.id === this.s.run?.id) || this.s.run;
+      }
+      this.render();
+    } catch (e) { if (e.status === 401) return location.reload(); if (!quiet) this.toast(e.message); }
+  }
+
+  async open(version) {
+    const { app, page } = this.s;
+    Object.assign(this.s, { detail: null, run: null, capture: null, values: null, impact: null, strength: null, ent: 0, rec: 0, field: null, shot: 0, edits: [], undo: [], redo: [], choices: null, error: null, records: null, extra: null });
+    this.render();
+    try {
+      const d = await api(this.base());
+      if (app !== this.s.app || page !== this.s.page) return;
+      this.s.detail = d;
+      this.s.version = d.versions.some((v) => v.version === version) ? version : d.active || d.versions.at(-1)?.version || null;
+      const draft = JSON.parse(localStorage.getItem(this.draftKey()) || "null");
+      if (draft && !version && this.canEdit && d.versions.some((v) => v.version === draft.version)) Object.assign(this.s, { version: draft.version, edits: draft.edits });
+      const run = d.runs.find((r) => r.captured) || d.runs[0];
+      if (run) await this.selectRun(run.id); else this.render();
+    } catch (e) { this.s.error = e; this.render(); }
+  }
+
+  async selectRun(id) {
+    const s = this.s;
+    s.run = s.detail.runs.find((r) => r.id === id);
+    Object.assign(s, { shot: 0, rec: 0, choices: null, armed: null, records: null, capture: null, busyCapture: true });
+    this.render();
+    try { s.capture = s.run.captured ? await api(`${this.base()}/captures/${id}`) : null; } catch { s.capture = null; }
+    if (s.run?.id !== id) return;
+    s.busyCapture = false;
+    await this.evaluate();
+  }
+
+  // ---- draft -------------------------------------------------------------------------------
+  draftKey() { return `rs.draft.${this.s.app}/${this.s.page}`; }
+  body(extra) { return { version: this.s.version, run: this.s.run.id, edits: this.s.edits, ...extra }; }
+
+  async evaluate() {
+    const s = this.s, n = ++this.seq, fresh = () => n === this.seq;
+    s.pageId = this.pageId;
+    if (!s.version || !s.run) return this.render();
+    try {
+      // without a stored picture the rules still show; use the newest capture for values
+      if (!s.run.captured) { s.values = null; return this.render(); }
+      const v = await api(`${this.base()}/bench/evaluate`, { method: "POST", body: this.body() });
+      if (!fresh()) return;
+      s.values = v;
+      s.pageId = this.pageId;
+      const rows = this.entity()?.records || [];
+      if (!rows[s.rec]) s.rec = rows.length ? 0 : null;
+      if (s.rec !== null && rows[s.rec] && s.capture?.pages?.[s.pageId]?.[rows[s.rec].page]) s.shot = rows[s.rec].page;
+      this.render();
+      this.stage.reveal();
+      const [impact, strength] = await Promise.all(["impact", "strength"].map((x) => api(`${this.base()}/bench/${x}`, { method: "POST", body: this.body() })));
+      if (!fresh()) return;
+      Object.assign(s, { impact, strength });
+      this.render();
+    } catch (e) {
+      if (!fresh()) return;
+      this.toast(cap(e.message));
+      if (e.status === 400 && s.undo.length) { // a selector that cannot be read never stays in the draft
+        s.edits = s.undo.pop();
+        if (s.edits.length) localStorage.setItem(this.draftKey(), JSON.stringify({ version: s.version, edits: s.edits })); else localStorage.removeItem(this.draftKey());
+        this.render();
+      }
+    }
+  }
+
+  setEdits(edits, keep) {
+    const s = this.s;
+    if (!keep) { s.undo.push(s.edits); s.redo = []; }
+    s.edits = edits;
+    if (edits.length) localStorage.setItem(this.draftKey(), JSON.stringify({ version: s.version, edits })); else localStorage.removeItem(this.draftKey());
+    this.evaluate();
+  }
+
+  change(...edits) {
+    if (!this.canEdit) return;
+    this.setEdits([...this.s.edits.filter((x) => !edits.some((e) => same(x, e))), ...edits]);
+  }
+
+  undo() { const s = this.s; if (s.undo.length) { s.redo.push(s.edits); s.choices = null; this.setEdits(s.undo.pop(), true); } }
+  redo() { const s = this.s; if (s.redo.length) { s.undo.push(s.edits); s.choices = null; this.setEdits(s.redo.pop(), true); } }
+  discard() { this.s.choices = null; this.setEdits([]); this.toast("Draft discarded", ["Undo", () => this.undo()]); }
+
+  async pick(element) {
+    const s = this.s, field = s.armed;
+    s.armed = null;
+    await this.busy(async () => {
+      const res = await api(`${this.base()}/bench/pick`, { method: "POST", body: this.body({ entity: this.rule().entity, field, page: s.shot, element }) });
+      this.useChoice(field, res, 0);
+    });
+    if (s.view === "page") this.go("rules");
+  }
+
+  async harden(field) {
+    await this.busy(async () => {
+      const res = await api(`${this.base()}/bench/harden`, { method: "POST", body: this.body({ entity: this.rule().entity, field }) });
+      const now = this.rule().fields.find((f) => f.name === field);
+      if (JSON.stringify(res.choices[0].selectors.map(x => [x.css, x.xpath])) === JSON.stringify(now.selectors.map(x => [x.css, x.xpath]))) return this.toast("Nothing stronger found");
+      this.useChoice(field, res, 0);
+    });
+  }
+
+  useChoice(field, res, i, swap) {
+    const c = res.choices[i], entity = this.rule().entity;
+    this.s.choices = { field, res, i };
+    const e = { target: "field", entity, field, selectors: c.selectors, transforms: c.transforms };
+    if (swap) this.setEdits([...this.s.edits.filter((x) => !same(x, e)), e]); else this.change(...res.edits, e);
+  }
+
+  async repair() {
+    await this.busy(async () => {
+      const res = await api(`${this.base()}/bench/repair`, { method: "POST", body: this.body() });
+      if (!res.edits.length) return this.toast("No repair found. Point at the fields on the page instead.");
+      this.setEdits([...this.s.edits.filter((x) => !res.edits.some((e) => same(x, e))), ...res.edits]);
+    });
+  }
+
+  async save(release) {
+    const s = this.s;
+    await this.busy(async () => {
+      const r = await api(`${this.base()}/bench/save`, { method: "POST", body: { version: s.version, edits: s.edits }, key: (s.saveKey ||= crypto.randomUUID?.() || String(Math.random())) });
+      s.saveKey = null;
+      localStorage.removeItem(this.draftKey());
+      Object.assign(s, { edits: [], undo: [], redo: [], choices: null, version: r.version });
+      if (release) {
+        try { await api(`${this.base()}/release`, { method: "POST", body: { version: r.version } }); } catch (e) { this.toast(`Saved v${r.version}. ${cap(e.message)}`); await this.reload(); return this.go("releases"); }
+      }
+      this.toast(release ? `v${r.version} is in canary` : `Saved v${r.version}`);
+      await this.reload();
+      if (release) this.go("releases"); else this.evaluate();
+    });
+  }
+
+  // ---- actions -----------------------------------------------------------------------------
+  async call(path, opts, done) {
+    return this.busy(async () => { const r = await api(`${this.base()}/${path}`, opts); if (done) this.toast(done); await this.reload(); return r; });
+  }
+
+  async busy(fn) {
+    this.s.busy = true; this.render();
+    try { return await fn(); } catch (e) { this.toast(cap(e.message)); } finally { this.s.busy = false; this.render(); }
+  }
+
+  async job(op) {
+    const s = this.s, { app, page } = s;
+    s.job = "Starting";
+    this.render();
+    try {
+      let j = await api("/api/jobs", { method: "POST", body: { op, app, page } });
+      while (["queued", "running"].includes(j.status)) {
+        s.job = j.status === "queued" ? "Waiting for the browser" : cap(j.log.at(-1) || "Opening the page");
+        this.drawTop();
+        await new Promise((r) => setTimeout(r, 700));
+        j = await api(`/api/jobs/${j.id}`);
+      }
+      s.job = null;
+      if (j.status === "error") this.toast(cap(j.error)); else if (op === "run") this.toast(j.result.status === "fail" ? "Run held" : `Published ${j.result.records} records`);
+      if (s.app !== app || s.page !== page) return this.reload();
+      if (op === "generate") { await this.reload(); s.app = null; this.route(); return this.job("run"); }
+      const was = s.run?.id;
+      await this.reload();
+      if (s.run?.id === was && s.detail.runs[0]) await this.selectRun(s.detail.runs[0].id);
+    } catch (e) { s.job = null; this.toast(e.message); this.render(); }
+  }
+
+  async elements(base) {
+    if (!this.cache.has(base)) this.cache.set(base, api(`${base}/elements`).catch(() => ({})));
+    return this.cache.get(base);
+  }
+
+  toast(text, action) {
+    $(".toast")?.remove();
+    clearTimeout(this.timer);
+    const t = h("div", { class: "toast on-metal" }, text, action && h("button", { class: "btn", onclick: () => { t.remove(); action[1](); } }, action[0]));
+    document.body.append(t);
+    $("#live").textContent = text;
+    this.timer = setTimeout(() => t.remove(), action ? 8000 : 5000);
+  }
+
+  keys(e) {
+    if (e.key === "Escape" && this.s.armed) return this.set({ armed: null });
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    e.preventDefault();
+    if (e.shiftKey) this.redo(); else this.undo();
+  }
+
+  // ---- drawing -----------------------------------------------------------------------------
+  set(changes) {
+    const s = this.s;
+    Object.assign(s, changes, { peek: null });
+    if ("ent" in changes) { s.pageId = this.pageId; s.rec = 0; s.field = null; s.shot = 0; }
+    if (changes.rec !== undefined && changes.rec !== null) { const r = this.entity()?.records[s.rec]; if (r) s.shot = r.page; }
+    if (changes.rec === null && s.shot !== undefined) { const i = (this.entity()?.records || []).findIndex((r) => r.page === s.shot); s.rec = i < 0 ? null : i; }
+    if ("armed" in changes && s.armed) {
+      document.body.classList.add("m-page");
+      if (innerWidth <= 860) { s.view = "page"; history.replaceState(null, "", `#/${enc(s.app)}/${enc(s.page)}/page`); }
+    }
+    this.render();
+    if (("rec" in changes || "field" in changes) && !changes.showRow) this.stage.reveal();
+    if (changes.showRow) { $("[data-linked]")?.scrollIntoView({ block: "nearest" }); s.showRow = false; if (innerWidth <= 860 && s.view === "page") this.go("rules"); }
+  }
+
+  peek(name, row) { // pointing at a rule shows its element without selecting it
+    if (this.s.peek === name) return;
+    this.s.peek = name;
+    this.main.querySelector(".peek")?.classList.remove("peek");
+    if (name) row.classList.add("peek");
+    this.stage.drawMarks();
+    this.stage.follow();
+  }
+
+  drawTop() {
+    const s = this.s, groups = {};
+    for (const p of s.pages || []) (groups[p.app] ||= []).push(p);
+    const cur = (s.pages || []).find((p) => p.app === s.app && p.page === s.page);
+    const state = s.job || (cur?.paused ? `Paused: ${cur.paused}` : cur?.last_at ? `${label(cur)} ${ago(cur.last_at)}` : "");
+    this.top.replaceChildren(...[
+      h("h1", null, h("a", { href: "#/" }, "Rulesmith")),
+      h("select", { "aria-label": "Page", "data-key": "page", value: `${s.app}/${s.page}`, onchange: (e) => { const [a, p] = e.target.value.split("/"); this.go("rules", { app: a, page: p }); } },
+        Object.entries(groups).map(([a, ps]) => h("optgroup", { label: a }, ps.map((p) => h("option", { value: `${a}/${p.page}` }, `${a} / ${p.page}${p.status === "fail" && !p.accepted ? " (held)" : p.status === "error" ? " (failed)" : ""}`))))),
+      cur?.url && h("a", { class: "url small", href: cur.url, target: "_blank", rel: "noopener noreferrer", title: cur.url }, "Open page"),
+      h("span", { class: "state", role: "status" }, state),
+      this.canEdit && s.detail?.versions.length ? h("button", { class: "btn run", "data-key": "runnow", disabled: !!s.job, onclick: () => this.job("run") }, "Run now") : null,
+      cur?.url && s.status.demo_url && cur.url.startsWith(s.status.demo_url) && h("a", { class: "demo", href: REPO, target: "_blank", rel: "noopener noreferrer" }, "Demo data"),
+    ].filter(Boolean));
+  }
+
+  render() {
+    if (!this.top) return;
+    const key = document.activeElement?.dataset?.key, s = this.s;
+    this.drawTop();
+    this.rail.replaceChildren(...Object.entries(VIEWS).map(([id, name]) =>
+      h("a", { href: `#/${enc(s.app || "")}/${enc(s.page || "")}/${id}`, "data-key": `v-${id}`, class: id === "page" ? "only-m" : null, "aria-current": (s.view === "page" && innerWidth > 860 ? "rules" : s.view) === id ? "page" : null }, name)));
+    const y = this.main.scrollTop, on = this.drawn;
+    this.main.replaceChildren(sheet(this));
+    this.drawn = `${s.app}/${s.page}/${s.view}`;
+    this.main.scrollTop = on === this.drawn ? y : 0;
+    this.stage.render();
+    if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+  }
 }
 
-async function renderRules() {
-  const d = state.data;
-  const ad = $("#adapter").value || "native";
-  const text = await api(`/api/registry/${d.index.app}/${d.index.name}/v/${d.version}/export?adapter=${ad}`);
-  $("#rules").textContent = typeof text === "string" ? text : JSON.stringify(text, null, 2);
-  const ext = { native: "json", crawl4ai: "crawl4ai.json", scrapy: "spider.py" }[ad] || "txt";
-  const blob = new Blob([$("#rules").textContent], { type: "text/plain" });
-  const a = $("#download");
-  a.href = URL.createObjectURL(blob);
-  a.download = `${d.index.app}.${d.index.name}.v${d.version}.${ext}`;
-}
-
-function renderAccuracy(val, rs) {
-  if (!val.entities) { $("#acc").innerHTML = "<p>No validation yet.</p>"; return; }
-  const sel = {};
-  for (const p of rs.pages) for (const e of p.entities) for (const f of e.fields) sel[`${e.name}.${f.name}`] = f.selectors;
-  const th = val.threshold || 0.95;
-  const rows = val.entities.flatMap((e) => e.fields.map((f) => {
-    const s = sel[`${f.entity}.${f.field}`] || [];
-    const q = f.quality;
-    const failures = (f.failures || []).slice(0, 2).map((x) => `#${x.index}: expected <b>${esc(x.expected)}</b>, got <b>${esc(x.got)}</b>`).join("<br>");
-    return `<tr><td>${esc(f.entity)}</td><td><b>${esc(f.field)}</b><div class="sel">${s.map((x, i) => `${i ? "↳ " : ""}${esc(x.css || x.xpath)}${x.attr !== "text" ? " @" + esc(x.attr) : ""}`).join("<br>")}</div></td>` +
-      `<td class="num">${pct(f.accuracy)}<div class="bar ${q < th ? "bad" : ""}"><i style="width:${(q * 100).toFixed(0)}%"></i></div></td>` +
-      `<td class="num">${pct(f.coverage)}</td><td class="num">${pct(f.type_validity)}</td><td class="num">${pct(f.fallback_rate)}</td>` +
-      `<td class="num">${f.confidence.toFixed(2)}</td><td>${f.diagnosis ? `<span class="diag">${esc(f.diagnosis)}</span>` : ""}${failures ? `<div class="sel">${failures}</div>` : ""}</td></tr>`;
-  })).join("");
-  $("#acc").innerHTML = `<table class="t"><thead><tr><th>Entity</th><th>Field / selectors</th><th>Accuracy</th><th>Coverage</th><th>Type ok</th><th>Fallback</th><th>Confidence</th><th>Diagnosis</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-function diffHtml(diff) {
-  return diff.split("\n").map((l) => {
-    const c = l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : l.startsWith("@@") ? "hunk" : "";
-    return `<span class="${c}">${esc(l)}</span>`;
-  }).join("\n");
-}
-
-function renderChanges(d, rep) {
-  const parts = [];
-  if (rep.drift) {
-    const dr = rep.drift;
-    parts.push(`<h3>Drift detected: ${esc(dr.severity)}</h3><ul class="changes">` +
-      Object.entries(dr.entity_signals || {}).map(([k, v]) => `<li><b>${esc(k)}</b>: ${esc(v.join("; "))}</li>`).join("") +
-      (dr.fields || []).slice(0, 12).map((f) => `<li>${esc(f.entity)}.${esc(f.field)} <span class="diag">${esc(f.severity)}</span> ${esc(f.signals.join("; "))}</li>`).join("") + "</ul>");
-  }
-  if (rep.repair) {
-    const steps = rep.repair.steps || [];
-    parts.push(`<h3>Repair log (${pct(rep.repair.before)} → ${pct(rep.repair.after)})</h3><table class="t"><thead><tr><th>Iter</th><th>Target</th><th>Diagnosis</th><th>Strategy</th><th>Score</th><th>Old → new primary selector</th></tr></thead><tbody>` +
-      steps.map((s) => `<tr><td class="num">${s.iteration}</td><td>${esc(s.entity)}${s.field ? "." + esc(s.field) : " (container/pagination)"}</td><td>${esc(s.diagnosis || "")}</td><td>${s.accepted ? "✔ " : "✖ "}${esc(s.strategy)}</td><td class="num">${pct(s.before)} → ${pct(s.after)}</td><td class="sel">${esc(s.old || "")}<br>→ ${esc(s.new || "")}</td></tr>`).join("") + "</tbody></table>");
-  }
-  if (d.changes && d.changes.length) {
-    parts.push(`<h3>Changes vs v${d.parent}</h3><ul class="changes">` + d.changes.map((c) =>
-      `<li><b>${esc(c.kind)}</b> ${esc([c.entity, c.field].filter(Boolean).join("."))} ${c.old !== undefined ? `<code>${esc(JSON.stringify(c.old))}</code> → <code>${esc(JSON.stringify(c.new))}</code>` : ""}</li>`).join("") + "</ul>");
-  }
-  if (d.diff) parts.push(`<h3>Unified diff</h3><pre class="code diff">${diffHtml(d.diff)}</pre>`);
-  const g = rep.generation;
-  if (g && g.warnings && g.warnings.length) parts.push(`<h3>Generation notes</h3><ul>${g.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>`);
-  $("#changes").innerHTML = parts.join("") || "<p>No repairs or diffs for this version.</p>";
-}
-
-async function runJob(op) {
-  if (!state.sel) return;
-  const body = { op, app: state.sel.app, page: state.sel.page, url: $("#url").value || null, labels: $("#labels").checked };
-  $$(".actions .btn").forEach((b) => (b.disabled = true));
-  const log = $("#joblog");
-  log.hidden = false;
-  log.textContent = `${op} started…\n`;
-  let job = await api("/api/jobs", { method: "POST", body: JSON.stringify(body) });
-  while (job.status === "queued" || job.status === "running") {
-    await new Promise((r) => setTimeout(r, 700));
-    job = await api(`/api/jobs/${job.id}`);
-    log.textContent = job.log.join("\n");
-    log.scrollTop = log.scrollHeight;
-    loadJobs();
-  }
-  $$(".actions .btn").forEach((b) => (b.disabled = false));
-  if (job.status === "error") { log.textContent += `\n\nERROR: ${job.error}`; return; }
-  if (op === "validate" && job.result) {
-    // show the fresh validation without saving a version
-    state.data.report = { ...(state.data.report || {}), validation: job.result.report, highlights: job.result.highlights, data: job.result.data };
-    render();
-    log.textContent += `\nvalidated v${job.result.version}: ${pct(job.result.report.accuracy)} (${job.result.report.mode})`;
-    return;
-  }
-  const v = job.result?.proposal || job.result?.version;
-  await select(state.sel.app, state.sel.page, v || undefined);
-  if (op === "drift" && job.result) {
-    log.textContent += `\ndrift: ${job.result.drift.severity}` + (job.result.proposal ? `; proposed v${job.result.proposal} (${pct(job.result.before)} → ${pct(job.result.after)})` : "");
-    $$("#tabs button").find((b) => b.dataset.tab === "changes").click();
-  }
-}
-
-function initTabs() {
-  $$("#tabs button").forEach((b) => b.addEventListener("click", () => {
-    $$("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
-    $$(".tab").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
-  }));
-}
-
-async function init() {
-  initTabs();
-  $$(".actions .btn[data-op]").forEach((b) => b.addEventListener("click", () => runJob(b.dataset.op)));
-  $("#version").addEventListener("change", (e) => select(state.sel.app, state.sel.page, Number(e.target.value)));
-  const ads = await api("/api/adapters");
-  $("#adapter").innerHTML = ads.map((a) => `<option value="${esc(a.name)}" title="${esc(a.description)}">${esc(a.name)}</option>`).join("");
-  $("#adapter").addEventListener("change", renderRules);
-  await Promise.all([loadStatus(), loadApps(), loadJobs()]);
-  const q = new URLSearchParams(location.search);
-  if (q.get("app") && q.get("page")) select(q.get("app"), q.get("page"), q.get("v") ? Number(q.get("v")) : undefined);
-}
-init();
+const app = new App();
+window.rulesmith = app;
+app.start();

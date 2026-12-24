@@ -342,7 +342,17 @@ def registry_show(
 def registry_promote(
     app_name: Annotated[str, typer.Argument(metavar="APP")], page: str, version: int
 ) -> None:
-    service.registry().promote(app_name, page, version)
+    from rulesmith import monitor
+    from rulesmith.registry import VersionConflict
+    from rulesmith.store import Store
+
+    try:
+        monitor.activate(
+            Store(service.settings().home / "rulesmith.db"), app_name, page, version, "command line"
+        )
+    except (VersionConflict, FileNotFoundError) as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from exc
     console.print(f"[green]{app_name}/{page} v{version} is now active[/green]")
 
 

@@ -34,12 +34,12 @@ def _field(f: FieldRule, kind: str) -> dict[str, Any] | None:
 
 def entity_schema(e: EntityRule) -> dict[str, Any]:
     # choose the locator family that covers most fields
-    kinds = ["css", "xpath"]
+    kinds = [k for k in ("css", "xpath") if not e.container or _pick(e.container.selectors, k)]
     best_kind = max(kinds, key=lambda k: sum(1 for f in e.fields if _pick(f.selectors, k)))
     base = "body"
     if e.container:
-        c = _pick(e.container.selectors, best_kind) or e.container.selectors[0]
-        base = (c.css or c.xpath) or "body"
+        c = _pick(e.container.selectors, best_kind)
+        base = (c.css or c.xpath if c else None) or "body"
     fields = [x for x in (_field(f, best_kind) for f in e.fields) if x]
     skipped = [f.name for f in e.fields if not _pick(f.selectors, best_kind)]
     out = {

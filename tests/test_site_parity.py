@@ -8,9 +8,10 @@ import warnings
 import pytest
 from playwright.sync_api import sync_playwright
 
+from rulesmith.adapters import get_adapter
 from rulesmith.demo_seed import SOURCE
 from rulesmith.dom import RSID, Doc, normalize_ws, own_text, text_of
-from rulesmith.rules.models import Selector
+from rulesmith.rules.models import RuleSet, Selector
 from rulesmith.rules.transforms import (
     apply_transforms,
     classify_value,
@@ -194,6 +195,17 @@ def test_scrolled_pages_give_the_same_records(page, site):
         [site.url, rule, htmls],
     )
     assert got == 8
+
+
+def test_exports_without_css_records_are_the_same(page, site):
+    raw = shop("id").model_dump()
+    raw["pages"][0]["entities"][0]["container"]["selectors"] = [{"xpath": "//li"}]
+    rs = RuleSet.model_validate(raw)
+    got = page.evaluate(
+        "async ([base, rs]) => (await import(base + 'export.js')).exporters.crawl4ai(rs)",
+        [site.url, rs.model_dump(mode="json", exclude_none=True)],
+    )
+    assert got == get_adapter("crawl4ai").export(rs)
 
 
 CSS = """*;div;a[href];[data-item];h1, h2;h1,h2 , h3;ul > li;ul>li:first-child;li:last-child;li:nth-child(2);

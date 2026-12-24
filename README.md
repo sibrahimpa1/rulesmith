@@ -140,7 +140,8 @@ Choices worth knowing:
 - `RULESMITH_TOKEN` gives full access, `RULESMITH_VIEW_TOKEN` read only. Without a token the server listens on this
   computer only and checks the Host and Origin headers.
 - Page loads are spaced per host, robots.txt and `Crawl-delay` are followed, 429 and 503 end the run, and every run has
-  a page, time and download limit. A page that keeps failing backs off and then pauses.
+  a page, time and download limit. A site that is down counts as a failed visit, never against the rules. A page that
+  keeps failing backs off and then pauses.
 - A job whose worker died is picked up again. Repeating it does not add a second version or count a canary run twice.
 - CSV exports neutralise cells that a spreadsheet would run as a formula.
 
@@ -176,6 +177,7 @@ pages:
 - Quality checks need history. The first runs of a page are judged on missing required fields and types only.
 - A column like `03/04/2026` with no day above 12 is read month first, unless the dates are written with dots.
 - The weights in the strength score are a judgement about how often each kind of change happens.
+- The exported Scrapy spider is tested with a real browser and a stand-in for Scrapy itself.
 - Two access levels, shared tokens, no user accounts.
 
 ## Development

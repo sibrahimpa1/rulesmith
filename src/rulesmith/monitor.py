@@ -13,13 +13,16 @@ from __future__ import annotations
 
 import logging
 import random
+import sqlite3
 import threading
 import time
 from collections.abc import Callable
 from typing import Any
 
+from playwright.sync_api import Error as PWError
+
 from rulesmith import service
-from rulesmith.browser import BrowserError, RobotsDisallowed, Throttled, origin_of
+from rulesmith.browser import Browser, BrowserError, RobotsDisallowed, Throttled, origin_of
 from rulesmith.config import env_scope
 from rulesmith.engine import RunResult, replay_ruleset, run_ruleset
 from rulesmith.guard import BlockedAddress, Budget, BudgetExceeded
@@ -66,6 +69,13 @@ def _drive(rs: RuleSet) -> list[Any]:
     ]
 
 
+def _visit(rs: RuleSet, b: Browser, url: str) -> RunResult:
+    run = run_ruleset(rs, b, url=url, max_detail=3, screenshot="jpeg")
+    if run.refused:  # an error page says nothing about the rules
+        raise BrowserError(run.refused)
+    return run
+
+
 def run_site(
     store: Store,
     app: str,
@@ -94,7 +104,7 @@ def run_site(
             service.Browser(budget=Budget(max_pages=site["max_pages"]), env_scope=scope) as b,
         ):
             progress(f"opening {origin_of(start_url)}")
-            run = run_ruleset(rs, b, url=start_url, max_detail=3, screenshot="jpeg")
+            run = _visit(rs, b, start_url)
             shots = run.shots
             crun: RunResult | None = None
             if cand is not None:
@@ -102,12 +112,16 @@ def run_site(
                     crun = replay_ruleset(cand, run.docs)
                 else:
                     progress(f"visiting again with v{cand.version}")
-                    crun = run_ruleset(cand, b, url=start_url, max_detail=3, screenshot="jpeg")
+                    crun = _visit(cand, b, start_url)
                     if sum(map(len, crun.shots.values())) > sum(map(len, shots.values())):
                         shots = crun.shots
     except (BrowserError, BlockedAddress, RobotsDisallowed, BudgetExceeded) as exc:
         _record_failure(store, site, rs, run_id, at, start_url, exc)
         raise
+    except PWError as exc:  # the page crashed or never settled
+        failed = BrowserError(f"the browser could not read the page: {str(exc).splitlines()[0][:200]}")
+        _record_failure(store, site, rs, run_id, at, start_url, failed)
+        raise failed from exc
     snapshots().save(app, page, run_id, shots)
     past = history(store, app, page, before=at)
     row = _row(rs, run, past)
@@ -116,6 +130,8 @@ def run_site(
         if promoted:  # the version that just earned its place also supplies this run's data
             row = _row(cand, crun, past)
         row["canary"] = canary
+    elif rel and rel["state"] == "watch" and rel["version"] != rs.version:
+        store.update_release(rel["id"], "watch", to="cancelled", ended=at, reason=f"v{rs.version} is active")
     elif rel and rel["state"] == "watch":
         _watch(store, rel, row["found"], run.docs, past, at)
     found = row.pop("found")
@@ -297,12 +313,20 @@ def _judge(
     if passed < rel["needed"]:
         store.update_release(rel["id"], "canary", passed=passed, checks=checks)
         return res, False
-    try:
-        reg.promote(app, page, cand.version, expected=rel["baseline"])
-    except VersionConflict as exc:
-        store.update_release(rel["id"], "canary", to="cancelled", ended=at, reason=str(exc), checks=checks)
-        return res, False
-    store.update_release(rel["id"], "canary", to="watch", passed=passed, watch_left=WATCH_RUNS, checks=checks)
+    with store.tx():  # nobody can stop the canary between this look and the switch
+        now = store.open_release(app, page)
+        if not now or (now["id"], now["state"]) != (rel["id"], "canary"):
+            return res, False
+        try:
+            reg.promote(app, page, cand.version, expected=rel["baseline"])
+        except VersionConflict as exc:
+            store.update_release(
+                rel["id"], "canary", to="cancelled", ended=at, reason=str(exc), checks=checks
+            )
+            return res, False
+        store.update_release(
+            rel["id"], "canary", to="watch", passed=passed, watch_left=WATCH_RUNS, checks=checks
+        )
     store.note(app, page, "canary", f"Made v{cand.version} active after {passed} clean runs", at)
     return res, True
 
@@ -380,7 +404,10 @@ def start_release(
             raise service.UserError(f"v{version} fails on the latest capture. {res['reasons'][0]}")
     at = now or time.time()
     needed = needed or store.site(app, page)["canary_runs"]
-    store.add_release(app, page, version, int(active or 0), needed, at)
+    try:
+        store.add_release(app, page, version, int(active or 0), needed, at)
+    except sqlite3.IntegrityError as exc:  # someone else was a moment faster
+        raise VersionConflict("another version is being released; stop it first") from exc
     if entry["status"] == "rejected":
         reg.set_status(app, page, version, "proposed")
     store.note(app, page, actor, f"Started canary for v{version}", at)
@@ -401,14 +428,15 @@ def activate(
     store: Store, app: str, page: str, version: int, actor: str, expected: int | None = None
 ) -> None:
     """Switch versions by hand: going back to an older one, or skipping the canary."""
-    rel = store.open_release(app, page)
-    if rel and rel["state"] == "canary":
-        raise VersionConflict("a canary is running; stop it first")
-    service.registry().promote(app, page, version, expected)
-    if rel:
-        store.update_release(
-            rel["id"], "watch", to="cancelled", ended=time.time(), reason=f"Replaced by {actor}"
-        )
+    with store.tx():
+        rel = store.open_release(app, page)
+        if rel and rel["state"] == "canary":
+            raise VersionConflict("a canary is running; stop it first")
+        service.registry().promote(app, page, version, expected)
+        if rel:
+            store.update_release(
+                rel["id"], "watch", to="cancelled", ended=time.time(), reason=f"Replaced by {actor}"
+            )
     store.note(app, page, actor, f"Made v{version} active")
 
 
@@ -444,6 +472,11 @@ class Scheduler:
         for s in self.store.due(now):
             every = s["every_minutes"] * 60
             self.store.set_site(s["app"], s["page"], next_at=now + every * random.uniform(0.97, 1.03))
-            self.submit(s["app"], s["page"])
+            try:
+                self.submit(s["app"], s["page"])
+            except Exception as exc:  # a full queue: the other pages still get their turn
+                log.warning("could not queue %s/%s: %s", s["app"], s["page"], exc)
+                self.store.set_site(s["app"], s["page"], next_at=now + min(every, 300))
+                continue
             n += 1
         return n

@@ -19,6 +19,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from playwright.sync_api import Browser as PWBrowser
 from playwright.sync_api import Error as PWError
 from playwright.sync_api import Locator, Page, Playwright, sync_playwright
+from playwright.sync_api import TimeoutError as PWTimeout
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from rulesmith.guard import (
@@ -199,6 +200,7 @@ class Browser:
         self.timeout_ms = timeout_ms
         self.respect_robots = respect_robots
         self.errors: list[str] = []
+        self.refused: str | None = None  # the first page that answered with an error status
         self.budget = budget or Budget(max_pages=5000, max_seconds=7200)
         self.guard = GuardProxy(
             policy or NetPolicy.from_env(), max_bytes=int(os.environ.get("RULESMITH_MAX_MB", "300")) * 2**20
@@ -253,7 +255,7 @@ class Browser:
         wait=wait_exponential(multiplier=0.5, max=4),
         reraise=True,
     )
-    def goto(self, page: Page, url: str) -> None:
+    def _goto(self, page: Page, url: str) -> None:
         self.guard.policy.check_url(url)
         self.pace(url)
         res = page.goto(url, wait_until="domcontentloaded")
@@ -268,9 +270,22 @@ class Browser:
                 )
             if res.status >= 400:
                 self.errors.append(f"HTTP {res.status} at {url}")
+                self.refused = self.refused or f"{urlparse(url).netloc} answered {res.status}"
         if self.respect_robots and page.url != url and page.url.startswith("http"):
             check_robots(page.url, self._opener)  # a redirect may land on a disallowed path
         self.settle(page)
+
+    def goto(self, page: Page, url: str) -> None:
+        """Load a page. A site that does not answer is a BrowserError like any other failed visit."""
+        try:
+            self._goto(page, url)
+        except PWTimeout as exc:
+            raise BrowserError(f"{urlparse(url).netloc} did not answer in time") from exc
+        except PWError as exc:
+            code = re.search(r"net::(ERR_\w+)", str(exc))
+            raise BrowserError(
+                f"{urlparse(url).netloc} could not be reached{f' ({code[1]})' if code else ''}"
+            ) from exc
 
     def pace(self, url: str) -> None:
         """Robots, budget and per-host spacing before every page load, clicks on "next" included."""
@@ -316,7 +331,7 @@ class Browser:
         try:
             value = expand_env(a.value, self._env(), origin_of(page.url))
             if a.type == "goto":
-                self.goto(page, value or "")
+                self._goto(page, value or "")
                 return
             if a.type == "wait":
                 if a.selector:
@@ -431,7 +446,7 @@ class Browser:
             assert pagination.param
             seen = {_signature(page)}
             for n in range(pagination.start + 1, pagination.start + pagination.max_pages):
-                url = _with_param(page.url, pagination.param, str(n))
+                url = with_param(page.url, pagination.param, str(n))
                 try:
                     self.goto(page, url)
                 except BudgetExceeded as exc:
@@ -513,7 +528,7 @@ def _signature(page: Page) -> int:
         return 0
 
 
-def _with_param(url: str, param: str, value: str) -> str:
+def with_param(url: str, param: str, value: str) -> str:
     p = urlparse(url)
     q = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True) if k != param]
     return urlunparse(p._replace(query=urlencode([*q, (param, value)])))

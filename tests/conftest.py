@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import http.server
 import json
+import threading
 from pathlib import Path
 
 import pytest
@@ -47,3 +49,26 @@ def isolated_home(tmp_path, monkeypatch):
     for name in ("ANTHROPIC_API_KEY", "RULESMITH_TOKEN", "RULESMITH_VIEW_TOKEN", "RULESMITH_ALLOW_HOSTS"):
         monkeypatch.delenv(name, raising=False)
     yield tmp_path / "home"
+
+
+@pytest.fixture
+def server(monkeypatch):
+    """Answers with whatever the test puts in `pages`: path to (status, html)."""
+    pages = {}
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            status, body = pages.get(self.path.split("?")[0], (404, ""))
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            self.wfile.write(body.encode())
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    monkeypatch.setenv("RULESMITH_ALLOW_HOSTS", f"127.0.0.1:{srv.server_port}")
+    yield pages, f"http://127.0.0.1:{srv.server_port}"
+    srv.shutdown()

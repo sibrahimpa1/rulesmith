@@ -94,7 +94,7 @@ class App {
 
   route() {
     const [path, q] = location.hash.slice(2).split("?");
-    let [app, page, view] = path.split("/").map(decodeURIComponent);
+    let [app, page, view] = path.split("/").map((x) => { try { return decodeURIComponent(x); } catch { return ""; } });
     const pages = this.s.pages || [], overview = app === "overview" && !page;
     if (overview) [app, page, view] = [this.s.app, this.s.page, "overview"];
     if (!pages.some((p) => p.app === app && p.page === page) && !(app && page)) {
@@ -243,10 +243,11 @@ class App {
   }
 
   async save(release) {
-    const s = this.s;
+    const s = this.s, what = JSON.stringify([s.app, s.page, s.version, s.edits]);
+    if (s.saving?.what !== what) s.saving = { what, key: crypto.randomUUID?.() || String(Math.random()) }; // the same draft again is a retry, another one is not
     await this.busy(async () => {
-      const r = await api(`${this.base()}/bench/save`, { method: "POST", body: { version: s.version, edits: s.edits }, key: (s.saveKey ||= crypto.randomUUID?.() || String(Math.random())) });
-      s.saveKey = null;
+      const r = await api(`${this.base()}/bench/save`, { method: "POST", body: { version: s.version, edits: s.edits }, key: s.saving.key });
+      s.saving = null;
       localStorage.removeItem(this.draftKey());
       Object.assign(s, { edits: [], undo: [], redo: [], choices: null, version: r.version });
       if (release) {

@@ -1,11 +1,8 @@
 """Values that used to be read wrong without anyone noticing, and changes the checks used to let through."""
 
-import http.server
-import threading
-
 import pytest
 
-from rulesmith.browser import Browser, _with_param
+from rulesmith.browser import Browser, with_param
 from rulesmith.dom import Doc
 from rulesmith.engine import extract_entity, replay_ruleset, run_ruleset
 from rulesmith.quality import Past, check, measure, verdict
@@ -134,9 +131,9 @@ def test_prices_that_all_fall_to_zero_are_held():
 
 
 def test_turning_the_page_keeps_the_rest_of_the_address():
-    url = _with_param("https://x.test/list?tag=a&tag=b&q=&page=1#top", "page", "2")
+    url = with_param("https://x.test/list?tag=a&tag=b&q=&page=1#top", "page", "2")
     assert url == "https://x.test/list?tag=a&tag=b&q=&page=2#top"
-    assert _with_param("https://x.test/list", "page", "2") == "https://x.test/list?page=2"
+    assert with_param("https://x.test/list", "page", "2") == "https://x.test/list?page=2"
 
 
 def test_scrolling_does_not_count_the_first_records_twice():
@@ -149,28 +146,6 @@ def test_scrolling_does_not_count_the_first_records_twice():
         )  # fmt: skip
 
     assert len(extract_entity([doc(3), doc(8)], rule).records) == 8
-
-
-@pytest.fixture
-def server(monkeypatch):
-    pages = {}
-
-    class H(http.server.BaseHTTPRequestHandler):
-        def do_GET(self):
-            status, body = pages.get(self.path.split("?")[0], (404, ""))
-            self.send_response(status)
-            self.send_header("Content-Type", "text/html")
-            self.end_headers()
-            self.wfile.write(body.encode())
-
-        def log_message(self, *a):
-            pass
-
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    monkeypatch.setenv("RULESMITH_ALLOW_HOSTS", f"127.0.0.1:{srv.server_port}")
-    yield pages, f"http://127.0.0.1:{srv.server_port}"
-    srv.shutdown()
 
 
 @pytest.mark.browser

@@ -53,6 +53,7 @@ class RunResult:
     docs: dict[str, list[Doc]] = field(default_factory=dict)  # page id -> all rendered pages
     shots: dict[str, list[Capture]] = field(default_factory=dict)  # page id -> every capture, in order
     errors: list[str] = field(default_factory=list)
+    refused: str | None = None  # the site answered with an error and there was nothing to read
     seconds: float = 0.0
 
     def data(self) -> dict[str, Any]:
@@ -225,12 +226,15 @@ def run_ruleset(
     if not start_url:
         raise ValueError("start page has no url")
     browser.errors.clear()
+    browser.refused = None
     caps, results = run_page(browser, start, start_url, screenshot=screenshot)
     out.errors.extend(browser.errors)
     out.captures[start.id] = caps[0]
     out.docs[start.id] = [Doc(c.html, c.url) for c in caps]
     out.shots[start.id] = caps
     out.entities.update(results)
+    if not any(v is not None for er in results.values() for r in er.records for v in r.values()):
+        out.refused = browser.refused
 
     if follow_details:
         for e in start.entities:

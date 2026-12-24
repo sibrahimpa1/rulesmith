@@ -9,8 +9,8 @@ const native = (rs) => dump(rs, 2);
 function crawl4ai(rs) {
   const pick = (list, kind) => list.find((s) => s[kind]);
   const entity = (e) => {
-    const n = (k) => e.fields.filter((f) => pick(f.selectors, k)).length, kind = n("xpath") > n("css") ? "xpath" : "css";
-    const box = e.container && (pick(e.container.selectors, kind) || e.container.selectors[0]), skipped = e.fields.filter((f) => !pick(f.selectors, kind)).map((f) => f.name);
+    const n = (k) => e.fields.filter((f) => pick(f.selectors, k)).length, kinds = ["css", "xpath"].filter((k) => !e.container || pick(e.container.selectors, k)), kind = kinds.length > 1 && n("xpath") > n("css") ? "xpath" : kinds[0];
+    const box = e.container && pick(e.container.selectors, kind), skipped = e.fields.filter((f) => !pick(f.selectors, kind)).map((f) => f.name);
     return {
       name: e.name, baseSelector: box ? box.css || box.xpath : "body",
       fields: e.fields.filter((f) => pick(f.selectors, kind)).map((f) => {

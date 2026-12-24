@@ -435,3 +435,13 @@ def test_public_bind_needs_a_token(monkeypatch):
 
     res = CliRunner().invoke(app, ["serve", "--host", "0.0.0.0"])
     assert res.exit_code == 2 and "RULESMITH_TOKEN" in res.output
+
+
+def test_odd_digits_are_refused_and_do_not_crash(monkeypatch):
+    monkeypatch.setenv("RULESMITH_TOKEN", "editor-token-0123456789")
+    c = TestClient(create_app(), raise_server_exceptions=False)
+    for exp in ("\u00b2", "9" * 5000):
+        r = c.get("/api/pages", headers={"cookie": f"{auth.COOKIE}={exp}.x".encode("latin-1")})
+        assert r.status_code == 401
+    r = c.post("/api/session", headers={"content-length": "\u00b2".encode("latin-1")}, content=b"")
+    assert r.status_code == 413

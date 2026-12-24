@@ -69,7 +69,7 @@ def make_session(token: str, now: float | None = None) -> str:
 
 def read_session(cookie: str, now: float | None = None) -> Role | None:
     exp, _, sig = cookie.partition(".")
-    if not exp.isdigit() or int(exp) < (now or time.time()):
+    if not re.fullmatch(r"[0-9]{1,12}", exp) or int(exp) < (now or time.time()):
         return None
     found: Role | None = None
     for tok, role in tokens().items():
@@ -169,7 +169,7 @@ class Shield:
             if role == "viewer" and request.method not in SAFE_METHODS and not READ_POST.fullmatch(path):
                 return await refuse(403, "this sign-in can only read")
         length = request.headers.get("content-length", "0")
-        if not length.isdigit() or int(length) > MAX_BODY:
+        if not re.fullmatch(r"[0-9]{1,12}", length) or int(length) > MAX_BODY:
             return await refuse(413, "request too large")
 
         seen = 0

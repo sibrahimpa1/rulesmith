@@ -33,7 +33,7 @@ def install(home: Path | None = None, now: float | None = None) -> bool:
     history = json.loads((SOURCE / "history.json").read_text().replace(RECORDED_URL, url))
     shift = (now or time.time()) - history["end"]
     for f in sorted(SOURCE.rglob("*")):
-        if not f.is_file() or f.name == "history.json":
+        if not f.is_file() or f.name == "history.json" or "visits" in f.relative_to(SOURCE).parts[:1]:
             continue
         data = f.read_bytes()
         if f.suffix == ".json":

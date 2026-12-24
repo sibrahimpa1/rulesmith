@@ -24,7 +24,7 @@ class App {
   async start() {
     const old = new URLSearchParams(location.search); // links from the first version of this UI
     if (old.get("app") && old.get("page")) {
-      history.replaceState(null, "", `/#/${enc(old.get("app"))}/${enc(old.get("page"))}/rules${old.get("v") ? `?v=${enc(old.get("v"))}` : ""}`);
+      history.replaceState(null, "", `${location.pathname}#/${enc(old.get("app"))}/${enc(old.get("page"))}/rules${old.get("v") ? `?v=${enc(old.get("v"))}` : ""}`);
     }
     addEventListener("hashchange", () => this.route());
     addEventListener("keydown", (e) => this.keys(e));

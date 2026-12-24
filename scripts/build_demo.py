@@ -108,7 +108,8 @@ def main() -> None:
         store = Store(HOME / "rulesmith.db")
         fathom(store, base)
         others(store)
-        shutil.rmtree(SOURCE, ignore_errors=True)
+        for part in ("registry", "snapshots"):  # visits/ is recorded by record_visits.py
+            shutil.rmtree(SOURCE / part, ignore_errors=True)
         history: dict = {"end": END + 1800}
         for t in TABLES:
             history[t] = [dict(r) for r in store.conn().execute(f"SELECT * FROM {t} ORDER BY rowid")]

@@ -1,5 +1,6 @@
 // Right side: rules, data, runs, releases and settings of the page on the left.
 import { h, api, ago, cap, day, label, pct, plural, sel, short, show, when, words } from "./core.js";
+import { link } from "./transport.js";
 
 export const VIEWS = { page: "Page", rules: "Rules", data: "Data", runs: "Runs", releases: "Releases", settings: "Settings" };
 const NAMES = { container: "Records", next: "Next page" };
@@ -178,10 +179,10 @@ function data(app) {
   const moved = (r, c) => { const o = old.get(String(key ? r[key] : rows.indexOf(r))); return o && typeof r[c] !== "string" && o[c] !== r[c] && o[c] !== undefined ? o[c] : undefined; };
   const only = s.only && got?.was, list = rows.map((r, i) => [r, i]).filter(([r]) => !only || cols.some((c) => moved(r, c) !== undefined));
   const pub = s.detail.published;
-  const link = (f) => `${app.base()}/data?format=${f}${ent ? `&entity=${encodeURIComponent(ent)}` : ""}`;
+  const file = (f) => ({ href: link(`${app.base()}/data?format=${f}${ent ? `&entity=${encodeURIComponent(ent)}` : ""}`), download: `${s.app}-${s.page}.${f}` });
   return h("div", { class: "pad" },
     h("div", { class: "row" }, h("h2", null, `${label(s.run)} ${day(s.run.at)}`), tabs(app),
-      h("div", { class: "end" }, pub && h("a", { class: "btn", href: link("csv"), download: true }, "Download CSV"), pub && h("a", { class: "btn", href: link("json"), target: "_blank", rel: "noopener" }, "JSON"))),
+      h("div", { class: "end" }, pub && h("a", { class: "btn", ...file("csv") }, "Download CSV"), pub && h("a", { class: "btn", ...file("json") }, "JSON"))),
     trouble(app),
     pub && pub.run !== s.run.id && s.run.status === "fail" && !s.run.accepted ? h("p", null, "Downloads use ", h("button", { class: "link", onclick: () => app.selectRun(pub.run) }, `the run of ${day(pub.at)}`), ".") : null,
     !got ? "Loading" : !rows.length ? h("p", null, "No records") : [
@@ -262,10 +263,15 @@ function version(app, v, r) {
       app.canEdit && v.version !== d.active && !d.release && h("button", { class: "btn main", "data-key": `can-${v.version}`, onclick: () => app.call("release", { method: "POST", body: { version: v.version } }, `v${v.version} is in canary`) }, "Start canary"),
       app.canEdit && v.version !== d.active && d.release?.state !== "canary" && h("button", { class: "btn", "data-key": `act-${v.version}`, onclick: () => { const was = d.active; app.call("activate", { method: "POST", body: { version: v.version, expected: was } }).then((ok) => ok && app.toast(`v${v.version} is active`, was ? ["Undo", () => app.call("activate", { method: "POST", body: { version: was, expected: v.version } }, `v${was} is active again`)] : undefined)); } }, "Make active"),
       h("a", { class: "btn", href: `#/${encodeURIComponent(s.app)}/${encodeURIComponent(s.page)}/rules?v=${v.version}`, onclick: () => { Object.assign(s, { version: v.version, edits: [], undo: [], redo: [], choices: null }); setTimeout(() => app.evaluate()); } }, "Open rules"),
-      h("select", { "aria-label": "Export", value: "", onchange: (e) => { if (e.target.value) window.open(`/api/registry/${encodeURIComponent(s.app)}/${encodeURIComponent(s.page)}/v/${v.version}/export?adapter=${e.target.value}`, "_blank", "noopener"); e.target.value = ""; } }, h("option", { value: "" }, "Export"), exporters(app).map((a) => h("option", { value: a.name }, a.name)))));
+      h("select", { "aria-label": "Export", value: "", onchange: (e) => { save(app, v.version, e.target.value); e.target.value = ""; } }, h("option", { value: "" }, "Export"), exporters(app).map((a) => h("option", { value: a.name }, a.name)))));
 }
 
 const first = (x) => { const y = Array.isArray(x) ? x.join(", ") || null : x; return y === undefined || y === null ? "–" : typeof y === "object" ? sel(y) || JSON.stringify(y) : String(y); };
+
+function save(app, version, adapter) {
+  const { s } = app, path = [s.app, s.page].map(encodeURIComponent).join("/");
+  if (adapter) h("a", { href: link(`/api/registry/${path}/v/${version}/export?adapter=${adapter}`), download: `${s.app}-${s.page}-v${version}-${adapter}.${adapter === "scrapy" ? "py" : "json"}` }).click();
+}
 
 function exporters(app) {
   const { s } = app;
@@ -302,6 +308,13 @@ function settings(app) {
     s.extra.jobs?.length ? h("section", { class: "block" }, h("h3", null, "Jobs"), h("ul", { class: "checks" }, s.extra.jobs.slice().sort((a, b) => b.created - a.created).slice(0, 8).map((j) => h("li", null, h("span", null, ago(j.created)), h("span", { class: j.status === "error" ? "bad" : "muted" }, j.status), h("span", null, `${cap(j.op)} ${j.app} / ${j.page}`, j.error ? `. ${j.error}` : ""))))) : null,
     h("section", { class: "block" }, h("h3", null, "Server"), h("dl", { class: "facts" },
       h("dt", null, "Rule writer"), h("dd", null, s.status.engine === "heuristic" ? "Built-in, no API key" : `${s.status.engine}, ${s.status.model}`),
-      h("dt", null, "Access"), h("dd", null, s.session.required ? [cap(s.session.role), " ", h("button", { class: "link", onclick: () => api("/api/session", { method: "DELETE" }).then(() => location.reload()) }, "Sign out")] : "Open on this computer"),
+      h("dt", null, "Access"), h("dd", null, s.session.demo ? demoAccess(app) : s.session.required ? [cap(s.session.role), " ", h("button", { class: "link", onclick: () => api("/api/session", { method: "DELETE" }).then(() => location.reload()) }, "Sign out")] : "Open on this computer"),
       h("dt", null, "Version"), h("dd", null, s.status.version))));
+}
+
+function demoAccess(app) {
+  const role = (r) => api("/api/session", { method: "POST", body: { role: r } }).then(() => location.reload());
+  return [
+    h("select", { "aria-label": "Access", value: app.s.session.role, onchange: (e) => role(e.target.value) }, h("option", { value: "editor" }, "Editor"), h("option", { value: "viewer" }, "Viewer")), " ",
+    h("button", { class: "btn", "data-key": "reset", onclick: () => api("/api/demo", { method: "DELETE" }).then(() => location.reload()) }, "Reset demo")];
 }

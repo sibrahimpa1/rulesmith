@@ -3,6 +3,8 @@
 Writes the extraction rules for a web page, watches the data they produce, and gets them working again when
 the site changes.
 
+[**Live demo**](https://sibrahimpa1.github.io/rulesmith/)
+
 ![Repairing rules on a redesigned page](docs/screenshots/workbench.png)
 
 - **Generate.** Point it at a page and a schema. It drives a real browser, finds the records, and writes
@@ -31,6 +33,14 @@ Chandlery, has just been redesigned and its latest run is held. `RULESMITH_SEED=
 
 The demo history was recorded by `scripts/build_demo.py`, which runs the real pipeline over two simulated weeks. The
 sites and every name on them are made up.
+
+The live demo is the same UI without a server: `site/` runs the engine in the browser on the recorded pages, and "Run
+now" reads the next recorded day of the shop. Tests hold every result to what the Python engine returns.
+
+```bash
+uv run python scripts/build_site.py        # writes dist/
+python -m http.server -d dist
+```
 
 With Docker (refuses to start without a token):
 

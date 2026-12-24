@@ -1,4 +1,6 @@
 // DOM builder, HTTP and formatting. Data only ever reaches the page as text nodes and attributes.
+import { request } from "./transport.js";
+
 export function h(tag, props, ...kids) {
   const svg = tag === "svg" || tag === "path";
   const el = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
@@ -22,7 +24,7 @@ export class ApiError extends Error {
 export async function api(path, { method = "GET", body, key } = {}) {
   let r;
   try {
-    r = await fetch(path, {
+    r = await request(path, {
       method,
       headers: { ...(body ? { "content-type": "application/json" } : {}), ...(key ? { "idempotency-key": key } : {}) },
       body: body ? JSON.stringify(body) : undefined,

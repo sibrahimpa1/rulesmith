@@ -1,5 +1,6 @@
 // Left side: the captured page as a picture, with the boxes the rules matched drawn on top.
 import { h, day, dom, label, plural } from "./core.js";
+import { link } from "./transport.js";
 
 export class Stage {
   constructor(app) {
@@ -47,7 +48,7 @@ export class Stage {
       this.key = base;
       this.size = shot.size;
       this.marks = h("div");
-      this.img = h("img", { src: `${base}.jpg`, alt: `Capture of ${shot.url}`, style: { aspectRatio: `${shot.size[0]} / ${shot.size[1]}` }, onload: () => this.follow() });
+      this.img = h("img", { src: link(`${base}.jpg`), alt: `Capture of ${shot.url}`, style: { aspectRatio: `${shot.size[0]} / ${shot.size[1]}` }, onload: () => this.follow() });
       this.paper = h("div", { class: "paper" }, this.img, this.marks);
       this.view.replaceChildren(this.paper);
       this.view.scrollTop = 0;

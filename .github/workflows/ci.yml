@@ -5,11 +5,21 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"
@@ -33,11 +43,25 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - run: docker build -t rulesmith .
       - name: Smoke test
         run: |
-          docker run -d --name rs -p 8640:8640 rulesmith
-          for i in $(seq 1 30); do curl -sf localhost:8640/api/status && break; sleep 1; done
+          if docker run --rm rulesmith; then echo "started without a token" && exit 1; fi
+          docker run -d --name rs -p 8640:8640 -e RULESMITH_TOKEN=ci-only rulesmith
+          for i in $(seq 1 30); do curl -sf localhost:8640/readyz && break; sleep 1; done
           curl -sf localhost:8640/demo/shop/index.html > /dev/null
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8640/api/apps)" = 401
+          curl -sf -H "Authorization: Bearer ci-only" localhost:8640/api/apps > /dev/null
+          test "$(docker exec rs id -u)" != 0
+          job=$(curl -sf -H "Authorization: Bearer ci-only" -H "Content-Type: application/json" \
+            -d '{"op":"generate","app":"northwind-shop","page":"product"}' localhost:8640/api/jobs | python3 -c "import json,sys; print(json.load(sys.stdin)['id'])")
+          for i in $(seq 1 60); do
+            s=$(curl -sf -H "Authorization: Bearer ci-only" localhost:8640/api/jobs/$job | python3 -c "import json,sys; print(json.load(sys.stdin)['status'])")
+            [ "$s" = done ] && break; [ "$s" = error ] && break; sleep 1
+          done
+          test "$s" = done

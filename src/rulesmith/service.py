@@ -10,10 +10,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from rulesmith.browser import Browser
-from rulesmith.config import AppConfig, PageTarget, load_apps, settings
+from rulesmith.browser import Browser, origin_of
+from rulesmith.config import AppConfig, PageTarget, env_names, env_scope, load_apps, settings
 from rulesmith.demo_server import port_open, serve_demo
 from rulesmith.dom import Doc, text_of
+from rulesmith.guard import Budget
 from rulesmith.maintain import detect_drift, ruleset_diff, semantic_changes
 from rulesmith.pipeline import GenerationResult, Validation, generate, validate
 from rulesmith.registry import Registry
@@ -24,6 +25,10 @@ from rulesmith.scoring import build_profiles
 
 log = logging.getLogger(__name__)
 Progress = Callable[[str], None]
+
+
+class UserError(ValueError):
+    """A problem the caller can fix; its message is shown as is."""
 
 
 def registry() -> Registry:
@@ -42,6 +47,15 @@ def ensure_demo(*urls: str | None) -> Iterator[None]:
         yield
 
 
+def browser_for(app: str, target: Target | None = None, max_pages: int = 200) -> Browser:
+    """A browser that may type only this app's own login variables, on this app's own site."""
+    scope = env_scope(app)
+    if target:
+        for name in env_names(target.steps):
+            scope.setdefault(name, {origin_of(target.url)})
+    return Browser(budget=Budget(max_pages=max_pages), env_scope=scope)
+
+
 @dataclass
 class Target:
     app: str
@@ -58,7 +72,7 @@ class Target:
 def target_from_config(app_name: str, page_id: str) -> Target:
     apps = load_apps()
     if app_name not in apps:
-        raise KeyError(f"unknown app '{app_name}' (configured: {', '.join(apps)})")
+        raise UserError(f"unknown app '{app_name}' (configured: {', '.join(apps)})")
     app: AppConfig = apps[app_name]
     t: PageTarget = app.page(page_id)
     return Target(
@@ -77,7 +91,7 @@ def target_from_config(app_name: str, page_id: str) -> Target:
 def config_for(app: str, name: str) -> Target | None:
     try:
         return target_from_config(app, name)
-    except KeyError:
+    except (KeyError, UserError):
         return None
 
 
@@ -116,8 +130,9 @@ def do_generate(
     auto_repair: bool = True,
     approve: bool = True,
     progress: Progress = lambda _: None,
+    op_id: str | None = None,
 ) -> dict[str, Any]:
-    with ensure_demo(t.url), Browser() as b:
+    with ensure_demo(t.url), browser_for(t.app, t) as b:
         gen = generate(
             t.app,
             t.name,
@@ -148,7 +163,7 @@ def do_generate(
             rs, val = rep.ruleset, rep.validation
             build_profiles(val.run, rs)
             progress(f"accuracy after repair: {val.report.accuracy:.1%}")
-        saved = registry().save(rs, _report(gen, val, rep), _screenshot(val), note="generated")
+        saved = registry().save(rs, _report(gen, val, rep), _screenshot(val), note="generated", op_id=op_id)
     return {"status": "ok", "ruleset": saved, "report": val.report, "repair": rep, "version": saved.version}
 
 
@@ -164,7 +179,7 @@ def do_validate(
     rs = reg.load(app, name, version)
     cfg = config_for(app, name)
     gt = cfg.ground_truth if cfg and truth in {"auto", "labelled"} else None
-    with ensure_demo(url or rs.page(rs.start_page).url), Browser() as b:
+    with ensure_demo(url or rs.page(rs.start_page).url), browser_for(app) as b:
         if truth == "llm":
             gt = _llm_truth(rs, b, cfg, url)
         val = validate(rs, b, gt, url)
@@ -191,13 +206,14 @@ def do_repair(
     labelled: bool = True,
     use_llm: bool | None = None,
     progress: Progress = lambda _: None,
+    op_id: str | None = None,
 ) -> dict[str, Any]:
     reg = registry()
     rs = reg.load(app, name)
     cfg = config_for(app, name)
     gt = cfg.ground_truth if (cfg and labelled) else None
     llm = settings().engine == "claude" if use_llm is None else use_llm
-    with ensure_demo(url or rs.page(rs.start_page).url), Browser() as b:
+    with ensure_demo(url or rs.page(rs.start_page).url), browser_for(app) as b:
         rep = repair(rs, b, gt, url=url, progress=progress, use_llm=llm)
         improved = rep.after.accuracy > rep.before.accuracy
         saved = rs
@@ -209,6 +225,7 @@ def do_repair(
                 _screenshot(rep.validation),
                 note=f"repair of v{rs.version}",
                 parent=rs.version,
+                op_id=op_id,
             )
     return {
         "before": rep.before,
@@ -228,13 +245,14 @@ def do_drift(
     auto_repair: bool = True,
     labelled: bool = False,
     progress: Progress = lambda _: None,
+    op_id: str | None = None,
 ) -> dict[str, Any]:
     """Check the live page against the active rules; propose (not activate) a repaired version."""
     reg = registry()
     rs = reg.load(app, name)
     cfg = config_for(app, name)
     gt = cfg.ground_truth if (cfg and labelled) else None
-    with ensure_demo(url or rs.page(rs.start_page).url), Browser() as b:
+    with ensure_demo(url or rs.page(rs.start_page).url), browser_for(app) as b:
         val = validate(rs, b, gt, url)
         drift = detect_drift(rs, val.run, val.report)
         progress(f"drift: {drift.severity}")
@@ -254,6 +272,7 @@ def do_drift(
                 status="proposed",
                 note=f"drift repair of v{rs.version}",
                 parent=rs.version,
+                op_id=op_id,
             )
             out.update(
                 proposal=proposal,

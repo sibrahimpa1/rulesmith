@@ -258,9 +258,26 @@ def serve(
     port: Annotated[int, typer.Option()] = DEFAULT_PORT,
 ) -> None:
     """Run the HTTP API + web UI (the demo apps are served under /demo)."""
+    import os
+
     import uvicorn
 
-    uvicorn.run("rulesmith.api:create_app", factory=True, host=host, port=port, log_level="info")
+    from rulesmith.auth import tokens
+
+    if host not in {"127.0.0.1", "localhost", "::1"} and not tokens():
+        console.print(
+            f"Set RULESMITH_TOKEN before listening on {host}: without it anyone could use this server."
+        )
+        raise typer.Exit(2)
+    os.environ.setdefault("RULESMITH_DEMO_URL", f"http://127.0.0.1:{port}/demo")
+    uvicorn.run(
+        "rulesmith.api:create_app",
+        factory=True,
+        host=host,
+        port=port,
+        log_level="info",
+        timeout_graceful_shutdown=10,
+    )
 
 
 @demo_app.command("serve")

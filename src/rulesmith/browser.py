@@ -8,10 +8,11 @@ import logging
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 import urllib.robotparser
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
-from functools import lru_cache
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -20,6 +21,15 @@ from playwright.sync_api import Error as PWError
 from playwright.sync_api import Locator, Page, Playwright, sync_playwright
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+from rulesmith.guard import (
+    BLOCK_HEADER,
+    POLITENESS,
+    BlockedAddress,
+    Budget,
+    BudgetExceeded,
+    GuardProxy,
+    NetPolicy,
+)
 from rulesmith.rules.models import Action, Pagination, Selector, WaitCondition
 
 log = logging.getLogger(__name__)
@@ -71,44 +81,98 @@ class Capture:
     state: str = "initial"
 
 
-@lru_cache(maxsize=64)
-def _robots_for(origin: str) -> urllib.robotparser.RobotFileParser | None:
-    rp = urllib.robotparser.RobotFileParser()
-    rp.set_url(origin + "/robots.txt")
+class Throttled(BrowserError):
+    """The site asked us to slow down (429/503)."""
+
+    def __init__(self, message: str, retry_after: float | None = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+ROBOTS_TTL = 3600.0
+ROBOTS_MAX = 512 * 1024
+_robots_cache: dict[str, tuple[float, urllib.robotparser.RobotFileParser | None]] = {}
+
+
+def _robots_for(
+    origin: str, opener: urllib.request.OpenerDirector | None = None
+) -> urllib.robotparser.RobotFileParser | None:
+    """Parsed robots.txt, cached for an hour. RFC 9309: 4xx means no restrictions, 5xx means keep out."""
+    hit = _robots_cache.get(origin)
+    if hit and time.monotonic() - hit[0] < ROBOTS_TTL:
+        return hit[1]
+    rp: urllib.robotparser.RobotFileParser | None = urllib.robotparser.RobotFileParser()
+    assert rp is not None
+    req = urllib.request.Request(origin + "/robots.txt", headers={"User-Agent": USER_AGENT})
     try:
-        rp.read()
-    except Exception:  # unreachable robots.txt -> treat as allowed, like most crawlers
+        with (opener.open if opener else urllib.request.urlopen)(req, timeout=10) as r:
+            rp.parse(r.read(ROBOTS_MAX).decode("utf-8", "replace").splitlines())
+    except urllib.error.HTTPError as exc:
+        if exc.code >= 500:
+            rp.parse(["User-agent: *", "Disallow: /"])
+        else:
+            rp = None
+    except Exception:  # unreachable: the page load itself will report it
         return None
+    if len(_robots_cache) > 256:
+        _robots_cache.clear()
+    _robots_cache[origin] = (time.monotonic(), rp)
     return rp
 
 
-def check_robots(url: str) -> None:
-    if os.environ.get("RULESMITH_IGNORE_ROBOTS") == "1":
-        return
+def _robots_parsers(
+    url: str, opener: urllib.request.OpenerDirector | None = None
+) -> list[urllib.robotparser.RobotFileParser]:
     p = urlparse(url)
     if p.scheme not in {"http", "https"}:
-        return
+        return []
     origin = f"{p.scheme}://{p.netloc}"
-    rp = _robots_for(origin)
+    found = [_robots_for(origin, opener)]
     # Demo apps are mounted under a path prefix; also honour a robots.txt next to them.
-    candidates = [rp]
     if "/demo/" in p.path:
-        prefix = p.path.split("/demo/")[0] + "/demo"
-        candidates.append(_robots_for(origin + prefix))
-    for r in candidates:
-        if r is not None and not r.can_fetch(USER_AGENT, url):
+        found.append(_robots_for(origin + p.path.split("/demo/")[0] + "/demo", opener))
+    return [r for r in found if r is not None]
+
+
+def check_robots(url: str, opener: urllib.request.OpenerDirector | None = None) -> float:
+    """Raise RobotsDisallowed, or return the crawl delay the site asks for (0 if none)."""
+    if os.environ.get("RULESMITH_IGNORE_ROBOTS") == "1":
+        return 0.0
+    delay = 0.0
+    for r in _robots_parsers(url, opener):
+        if not r.can_fetch(USER_AGENT, url):
             raise RobotsDisallowed(f"robots.txt disallows {url}")
+        with contextlib.suppress(TypeError, ValueError):
+            delay = max(delay, float(r.crawl_delay(USER_AGENT) or 0))
+    return min(delay, 60.0)
 
 
-def expand_env(value: str | None) -> str | None:
+ENV_REF = re.compile(r"\$\{([^}]+)\}")
+
+
+def expand_env(
+    value: str | None, scope: Mapping[str, set[str]] | None = None, origin: str = ""
+) -> str | None:
+    """Expand ${NAME} / ${NAME:-default}. `scope` maps each usable name to the origins it may be typed
+    into, so a rule cannot read other variables and a login cannot be sent to another site."""
     if value is None:
         return None
 
     def sub(m: re.Match[str]) -> str:
         name, _, default = m.group(1).partition(":-")
+        if scope is not None:
+            if name not in scope:
+                raise BrowserError(f"${{{name}}} is not declared in this app's login steps")
+            if origin not in scope[name]:
+                raise BrowserError(f"${{{name}}} belongs to another site and is not sent to {origin}")
         return os.environ.get(name, default)
 
-    return re.sub(r"\$\{([^}]+)\}", sub, value)
+    return ENV_REF.sub(sub, value)
+
+
+def origin_of(url: str) -> str:
+    p = urlparse(url)
+    return f"{p.scheme}://{p.netloc}".lower()
 
 
 def locator(page: Page, sel: Selector) -> Locator:
@@ -118,28 +182,63 @@ def locator(page: Page, sel: Selector) -> Locator:
 class Browser:
     """Thin, retrying wrapper around a headless Chromium."""
 
-    def __init__(self, headless: bool = True, timeout_ms: int = 15_000, respect_robots: bool = True) -> None:
+    def __init__(
+        self,
+        headless: bool = True,
+        timeout_ms: int = 15_000,
+        respect_robots: bool = True,
+        budget: Budget | None = None,
+        policy: NetPolicy | None = None,
+        env_scope: Mapping[str, set[str]] | None = None,
+        min_delay: float | None = None,
+    ) -> None:
         self.headless = headless
         self.timeout_ms = timeout_ms
         self.respect_robots = respect_robots
         self.errors: list[str] = []
+        self.budget = budget or Budget(max_pages=5000, max_seconds=7200)
+        self.guard = GuardProxy(
+            policy or NetPolicy.from_env(), max_bytes=int(os.environ.get("RULESMITH_MAX_MB", "300")) * 2**20
+        )
+        self.env_scope = env_scope
+        self.min_delay = float(os.environ.get("RULESMITH_DELAY", "1")) if min_delay is None else min_delay
+        self._opener: urllib.request.OpenerDirector | None = None
         self._pw: Playwright | None = None
         self._browser: PWBrowser | None = None
 
     def __enter__(self) -> Browser:
-        self._pw = sync_playwright().start()
-        self._browser = self._pw.chromium.launch(headless=self.headless)
+        self.guard.__enter__()
+        try:
+            proxy = self.guard.url
+            self._opener = self.guard.opener()
+            self._pw = sync_playwright().start()
+            self._browser = self._pw.chromium.launch(
+                headless=self.headless,
+                proxy={"server": proxy, "bypass": "<-loopback>"},
+                args=["--force-webrtc-ip-handling-policy=disable_non_proxied_udp", "--disable-quic"],
+            )
+        except BaseException:
+            self.__exit__()
+            raise
         return self
 
     def __exit__(self, *exc: Any) -> None:
-        if self._browser:
-            self._browser.close()
-        if self._pw:
-            self._pw.stop()
+        try:
+            if self._browser:
+                self._browser.close()
+        finally:
+            if self._pw:
+                self._pw.stop()
+            self.guard.__exit__()
 
     def new_page(self) -> Page:
         assert self._browser, "use Browser as a context manager"
-        ctx = self._browser.new_context(user_agent=USER_AGENT, viewport={"width": 1280, "height": 900})
+        ctx = self._browser.new_context(
+            user_agent=USER_AGENT,
+            viewport={"width": 1280, "height": 900},
+            accept_downloads=False,
+            service_workers="block",
+        )
         page = ctx.new_page()
         page.set_default_timeout(self.timeout_ms)
         return page
@@ -152,10 +251,31 @@ class Browser:
         reraise=True,
     )
     def goto(self, page: Page, url: str) -> None:
-        if self.respect_robots:
-            check_robots(url)
-        page.goto(url, wait_until="domcontentloaded")
+        self.guard.policy.check_url(url)
+        self.pace(url)
+        res = page.goto(url, wait_until="domcontentloaded")
+        if res is not None:
+            if res.headers.get(BLOCK_HEADER.lower()):
+                raise BlockedAddress((self.guard.blocked or ["address blocked"])[-1])
+            if res.status in {429, 503}:
+                raw = res.headers.get("retry-after", "")
+                raise Throttled(
+                    f"{urlparse(url).netloc} answered {res.status} and asked us to slow down",
+                    float(raw) if raw.isdigit() else None,
+                )
+            if res.status >= 400:
+                self.errors.append(f"HTTP {res.status} at {url}")
+        if self.respect_robots and page.url != url and page.url.startswith("http"):
+            check_robots(page.url, self._opener)  # a redirect may land on a disallowed path
         self.settle(page)
+
+    def pace(self, url: str) -> None:
+        """Robots, budget and per-host spacing before every page load, clicks on "next" included."""
+        delay = check_robots(url, self._opener) if self.respect_robots else 0.0
+        self.budget.spend()
+        u = urlparse(url)
+        if not self.guard.policy.is_demo(u.hostname or "", u.port or 80):
+            POLITENESS.wait(u.netloc, max(delay, self.min_delay))
 
     def settle(self, page: Page, quiet_ms: int = 350) -> None:
         with contextlib.suppress(PWError):
@@ -182,9 +302,16 @@ class Browser:
         self.wait(page, waits or [], soft=soft)
         return page
 
+    def _env(self) -> Mapping[str, set[str]]:
+        if self.env_scope is None:
+            from rulesmith.config import env_scope
+
+            self.env_scope = env_scope()
+        return self.env_scope
+
     def run_action(self, page: Page, a: Action) -> None:
         try:
-            value = expand_env(a.value)
+            value = expand_env(a.value, self._env(), origin_of(page.url))
             if a.type == "goto":
                 self.goto(page, value or "")
                 return
@@ -287,7 +414,11 @@ class Browser:
             assert pagination.param
             for n in range(pagination.start + 1, pagination.start + pagination.max_pages):
                 url = _with_param(page.url, pagination.param, str(n))
-                self.goto(page, url)
+                try:
+                    self.goto(page, url)
+                except BudgetExceeded as exc:
+                    self.errors.append(str(exc))
+                    return
                 self.wait(page, waits, soft=True)
                 cap = self.capture(page, state=f"page-{n}")
                 yield cap
@@ -296,6 +427,11 @@ class Browser:
         for n in range(2, pagination.max_pages + 1):
             nxt = self._find_next(page, pagination.next or [])
             if nxt is None:
+                return
+            try:
+                self.pace(page.url)
+            except BudgetExceeded as exc:
+                self.errors.append(str(exc))
                 return
             nxt.click()
             self.settle(page)

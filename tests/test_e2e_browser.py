@@ -4,11 +4,14 @@ import os
 
 import pytest
 
-from rulesmith.browser import Browser, RobotsDisallowed, check_robots
+from rulesmith.browser import Browser, BrowserError, RobotsDisallowed, check_robots
 from rulesmith.config import load_app
 from rulesmith.demo_server import serve_demo
+from rulesmith.engine import run_ruleset
+from rulesmith.guard import Budget
 from rulesmith.pipeline import generate, validate
 from rulesmith.repair import repair
+from rulesmith.rules.models import RuleSet
 from rulesmith.schema import load_schema
 from rulesmith.scoring import score_run
 
@@ -100,3 +103,22 @@ def test_robots_txt_is_respected(monkeypatch):
     with pytest.raises(RobotsDisallowed):
         check_robots(f"{base}/private/page")
     srv.shutdown()
+
+
+def test_login_is_not_typed_into_another_site(demo, browser):
+    app, t = _target("pipeline-crm.yaml", "contact")
+    b = Browser(env_scope={"CRM_USER": {"https://crm.example"}, "CRM_PASSWORD": {"https://crm.example"}})
+    b._pw, b._browser, b._opener, b.guard = browser._pw, browser._browser, browser._opener, browser.guard
+    with pytest.raises(BrowserError, match="belongs to another site"):
+        b.open(app.url_for(t), t.steps)
+
+
+def test_page_budget_stops_pagination(demo, browser):
+    rs = RuleSet.model_validate_json((ROOT / "examples/rules/northwind-shop.catalog.json").read_text())
+    browser.budget, old = Budget(max_pages=2), browser.budget
+    try:
+        run = run_ruleset(rs, browser, url=f"{demo}/shop/index.html", follow_details=False)
+    finally:
+        browser.budget = old
+    assert len(run.entities["products"].records) == 16
+    assert any("page limit" in e for e in run.errors)

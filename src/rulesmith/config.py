@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -106,6 +107,29 @@ def load_app(path: str | Path) -> AppConfig:
     data["base_url"] = str(data["base_url"]).format(demo=settings().demo_url)
     data["path"] = str(p.resolve())
     return AppConfig.model_validate(data)
+
+
+_ENV_NAME = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def env_names(steps: list[Action]) -> set[str]:
+    return {n for a in steps if a.value for n in _ENV_NAME.findall(a.value)}
+
+
+def env_scope(app: str | None = None) -> dict[str, set[str]]:
+    """Which ${VARS} the browser may type, and into which origins: only those named in an app's own
+    login steps, only on that app's own site."""
+    from urllib.parse import urlsplit
+
+    out: dict[str, set[str]] = {}
+    for a in load_apps().values():
+        if app is not None and a.name != app:
+            continue
+        for p in a.pages:
+            origins = {f"{u.scheme}://{u.netloc}".lower() for u in map(urlsplit, (a.base_url, a.url_for(p)))}
+            for name in env_names(p.steps):
+                out.setdefault(name, set()).update(origins)
+    return out
 
 
 def apps_dir() -> Path:

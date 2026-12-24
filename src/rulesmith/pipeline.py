@@ -142,6 +142,20 @@ def heuristic_page(
     return page, matches
 
 
+def safe_agent_actions(actions: list[Action], steps: list[Action], notes: GenerationNotes) -> list[Action]:
+    """The model reads untrusted page text, so of the browser steps it proposes only clicks, scrolls and
+    waits are kept. Navigation and typing come from the app config alone."""
+    out = []
+    for a in actions:
+        if a in steps:
+            continue
+        if a.type in {"click", "scroll", "wait"} and "${" not in (a.value or ""):
+            out.append(a)
+        else:
+            notes.warnings.append(f"dropped a '{a.type}' step proposed by the model")
+    return out
+
+
 def generate(
     app: str,
     name: str,
@@ -179,8 +193,7 @@ def generate(
             model_name = settings().model
             if page is not None:
                 page.url = url
-                missing = [a for a in steps if a not in page.actions]
-                page.actions = missing + page.actions
+                page.actions = steps + safe_agent_actions(page.actions, steps, notes)
         except LLMError as exc:
             notes.warnings.append(f"Claude engine unavailable ({exc}); used the heuristic engine")
             progress(f"Claude engine failed: {exc}; falling back to heuristics")

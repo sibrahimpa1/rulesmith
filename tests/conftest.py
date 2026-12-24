@@ -43,5 +43,7 @@ def notes() -> GenerationNotes:
 def isolated_home(tmp_path, monkeypatch):
     monkeypatch.setenv("RULESMITH_HOME", str(tmp_path / "home"))
     monkeypatch.setenv("RULESMITH_LLM", "heuristic")
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("RULESMITH_HOSTS", "testserver")
+    for name in ("ANTHROPIC_API_KEY", "RULESMITH_TOKEN", "RULESMITH_VIEW_TOKEN", "RULESMITH_ALLOW_HOSTS"):
+        monkeypatch.delenv(name, raising=False)
     yield tmp_path / "home"

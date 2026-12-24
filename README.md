@@ -195,8 +195,25 @@ poll `GET /api/jobs/{id}`, then read results under `/api/registry/{app}/{page}`,
 
 ```bash
 docker build -t rulesmith .
-docker run -p 8640:8640 -v rulesmith-data:/data --env-file .env rulesmith
+docker run -p 8640:8640 -v rulesmith-data:/data -e RULESMITH_TOKEN="$(openssl rand -hex 24)" rulesmith
 ```
+
+The container runs as an unprivileged user and refuses to start without a token.
+
+## Security
+
+* **Where the crawler may go.** All browser and robots.txt traffic passes a small built-in proxy that resolves
+  each name once, refuses private, loopback and link-local addresses, and connects to the address it checked.
+  Redirects, iframes and `fetch()` calls inside a crawled page go the same way. Private hosts need
+  `RULESMITH_ALLOW_HOSTS`.
+* **Logins.** `${VAR}` expands only if that app's own steps name it, and is typed only into that app's origin.
+  When Claude writes the rules, the browser steps it may add are limited to clicks, scrolls and waits.
+* **Access.** `RULESMITH_TOKEN` gives full access, `RULESMITH_VIEW_TOKEN` read only. Without a token the server
+  binds to loopback only and checks the Host and Origin headers.
+* **Politeness.** Page loads are spaced per host, `Crawl-delay` is honoured, robots.txt that answers 5xx means
+  stop, 429 and 503 end the run, and each run has a page, time and download limit.
+* **Jobs.** Stored in SQLite with a lease. A job whose worker died is run again once, and saving a version is
+  idempotent per job.
 
 ## Using Claude
 
@@ -252,7 +269,7 @@ uv run python scripts/capture_fixtures.py
 uv run python scripts/gen_demo_data.py
 ```
 
-`pytest` runs 45 tests: offline tests plus real-Chromium end-to-end tests. `capture_fixtures.py`
+`pytest` runs offline tests plus end-to-end tests in a real Chromium. `capture_fixtures.py`
 refreshes the HTML fixtures used by the offline tests, and `gen_demo_data.py` regenerates the demo
 data and labels.
 

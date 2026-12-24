@@ -397,6 +397,42 @@ def test_publishing_schedule_and_downloads(twin):
             assert twin.link(f"{path}json").startswith('{"run":')
 
 
+def test_gaps_are_filled_the_same(twin):
+    """Held days, a repair, and the stored pages read again. Also a day that broken rules missed completely."""
+    for p in twin.server("/api/pages")[1]:
+        base = f"/api/pages/{p['app']}/{p['page']}"
+        for entity in twin.same(f"{base}/history")["entities"]:
+            for f in twin.same(f"{base}/history?entity={entity}")["fields"]:
+                twin.same(f"{base}/history?entity={entity}&field={f['name']}")
+            path = f"{base}/history?entity={entity}&format=csv"
+            assert twin.link(path) == twin.client.get(path).content.decode()
+    twin.same(f"{PARTS}/history?field=nope")
+    twin.same(f"{PARTS}/history?entity=nope")
+    assert twin.same(f"{PARTS}/fill", method="POST")["filled"] == []
+    fixes = twin.same(f"{PARTS}/bench/repair", {"version": 3, "run": "fathom-13", "edits": []})["edits"]
+    twin.same(f"{PARTS}/bench/save", {"version": 3, "edits": fixes}, key="save-key-0010")
+    twin.same(f"{PARTS}/activate", {"version": 4})
+    nothing = [{"target": "container", "entity": "parts", "selectors": [{"css": "p.nothing"}]}]
+    twin.same(f"{PARTS}/bench/save", {"version": 4, "edits": nothing}, key="save-key-0011")
+    twin.same(f"{PARTS}/activate", {"version": 5})
+    assert visit(twin, 14)["status"] == "fail"
+    twin.same(f"{PARTS}/activate", {"version": 4})
+    out = twin.same(f"{PARTS}/fill", method="POST")
+    assert [f["run"] for f in out["filled"][:1]] == ["fathom-13"] and len(out["filled"]) == 2
+    held = out["filled"][1]["run"]
+    twin.same(PARTS, drop=NOTES)
+    twin.same("/api/pages")
+    twin.same(f"{PARTS}/history")
+    path = f"{PARTS}/history?entity=parts&format=csv"
+    assert twin.link(path) == twin.client.get(path).content.decode()
+    twin.same(f"{PARTS}/fill", method="POST")
+    twin.same(f"{PARTS}/runs/{held}/accept", method="POST")
+    for _ in range(2):
+        twin.same(f"{PARTS}/runs/{held}/fill", method="DELETE", drop=NOTES)
+    twin.same(f"{PARTS}/runs/fathom-13/fill", method="DELETE")
+    twin.same(PARTS, drop=NOTES)
+
+
 @pytest.mark.parametrize("app", ["northwind-ops/dashboard", "northwind-shop/catalog", "northwind-shop/product",
                                  "pipeline-crm/contact"])  # fmt: skip
 def test_other_sites_run_again(twin, app):

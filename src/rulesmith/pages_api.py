@@ -10,7 +10,7 @@ from fastapi import APIRouter, Header, HTTPException, Path
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from rulesmith import monitor, service, workbench
+from rulesmith import history, monitor, service, workbench
 from rulesmith.config import load_apps
 from rulesmith.maintain import ruleset_diff, semantic_changes
 from rulesmith.rules.models import RuleSet
@@ -88,11 +88,14 @@ def light(run: dict[str, Any]) -> dict[str, Any]:
         for f, m in em["fields"].items()
         if "median" in m
     }
-    canary = run["canary"]
+    canary, filled = run["canary"], run["filled"]
     return {
         **{k: run[k] for k in keys},
         "numbers": numbers,
         "canary": {k: canary[k] for k in ("version", "result", "reasons")} if canary else None,
+        "filled": {k: filled[k] for k in ("version", "at", "records", "partial", "reason")}
+        if filled
+        else None,
     }
 
 
@@ -112,6 +115,15 @@ def to_csv(records: list[dict[str, Any]], fields: list[str]) -> str:
     for r in records:
         w.writerow(["" if r.get(f) is None else csv_cell(r.get(f)) for f in fields])
     return buf.getvalue()
+
+
+def csv_file(records: list[dict[str, Any]], name: str) -> Response:
+    fields = list(dict.fromkeys(k for x in records for k in x))
+    return Response(
+        to_csv(records, fields),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
 
 
 def pages_router(store: Store) -> APIRouter:
@@ -181,6 +193,34 @@ def pages_router(store: Store) -> APIRouter:
         store.note(app, page, ACTOR, f"Published held data ({found['records']} records)")
         return light(store.run(run) or found)
 
+    @r.delete("/{app}/{page}/runs/{run}/fill")
+    def unfill(app: Name, page: Name, run: RunId) -> dict[str, Any]:
+        found = store.run(run)
+        if not found or (found["app"], found["page"]) != (app, page):
+            raise HTTPException(404, "no such run")
+        if not store.fill_run(run, None):
+            raise HTTPException(409, "this visit was not filled")
+        store.note(app, page, ACTOR, "Took back a filled visit")
+        return light(store.run(run) or found)
+
+    @r.post("/{app}/{page}/fill")
+    def fill(app: Name, page: Name) -> dict[str, Any]:
+        """Read held visits again from their stored pages with rules that work now."""
+        return history.fill_gaps(store, app, page, ACTOR)
+
+    @r.get("/{app}/{page}/history")
+    def timeline(
+        app: Name,
+        page: Name,
+        entity: str | None = None,
+        field: str | None = None,
+        format: Literal["json", "csv"] = "json",
+    ) -> Any:
+        """Every record over time. As CSV: one line per record and visit."""
+        if format == "json":
+            return history.timeline(store, app, page, entity, field)
+        return csv_file(history.rows(store, app, page, entity), f"{app}-{page}-history.csv")
+
     @r.get("/{app}/{page}/data")
     def data(
         app: Name, page: Name, format: Literal["json", "csv"] = "json", entity: str | None = None
@@ -200,12 +240,7 @@ def pages_router(store: Store) -> APIRouter:
                 {"run": good["id"], "at": good["at"], "version": good["version"], "records": records}
             )
             return Response(body, media_type="application/json")
-        fields = list(dict.fromkeys(k for x in records for k in x))
-        return Response(
-            to_csv(records, fields),
-            media_type="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="{app}-{page}.csv"'},
-        )
+        return csv_file(records, f"{app}-{page}.csv")
 
     @r.get("/{app}/{page}/captures/{run}")
     def capture_meta(app: Name, page: Name, run: RunId) -> dict[str, Any]:

@@ -77,6 +77,43 @@ def test_publish_a_held_run(site, page):
     page.wait_for_selector("text=Published by hand")
 
 
+def test_a_held_day_is_filled_after_the_repair(site, page):
+    here = f"{site.url}#/fathom-chandlery/parts"
+    page.goto(f"{here}/history")
+    page.click('[data-key="fill"]')
+    page.click("text=Repair the rules")  # nothing can read the new design yet
+    page.click('[data-key="repair"]')
+    page.click('[data-key="release"]:not([disabled])')
+    page.wait_for_selector("text=0 of 3 clean runs")
+    page.goto(f"{here}/history")
+    page.wait_for_selector("text=2 of 14 visits have no data")
+    page.click('[data-key="fill"]')
+    page.wait_for_selector("text=1 of 14 visits has no data")
+    page.click('[data-key="h-FC-2043"]')
+    assert page.get_attribute('[data-key="tp-fathom-13"]', "aria-label").endswith(": 12.6")
+    assert page.get_attribute('[data-key="tp-fathom-09"]', "aria-label").endswith("no value")
+    with page.expect_download() as d:
+        page.click('[data-key="hcsv"]')
+    lines = d.value.path().read_text().splitlines()
+    assert d.value.suggested_filename == "fathom-chandlery-parts-history.csv"
+    assert lines[0].startswith("visited,run,source,name,sku") and len(lines) == 1 + 12 * 24 + 12
+    page.reload()  # kept in this browser
+    page.click('[data-key="unfill-fathom-13"]')
+    page.wait_for_selector("text=2 of 14 visits have no data")
+
+
+def test_a_wrong_price_on_the_site_stays_held(site, page):
+    here = f"{site.url}#/fathom-chandlery/parts"
+    page.goto(f"{here}/runs")
+    page.click('[data-key="go-fathom-09"]')
+    page.wait_for_selector("text=Publish anyway")
+    page.goto(f"{here}/history")
+    page.select_option('[data-key="hfield"]', "brand")
+    page.wait_for_selector("text=Brand, ")
+    page.click('[data-key="moved-true"]')
+    page.wait_for_selector("text=Nothing changed")
+
+
 def test_downloads(site, page):
     page.goto(f"{site.url}#/fathom-chandlery/parts/data")
     with page.expect_download() as d:
@@ -92,7 +129,7 @@ def test_downloads(site, page):
 def test_every_view_opens_by_link_and_fits(site, page, width):
     page.set_viewport_size({"width": width, "height": 844})
     for where in ("fathom-chandlery/parts", "northwind-shop/catalog"):
-        for view in ("overview", "page", "rules", "data", "runs", "releases", "settings"):
+        for view in ("overview", "page", "rules", "data", "history", "runs", "releases", "settings"):
             page.goto(f"{site.url}#/{where}/{view}")
             page.reload()
             page.wait_for_timeout(500)

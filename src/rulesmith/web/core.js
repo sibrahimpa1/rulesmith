@@ -57,11 +57,11 @@ export const show = (v) => (v === null || v === undefined ? "–" : typeof v ===
 export const short = (v) => show(v).replace(/^https?:\/\/[^/]+/, "");
 export const pct = (x) => `${Math.round(x * 100)}%`;
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-export const words = (s) => String(s).replace(/_/g, " ").replace(/\b(sku|url|id)\b/g, (w) => w.toUpperCase());
+export const words = (s) => String(s).replace(/_/g, " ").replace(/\b(sku|url|id)\b/g, (w) => w.toUpperCase()).replace(/\bkpi(s?)\b/g, "KPI$1");
 export const round = (n) => (typeof n === "number" ? n.toLocaleString("en-GB", { maximumFractionDigits: 2 }) : "–");
 export const cap = (s) => (s ? (/^v\d/.test(s) ? s : s[0].toUpperCase() + s.slice(1)) : "");
 export const sel = (s) => s.css || s.xpath || "";
 export const STATUS = { ok: "Published", warn: "Published", fail: "Held", error: "Visit failed" };
-export const label = (r) => (r.status === "fail" && r.accepted ? "Published by hand" : STATUS[r.status]);
+export const label = (r) => (r.filled ? (r.filled.partial ? "Partly filled" : "Filled") : r.status === "fail" && r.accepted ? "Published by hand" : STATUS[r.status]);
 /** "fathom-chandlery" as people write it. */
 export const title = (slug) => words(String(slug || "").replace(/-/g, " ")).split(" ").map((w) => (/^[^aeiouy]{2,3}$/.test(w) ? w.toUpperCase() : cap(w))).join(" ");

@@ -9,6 +9,7 @@ from playwright.sync_api import sync_playwright
 
 from rulesmith import demo_seed, service
 from rulesmith.api import create_app
+from rulesmith.store import Store
 
 pytestmark = pytest.mark.browser
 PARTS = "/#/fathom-chandlery/parts"
@@ -86,3 +87,10 @@ def test_edits_made_after_a_lost_answer_are_saved_too(address, page):
 def test_a_damaged_link_opens_the_first_page(address, page):
     page.goto(address + "/#/%zz/parts/rules")
     page.wait_for_selector('[data-key="rule-price"]')
+
+
+def test_history_of_a_page_nobody_visited_yet(address, page):
+    with Store(service.settings().home / "rulesmith.db").tx() as c:
+        c.execute("DELETE FROM runs WHERE app='northwind-shop'")
+    page.goto(address + "/#/northwind-shop/catalog/history")
+    page.wait_for_selector("text=No records yet")

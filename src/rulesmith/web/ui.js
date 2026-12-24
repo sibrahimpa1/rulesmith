@@ -8,7 +8,7 @@ export const badge = (tone, ...text) => h("span", { class: `badge ${tone || ""}`
 
 /** Status is always a pill with a dot, in words. */
 const TONE = { ok: "good", warn: "good", fail: "bad", error: "bad" };
-export const status = (r, text) => badge(r.accepted ? "warn" : TONE[r.status] || "", h("i", { class: "dot" }), text);
+export const status = (r, text) => badge(r.accepted || r.filled?.partial ? "warn" : TONE[r.status] || "", h("i", { class: "dot" }), text);
 
 export const btn = (cls, name, text, props) => h("button", { type: "button", class: `btn ${cls}`, ...props }, name && icon(name), text);
 export const iconBtn = (name, text, props) => h("button", { type: "button", class: "btn square", "aria-label": text, title: text, ...props }, icon(name));
@@ -56,5 +56,34 @@ export function area(points, { height = 220, name }) {
     points.map((p, i) => h("button", { type: "button", class: `point ${p.tone || ""} ${p.on ? "on" : ""}`, "data-key": p.key, "aria-label": `${p.label}: ${p.value} ${p.tip}`, style: { left: `${(pts[i][0] / w) * 100}%`, top: `${(pts[i][1] / height) * 100}%` }, onclick: p.onclick, onmouseenter: () => show(i), onfocus: () => show(i), onmouseleave: () => { tip.hidden = true; }, onblur: () => { tip.hidden = true; } })),
     tip);
   return box;
+}
+
+/** One value over time as a step line: it held until the next visit saw another. A visit without data leaves a hole. */
+export function trend(points, { height = 220, name }) {
+  const w = 720, left = 52, bottom = 24, top = 16, id = `g${++ids}`, vals = points.map((p) => p.value).filter((v) => typeof v === "number");
+  if (!vals.length) return h("p", { class: "well muted" }, "No values");
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo || Math.abs(hi) * 0.1 || 1) * 0.25, from = lo >= 0 ? Math.max(0, lo - pad) : lo - pad, to = hi + pad, base = height - bottom;
+  const slot = (w - left) / points.length, x = (i) => Math.round((left + slot * (i + 0.5)) * 10) / 10, y = (v) => Math.round((top + (1 - (v - from) / (to - from)) * (base - top)) * 10) / 10;
+  const runs = [], bridges = [];
+  points.forEach((p, i) => {
+    if (typeof p.value !== "number") return;
+    const last = runs.at(-1), prev = last?.at(-1);
+    if (prev === i - 1) last.push(i); else { if (prev !== undefined) bridges.push([prev, i]); runs.push([i]); }
+  });
+  const step = (l) => l.map((i, n) => (n ? `H${x(i)}V${y(points[i].value)}` : `M${x(i)} ${y(points[i].value)}`)).join("");
+  const digits = to - from < 2 ? 2 : to - from < 20 ? 1 : 0, tip = h("div", { class: "tip", hidden: true }), every = Math.ceil(points.length / 7), at = (i) => ({ left: `${(x(i) / w) * 100}%`, top: `${((typeof points[i].value === "number" ? y(points[i].value) : base - 12) / height) * 100}%` });
+  const show = (i) => { const p = points[i], a = at(i); tip.hidden = false; tip.replaceChildren(h("b", null, typeof p.value === "number" ? p.value : "–"), ` ${p.tip}`); tip.style.left = `${Math.min(82, Math.max(18, parseFloat(a.left)))}%`; tip.style.top = a.top; };
+  const hide = () => { tip.hidden = true; };
+  return h("div", { class: "chart trend", role: "group", "aria-label": name },
+    h("svg", { viewBox: `0 0 ${w} ${height}`, "aria-hidden": "true" }, fade(id),
+      [from, (from + to) / 2, to].map((v) => h("line", { class: "gridline", x1: left, x2: w, y1: y(v), y2: y(v) })),
+      points.map((p, i) => (typeof p.value === "number" ? null : h("rect", { class: "hole", x: x(i) - slot / 2 + 2, y: top, width: slot - 4, height: base - top, rx: 8 }))),
+      h("path", { d: runs.filter((l) => l.length > 1).map((l) => `${step(l)}V${base}H${x(l[0])}Z`).join(""), fill: `url(#${id})` }),
+      bridges.map(([a, b]) => h("path", { class: "ln bridge", d: `M${x(a)} ${y(points[a].value)}H${x(b)}V${y(points[b].value)}` })),
+      runs.map((l) => h("path", { class: "ln", d: step(l) }))),
+    [from, (from + to) / 2, to].map((v) => h("span", { class: "tick-y", style: { top: `${(y(v) / height) * 100}%` } }, v.toLocaleString("en-GB", { maximumFractionDigits: digits }))),
+    points.map((p, i) => (i % every === (points.length - 1) % every ? h("span", { class: "tick-x", style: { left: `${(x(i) / w) * 100}%` } }, p.label) : null)),
+    points.map((p, i) => h("button", { type: "button", class: `point ${typeof p.value === "number" ? p.tone : "none"}`, "data-key": p.key, "aria-label": `${p.label}: ${typeof p.value === "number" ? p.value : "no value"}`, style: at(i), onmouseenter: () => show(i), onfocus: () => show(i), onmouseleave: hide, onblur: hide })),
+    tip);
 }
 const nice = (n) => { const p = 10 ** Math.floor(Math.log10(n)); return Math.max(2, [1, 2, 3, 4, 5, 6, 8, 10].map((k) => k * p).find((v) => v >= n)); };

@@ -3,6 +3,7 @@
 import { exporters, csv } from "./export.js";
 import { Doc } from "./dom.js";
 import { entityOf } from "./engine.js";
+import * as history from "./history.js";
 import * as monitor from "./monitor.js";
 import * as bench from "./workbench.js";
 
@@ -93,8 +94,8 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) =>
 function light(r) {
   const numbers = {};
   for (const [e, m] of Object.entries(r.metrics || {})) for (const [f, x] of Object.entries(m.fields)) if ("median" in x) numbers[`${e}.${f}`] = x.median;
-  const { id, version, at, status, accepted, records, seconds, notes, captured, findings, canary } = r;
-  return { id, version, at, status, accepted, records, seconds, notes, captured, findings, numbers, canary: canary ? { version: canary.version, result: canary.result, reasons: canary.reasons } : null };
+  const { id, version, at, status, accepted, records, seconds, notes, captured, findings, canary, filled: f } = r;
+  return { id, version, at, status, accepted, records, seconds, notes, captured, findings, numbers, canary: canary ? { version: canary.version, result: canary.result, reasons: canary.reasons } : null, filled: f ? { version: f.version, at: f.at, records: f.records, partial: f.partial, reason: f.reason } : null };
 }
 
 /** Nothing visits a page while the demo is closed, so a missed visit moves on to the next one. */
@@ -148,7 +149,7 @@ function job(op, app, page) {
   return { ...j };
 }
 
-async function pages(method, app, page, rest, body, key) {
+async function pages(method, app, page, rest, body, key, args) {
   const meta = seed.pages.find((p) => p.app === app && p.page === page);
   if (!meta) throw new Problem("no such page", 404);
   const [what, a, b] = rest, { schema } = meta;
@@ -161,11 +162,18 @@ async function pages(method, app, page, rest, body, key) {
       runs: monitor.runs(db, app, page, { limit: 30 }).map(light), published: good ? { run: good.id, at: good.at, records: good.records } : null, activity: monitor.activity(db, app, page),
     };
   }
+  if (what === "history") return history.timeline(db, app, page, args.get("entity"), args.get("field"));
+  if (what === "fill") {
+    const docs = new Map();
+    await Promise.all(history.held(db, app, page).filter((r) => r.captured).map(async (r) => docs.set(r.id, (await capture(r)).docs)));
+    return change(() => history.fillGaps(db, app, page, ACTOR, docs));
+  }
+  if (what === "runs" && b === "fill") return change(() => light(history.unfill(db, app, page, runOf(a), ACTOR)));
   if (what === "runs" && b === "accept") {
     return change(() => {
       const r = runOf(a);
       if (!r.records) throw new Problem("this run has no records to publish");
-      if (r.status !== "fail" || r.accepted) throw new Problem("this run is not held", 409);
+      if (r.status !== "fail" || r.accepted || r.filled) throw new Problem("this run is not held", 409);
       r.accepted = ACTOR;
       monitor.note(db, app, page, ACTOR, `Published held data (${r.records} records)`);
       return light(r);
@@ -251,7 +259,7 @@ async function answer(path, { method = "GET", body, headers = {} } = {}) {
     if (!j) throw new Problem("no such job", 404);
     return { ...j };
   }
-  if (area === "pages") return rest.length ? pages(method, ...rest.slice(0, 2).map(decodeURIComponent), rest.slice(2), data, headers["idempotency-key"]) : seed.pages.map(summary);
+  if (area === "pages") return rest.length ? pages(method, ...rest.slice(0, 2).map(decodeURIComponent), rest.slice(2), data, headers["idempotency-key"], new URLSearchParams(path.split("?")[1])) : seed.pages.map(summary);
   throw new Problem("not found", 404);
 }
 
@@ -287,6 +295,10 @@ export function link(path) {
   if (what === "captures") {
     const r = db.runs.find((x) => x.id === id), i = parseInt(n, 10);
     return `data/${r.file}/${seed.shots[r.file][pageId][r.pages ? r.pages[pageId][i] : i]}`;
+  }
+  if (what === "history") {
+    const name = args.get("entity"), types = Object.fromEntries((entityOf(monitor.rules(db, a, b), name)?.fields || []).map((f) => [f.name, f.type]));
+    return blob(`${a}/${b}/history`, `${db.rev} ${name}`, `${a}-${b}-history.csv`, "text/csv;charset=utf-8", () => csv(history.lines(db, a, b, name), types));
   }
   const good = monitor.published(db, a, b), entity = args.get("entity"), records = good.data[entity] || [], as = args.get("format");
   return blob(`${a}/${b}/${as}`, `${good.id} ${entity}`, `${a}-${b}.${as}`, as === "csv" ? "text/csv;charset=utf-8" : "application/json", () => {

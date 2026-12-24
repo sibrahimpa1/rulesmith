@@ -137,6 +137,12 @@ th:first-child, td:first-child { padding-left: 24px; } th:last-child, td:last-ch
 .toast .btn { background: rgb(255 255 255 / .16); color: #fff; border: 0; }
 .signin { grid-column: 1 / -1; display: grid; place-items: center; min-height: 100vh; padding: 16px; } .signin form { display: grid; gap: 14px; width: min(380px, 100%); padding: 32px; } .signin h1 { font-size: 24px; } .signin label { margin: 0; }
 
+/* history */
+.days { display: flex; gap: 3px; } .days button { width: 14px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: rgb(255 255 255 / .8); transition: translate .15s; } .days button:hover { translate: 0 -3px; } .days .filled { background: var(--a2); } .days .partial { background: linear-gradient(0deg, var(--a2) 50%, rgb(255 255 255 / .22) 50%); } .days :is(.held, .failed) { background: #fb7185; height: 18px; align-self: end; } .days .accepted { background: #fcd34d; }
+.trend .hole { fill: rgb(190 18 60 / .06); } .trend .bridge { stroke-dasharray: 3 6; opacity: .55; stroke-width: 2; } .trend .point { cursor: default; } .trend .point:is(.filled, .partial)::before { background: var(--card); border: 2.5px solid var(--chart); inset: 6px; } .trend .point.none::before { background: #e11d48; inset: 9px; } .trend .point.accepted::before { background: #d97706; }
+.big .badge { margin-left: 10px; vertical-align: 5px; letter-spacing: 0; } .key.wide { gap: 16px; margin-top: 14px; } .key i[class^=mark] { width: 9px; height: 9px; border-radius: 99px; background: var(--chart); } .key .mark-filled { background: var(--card) !important; border: 2.5px solid var(--chart); } .key .mark-held { background: #e11d48 !important; }
+.moves > * { padding: 11px 20px; } .moves b, .moves .was { font-variant-numeric: tabular-nums; } td.mini { width: 130px; min-width: 110px; } td.mini .spark { height: 28px; margin: 0; }
+
 @media (min-width: 1240px) { [data-view=data] .work { grid-template-columns: minmax(0, 1fr) 380px; } [data-view=data] .stage { display: grid; order: 2; } }
 @media (max-width: 1239px) {
   #app { grid-template-columns: 106px minmax(0, 1fr); } .side { padding: 16px 8px; } .logo { justify-content: center; padding: 0 0 6px; } .logo .name, .side .picker { display: none; } .nav a { flex-direction: column; gap: 4px; padding: 8px 4px; font-size: 12px; position: relative; } .count { position: absolute; top: 4px; right: 14px; padding: 0 5px; min-width: 18px; } .side-foot { text-align: center; padding: 8px 0; }
@@ -150,6 +156,7 @@ th:first-child, td:first-child { padding-left: 24px; } th:last-child, td:last-ch
   [data-view] .work { grid-template-columns: minmax(0, 1fr); } [data-view] .split, [data-view=rules] .stage { display: none; } [data-view=page] :is(.sheet, .banner) { display: none; } .stage { position: static; max-height: calc(100vh - 260px); min-height: 320px; }
   .live { gap: 16px; } .live > .grow { flex-basis: 100%; } .dials { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .actions .btn:not(.square) { flex: 1; } .actions { width: 100%; } .track { flex-basis: 100%; } .hero h2 { font-size: 19px; }
   .rules { padding: 0 8px 10px; } .chain li { grid-template-columns: 26px minmax(0, 1fr) 74px; } .chain .btns { grid-column: 2 / -1; } .form { grid-template-columns: minmax(0, 1fr); } .diff li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); } .diff svg.i { display: none; } .toast { bottom: 100px; } .builder > .card-head { padding: 14px 12px; gap: 8px; } .stepper span { font-size: 12px; } .btn.sm, .seg button, .seg a, .chain .field, .chain .btn { min-height: 38px; } .tick-x:nth-of-type(2n) { display: none; }
+  td.mini { width: 72px; min-width: 72px; padding-inline: 6px; }
   .card-head .end { margin-left: 0; } .sub.clip { max-width: 158px; } .stepper.end, .detail .end { margin-left: auto; } .flush > .card-head { padding: 14px 16px; } th:first-child, td:first-child { padding-left: 16px; } .list > * { padding: 14px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

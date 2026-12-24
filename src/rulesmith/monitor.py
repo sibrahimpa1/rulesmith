@@ -55,7 +55,7 @@ def published(store: Store, app: str, page: str) -> dict[str, Any] | None:
     return next(iter(store.runs(app, page, 1, good=True)), None)
 
 
-def _data(run: RunResult) -> dict[str, list[dict[str, Any]]]:
+def stored(run: RunResult) -> dict[str, list[dict[str, Any]]]:
     return {name: er.records[:MAX_STORED_RECORDS] for name, er in run.entities.items()}
 
 
@@ -162,7 +162,7 @@ def run_site(
 
 
 def _row(rs: RuleSet, run: RunResult, past: list[Past]) -> dict[str, Any]:
-    metrics, data = measure(run, rs), _data(run)
+    metrics, data = measure(run, rs), stored(run)
     found = check(metrics, data, rs, past)
     return {
         "version": rs.version,
@@ -257,7 +257,7 @@ def judge(
     partial: bool = False,
 ) -> dict[str, Any]:
     """pass, hold (the site's own data looks wrong, no verdict on the rules) or fail, with the reasons."""
-    found = check(measure(b, new), _data(b), new, past, strict=True)
+    found = check(measure(b, new), stored(b), new, past, strict=True)
     diffs = compare(old, new, a, b)
     site_trouble = {f.key for f in active_found if f.level == "fail" and f.cause == "site"}
     # both versions read the same new values, so it is the page that changed
@@ -352,7 +352,7 @@ def _watch(
     old = reg.load(app, page, rel["baseline"])
     replay = replay_ruleset(old, docs)
     reason = f"{ours[0].field or ours[0].entity}: {ours[0].text}"
-    if verdict(check(measure(replay, old), _data(replay), old, past)) == "fail":
+    if verdict(check(measure(replay, old), stored(replay), old, past)) == "fail":
         store.update_release(
             rel["id"], "watch", to="done", ended=at, reason=f"{reason}. v{old.version} fails too"
         )
@@ -396,7 +396,7 @@ def start_release(
             new,
             a,
             replay_ruleset(new, docs),
-            check(measure(a, old), _data(a), old, past),
+            check(measure(a, old), stored(a), old, past),
             past,
             partial=_drive(old) != _drive(new),
         )

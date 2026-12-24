@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS runs (
   id TEXT PRIMARY KEY, app TEXT NOT NULL, page TEXT NOT NULL, version INTEGER NOT NULL, at REAL NOT NULL,
   status TEXT NOT NULL, accepted TEXT, records INTEGER NOT NULL, seconds REAL NOT NULL, url TEXT,
   findings TEXT NOT NULL, metrics TEXT NOT NULL, data TEXT NOT NULL, notes TEXT NOT NULL DEFAULT '[]',
-  captured INTEGER NOT NULL DEFAULT 1, canary TEXT
+  captured INTEGER NOT NULL DEFAULT 1, canary TEXT, filled TEXT
 );
 CREATE INDEX IF NOT EXISTS runs_page ON runs(app, page, at);
 CREATE TABLE IF NOT EXISTS releases (
@@ -58,6 +58,9 @@ class Store:
         self._local = threading.local()
         with self.tx() as c:
             c.executescript(SCHEMA)
+        if "filled" not in {r["name"] for r in self.conn().execute("PRAGMA table_info(runs)")}:
+            with contextlib.suppress(sqlite3.OperationalError):  # another process was a moment faster
+                self.conn().execute("ALTER TABLE runs ADD COLUMN filled TEXT")
 
     def conn(self) -> sqlite3.Connection:
         c = getattr(self._local, "c", None)
@@ -234,15 +237,26 @@ class Store:
             q += " AND at<?"
             args.append(before)
         if good:
-            q += " AND (status IN ('ok','warn') OR accepted IS NOT NULL)"
+            q += (
+                " AND (status IN ('ok','warn') OR accepted IS NOT NULL OR json_extract(filled,'$.partial')=0)"
+            )
         rows = self.conn().execute(q + " ORDER BY at DESC LIMIT ?", (*args, limit)).fetchall()
         return [_run(r) for r in rows]
 
     def accept_run(self, rid: str, actor: str) -> bool:
         with self.tx() as c:
-            cur = c.execute(
-                "UPDATE runs SET accepted=? WHERE id=? AND status='fail' AND accepted IS NULL", (actor, rid)
-            )
+            cur = c.execute(f"UPDATE runs SET accepted=? WHERE id=? AND {HELD}", (actor, rid))
+            return cur.rowcount == 1
+
+    def fill_run(self, rid: str, filled: dict[str, Any] | None) -> bool:
+        """Put data read later in the place of held data, or take it away again. What was held stays stored."""
+        with self.tx() as c:
+            if filled is None:
+                cur = c.execute("UPDATE runs SET filled=NULL WHERE id=? AND filled IS NOT NULL", (rid,))
+            else:
+                cur = c.execute(
+                    f"UPDATE runs SET filled=? WHERE id=? AND {HELD}", (json.dumps(filled, default=str), rid)
+                )
             return cur.rowcount == 1
 
     def forget_captures(self, app: str, page: str, keep: int) -> list[str]:
@@ -317,7 +331,9 @@ class Store:
         return [dict(r) for r in rows]
 
 
-RUN_JSON = {"findings", "metrics", "data", "notes", "canary"}
+RUN_JSON = {"findings", "metrics", "data", "notes", "canary", "filled"}
+HELD = "status='fail' AND accepted IS NULL AND filled IS NULL"
+READ = ("version", "status", "records", "metrics", "data", "findings")
 
 
 def _run(r: sqlite3.Row) -> dict[str, Any]:
@@ -325,6 +341,8 @@ def _run(r: sqlite3.Row) -> dict[str, Any]:
     for k in RUN_JSON:
         d[k] = json.loads(d[k]) if d[k] else None
     d["captured"] = bool(d["captured"])
+    if d["filled"] and not d["filled"]["partial"]:  # part of the pages never stands in for all of them
+        d.update({k: d["filled"][k] for k in READ})
     return d
 
 

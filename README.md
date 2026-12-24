@@ -15,6 +15,8 @@ the site changes.
   and the last good data stays published.
 - **Repair.** Click a value on the captured page, or let it repair everything at once. Every edit shows the
   values it reads, what it would have read on past runs, and how much page change it survives.
+- **Fill gaps.** Held visits keep their pages. Once the rules work again, one click reads those days again, checks them
+  and puts them in the history of every record.
 - **Release.** New rules run next to the active ones first. A failed check stops them. If they fail right after
   going live and the old rules would not, the old rules come back.
 
@@ -82,6 +84,13 @@ site's own data looks wrong, the verdict is put on hold and the run does not cou
 
 ![Release history with a stopped canary](docs/screenshots/releases.png)
 
+**A broken day is not a lost day.** The history shows one value of every record on every visit. Held visits are read again
+from their stored pages with the active version, the one in release or an earlier active one, and pass the same checks
+against the visits before them. A day with a real error on the site stays held. If the old rules could not reach page two,
+the first page fills the history only and never replaces the published data. What was held is kept, so a fill can be undone.
+
+![A record's price over two weeks with one visit read again](docs/screenshots/history.png)
+
 **Drafts merge.** A draft is a base version plus a list of edits. Saving on top of a version that moved on carries over
 edits to untouched fields and reports the ones that clash.
 
@@ -119,6 +128,7 @@ flowchart LR
 | `analyze/`, `pipeline.py`, `llm/` | find records and fields, write rules, optional Claude agent |
 | `engine.py` | runs rules in the browser, or replays them on a capture |
 | `quality.py`, `monitor.py` | checks, held data, canary state machine, schedule |
+| `history.py` | records over time, held visits read again from their pages |
 | `workbench.py`, `strength.py` | edits on captures, impact on past runs, selector strength |
 | `guard.py`, `auth.py` | crawler network guard, politeness and budgets, sign-in |
 | `store.py`, `jobs.py`, `registry.py`, `snapshots.py` | SQLite state, leased jobs, rule versions, captures |
@@ -175,6 +185,8 @@ pages:
 
 - Only for sites you are allowed to read. There is no CAPTCHA or bot-detection bypass.
 - Quality checks need history. The first runs of a page are judged on missing required fields and types only.
+- The history covers the last 30 visits, and the screen shows the first 500 records. Records without a key are only in the
+  CSV. Only pages that were captured can be read again.
 - A column like `03/04/2026` with no day above 12 is read month first, unless the dates are written with dots.
 - The weights in the strength score are a judgement about how often each kind of change happens.
 - The exported Scrapy spider is tested with a real browser and a stand-in for Scrapy itself.

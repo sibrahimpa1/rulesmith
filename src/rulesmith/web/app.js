@@ -131,7 +131,7 @@ class App {
 
   async open(version) {
     const { app, page } = this.s;
-    Object.assign(this.s, { detail: null, run: null, capture: null, values: null, impact: null, strength: null, ent: 0, rec: 0, field: null, shot: 0, edits: [], undo: [], redo: [], choices: null, error: null, records: null, extra: null });
+    Object.assign(this.s, { detail: null, run: null, capture: null, values: null, impact: null, strength: null, ent: 0, rec: 0, field: null, shot: 0, edits: [], undo: [], redo: [], choices: null, error: null, records: null, extra: null, hEnt: null, hField: null, hKey: null, hMoved: false });
     this.render();
     try {
       const d = await api(this.base());
@@ -351,7 +351,7 @@ class App {
   drawSide() {
     const s = this.s, cur = this.site(), held = (s.pages || []).filter((p) => ["fail", "error"].includes(p.status) && !p.accepted).length;
     const count = { overview: held, releases: s.detail?.release ? 1 : 0, rules: s.edits.length };
-    const here = s.view === "page" ? "rules" : s.view;
+    const here = { page: "rules", history: "data" }[s.view] || s.view;
     this.side.replaceChildren(
       h("a", { class: "logo", href: "#/overview" }, h("span", { class: "mark" }, icon("hammer")), h("span", { class: "name" }, "Rulesmith")),
       this.picker("page"),
@@ -368,6 +368,7 @@ class App {
         h("p", { class: "meta", role: "status" }, over ? plural(s.pages?.length || 0, "page") + " watched" : s.error ? [] : [h("span", null, cap(words(s.page || ""))), state, cur?.last_at && !s.job ? h("span", null, ago(cur.last_at)) : null, over || !cur?.url ? null : h("a", { class: "open-page", href: cur.url, target: "_blank", rel: "noopener noreferrer", title: cur.url }, "Open page", icon("external-link"))])),
       over ? null : h("div", { class: "narrow" }, this.picker("page-narrow")),
       ["rules", "page"].includes(s.view) ? h("div", { class: "seg phone", role: "group", "aria-label": "Show" }, [["rules", "Rules"], ["page", "Page"]].map(([v, t]) => h("a", { href: this.href(v), "aria-current": s.view === v ? "true" : null }, t))) : null,
+      ["data", "history"].includes(s.view) && !s.error ? h("div", { class: "seg", role: "group", "aria-label": "Show" }, [["data", "Latest"], ["history", "History"]].map(([v, t]) => h("a", { href: this.href(v), "data-key": `t-${v}`, "aria-current": s.view === v ? "true" : null }, t))) : null,
       this.canEdit && s.detail?.versions.length && !over && !(s.view === "releases" && s.detail.release) ? btn("primary", "play", "Run now", { "data-key": "runnow", disabled: !!s.job, onclick: () => this.job("run") }) : null,
     ].filter(Boolean));
   }

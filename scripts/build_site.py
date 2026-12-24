@@ -136,11 +136,21 @@ def headers() -> dict[str, str]:
     return {"authorization": f"Bearer {next(iter(auth.tokens()))}"} if auth.tokens() else {}
 
 
+def slim(js: str) -> str:
+    """Leave out indentation and comment lines. No template literal may span lines, so no string can change."""
+    if any("\n" in m for m in re.findall(r"`[^`]*`", js)):
+        raise SystemExit("a template literal spans lines")
+    return re.sub(r"^(?:[ \t]*(?://.*|/\*\*.*\*/)\n|[ \t]+)", "", js, flags=re.M)
+
+
 def main() -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(WEB_DIR, DIST)
     for f in SITE.glob("*.js"):
         shutil.copy(f, DIST / f.name)
+    for f in DIST.glob("*.js"):
+        if f.name != "icons.js":  # keeps its licence note
+            f.write_text(slim(f.read_text()))
     shutil.copytree(DEMO_DIR, DIST / "demo", ignore=shutil.ignore_patterns("ground_truth", "robots.txt"))
     data = seed()
     text = portable(json.dumps(data, separators=(",", ":"), ensure_ascii=False))

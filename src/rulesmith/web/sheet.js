@@ -1,9 +1,10 @@
 // The screens: overview, rules, data, runs, releases and settings.
 import { h, api, ago, cap, day, label, pct, plural, round, sel, short, show, title, when, words } from "./core.js";
+import { gaps, historyTop, takeBack, timeline } from "./timeline.js";
 import { link } from "./transport.js";
 import { area, badge, btn, card, chip, empty, head, icon, iconBtn, kpi, ring, skeleton, spark, status } from "./ui.js";
 
-export const VIEWS = { overview: "Overview", page: "Page", rules: "Rules", data: "Data", runs: "Runs", releases: "Releases", settings: "Settings" };
+export const VIEWS = { overview: "Overview", page: "Page", rules: "Rules", data: "Data", history: "History", runs: "Runs", releases: "Releases", settings: "Settings" };
 export const NAV = [["overview", "layout-dashboard"], ["rules", "square-mouse-pointer"], ["data", "table-2"], ["runs", "history"], ["releases", "rocket"], ["settings", "settings"]];
 const NAMES = { container: "Records", next: "Next page" };
 const TYPES = { string: "type", number: "hash", integer: "hash", boolean: "toggle-left", date: "calendar", url: "link", email: "mail" };
@@ -17,7 +18,7 @@ export function sheet(app) {
   if (!s.detail.versions.length && s.view !== "settings") {
     return empty("wand-sparkles", "No rules yet", app.canEdit ? btn("primary", "wand-sparkles", s.job ? "Writing rules" : "Write rules", { disabled: !!s.job, onclick: () => app.job("generate") }) : null);
   }
-  return ({ rules, data, runs, releases, settings }[s.view] || rules)(app);
+  return ({ rules, data, history: timeline, runs, releases, settings }[s.view] || rules)(app);
 }
 
 /** The coloured card above a screen: what is going on and the next step. */
@@ -26,6 +27,7 @@ export function banner(app) {
   if (s.error || !s.detail?.versions.length || s.view === "overview" || s.view === "settings") return null;
   if (s.view === "releases") return release(app);
   if (s.view === "data") return s.run ? dataTop(app) : null;
+  if (s.view === "history") return historyTop(app);
   if (s.view === "runs") return null;
   return result(app);
 }
@@ -123,7 +125,7 @@ function result(app) {
         : held(r) ? [r.captured && !p.site ? btn("solid", "wand-sparkles", s.busy ? "Repairing" : "Repair all", { "data-key": "repair", disabled: s.busy, onclick: () => app.repair() }) : null, accept(app, r, "ghost")] : null) : null);
 }
 
-const accept = (app, r, cls = "") => (r.status === "fail" && !r.accepted && r.records && app.canEdit ? btn(cls, "circle-check", "Publish anyway", { "data-key": "accept", onclick: (e) => { e.stopPropagation(); app.call(`runs/${r.id}/accept`, { method: "POST" }, "Published"); } }) : null);
+const accept = (app, r, cls = "") => (r.status === "fail" && !r.accepted && !r.filled && r.records && app.canEdit ? btn(cls, "circle-check", "Publish anyway", { "data-key": "accept", onclick: (e) => { e.stopPropagation(); app.call(`runs/${r.id}/accept`, { method: "POST" }, app.s.detail.published?.at > r.at ? "Added to the history" : "Published"); } }) : null);
 
 function rules(app) {
   const { s } = app, ent = app.entity(), rule = app.rule();
@@ -300,11 +302,13 @@ function runs(app) {
 }
 
 function details(app, x) {
+  const { s } = app;
   const f = worst(x.findings);
   return card("detail", h("div", { class: "card-head" }, h("div", null, h("h2", null, when(x.at)), h("p", { class: "muted small" }, `v${x.version}, ${plural(x.records, "record")}`)), h("div", { class: "end" }, status(x, label(x)))),
     f.length ? h("ul", { class: "findings" }, f.map((i) => h("li", { class: i.level }, h("b", null, cap(words(i.field || i.entity))), h("p", null, cap(i.text)),
       i.rows?.length ? h("ul", null, i.rows.slice(0, 4).map((w) => h("li", null, h("span", { class: "clip" }, w.label || w.key), h("span", null, h("span", { class: "was" }, show(w.before)), h("b", null, show(w.after)))))) : null)))
       : h("div", { class: "well row" }, h("span", { class: "tile good" }, icon("circle-check")), x.notes?.[0] || "Clean"),
+    x.filled ? h("div", { class: "well row" }, h("div", { class: "grow" }, h("b", null, `${plural(x.filled.records, "record")} read again with v${x.filled.version}`), x.filled.partial ? null : h("p", { class: "small muted" }, `Was held. ${cap(words(x.filled.reason))}`)), app.canEdit ? btn("sm", "undo-2", "Undo", { disabled: s.busy, onclick: () => takeBack(app, x.id) }) : null) : null,
     x.canary ? h("div", { class: "well" }, h("b", null, canaryText(x.canary)), x.canary.reasons?.length ? h("p", { class: "small muted" }, cap(x.canary.reasons[0])) : null) : null,
     h("div", { class: "row" }, accept(app, x), x.captured ? h("a", { class: "btn", href: app.href("rules") }, icon("square-mouse-pointer"), "Open the page") : null));
 }
@@ -323,7 +327,8 @@ function release(app) {
       h("p", null, rel ? (rel.state === "canary" ? `${rel.passed} of ${rel.needed} clean runs` : `${plural(rel.watch_left, "run")} left`) : last?.ended ? `Released ${when(last.ended)}` : plural(d.versions.length, "version"))),
     h("ol", { class: "track", "aria-label": "Release steps" }, steps.map(([t, pic], i) => h("li", { class: i < at ? "done" : i === at ? "now" : null, "aria-current": i === at ? "step" : null }, h("span", { class: "tile" }, icon(pic)), h("span", null, t), i === 1 && rel?.state === "canary" ? h("span", { class: "pips", "aria-hidden": "true" }, Array.from({ length: rel.needed }, (_, j) => h("i", { class: j < rel.passed ? "yes" : null }))) : null))),
     rel && app.canEdit ? h("div", { class: "actions" }, btn("solid", "play", s.job ? "Running" : "Run now", { "data-key": "crun", disabled: !!s.job, onclick: () => app.job("run") }),
-      rel.state === "canary" ? btn("ghost", "x", "Stop", { "data-key": "cstop", onclick: () => app.call("release", { method: "DELETE" }, "Canary stopped") }) : null) : null);
+      rel.state === "canary" ? btn("ghost", "x", "Stop", { "data-key": "cstop", onclick: () => app.call("release", { method: "DELETE" }, "Canary stopped") }) : null)
+      : gaps(d) ? h("div", { class: "actions" }, h("a", { class: "btn ghost", "data-key": "togaps", href: app.href("history") }, icon("history"), `${plural(gaps(d), "gap")} in the history`)) : null);
 }
 
 function releases(app) {

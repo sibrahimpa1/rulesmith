@@ -94,7 +94,7 @@ def test_old_links_open_the_same_page_and_version(ui, page):
 @pytest.mark.parametrize("width", [390, 1024, 1400])
 def test_no_view_scrolls_sideways(ui, page, width):
     page.set_viewport_size({"width": width, "height": 844})
-    for view in ("overview", "page", "rules", "data", "runs", "releases", "settings"):
+    for view in ("overview", "page", "rules", "data", "history", "runs", "releases", "settings"):
         page.goto(f"{ui[0]}/#/fathom-chandlery/parts/{view}")
         page.wait_for_timeout(400)
         assert page.evaluate("document.documentElement.scrollWidth") <= width, view

@@ -30,8 +30,8 @@ class Doc:
     def select(self, sel: Selector, scope: PSel | None = None) -> list[PSel]:
         base = scope if scope is not None else self.root
         try:
-            if sel.css:
-                return list(base.css(sel.css))
+            if sel.css:  # "p::text" is valid here and gives strings, not elements
+                return [s for s in base.css(sel.css) if isinstance(s.root, etree._Element)]
             xp = sel.xpath or ""
             if scope is not None and not xp.startswith((".", "(")):
                 xp = "." + xp if xp.startswith("/") else xp
@@ -65,9 +65,7 @@ def text_of(node: etree._Element) -> str:
 
     def walk(n: etree._Element) -> None:
         if not isinstance(n.tag, str) or n.tag in IGNORED_TAGS:
-            if n.tail and isinstance(n.tag, str):
-                parts.append(n.tail)
-            return
+            return  # the caller reads the tail
         if n.text:
             parts.append(n.text)
         for c in n:

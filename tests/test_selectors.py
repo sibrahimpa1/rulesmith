@@ -1,5 +1,6 @@
 from rulesmith.analyze.selectors import element_candidates, is_stable_class, verify_field_candidates
-from rulesmith.dom import Doc
+from rulesmith.dom import Doc, read
+from rulesmith.rules.models import Selector
 
 
 def test_hash_class_detection():
@@ -31,3 +32,12 @@ def test_candidates_prefer_testid_and_verify_against_dom():
     )
     assert scored[0].selector.strategy == "testid"
     assert all(c.score > 0 for c in scored)
+
+
+def test_text_after_an_inline_icon_is_read_once():
+    doc = Doc("<html><body><p><svg><path d='M0 0'/></svg>12 left<!-- x --> today</p></body></html>")
+    assert read(doc.select(Selector(css="p"))[0]) == "12 left today"
+
+
+def test_a_selector_for_text_nodes_finds_no_element():
+    assert Doc("<html><body><p>a</p></body></html>").select(Selector(css="p::text")) == []

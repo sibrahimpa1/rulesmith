@@ -1,0 +1,1936 @@
+{
+  "validation": {
+    "mode": "labelled",
+    "accuracy": 1.0,
+    "passed": true,
+    "threshold": 0.95,
+    "missing": [],
+    "entities": [
+      {
+        "name": "products",
+        "kind": "list",
+        "expected_records": 24,
+        "extracted_records": 24,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "products",
+            "field": "sku",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 1.0,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "name",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.955,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "category",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "price",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "rating",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "review_count",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "in_stock",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "products",
+            "field": "url",
+            "expected": 24,
+            "extracted": 24,
+            "correct": 24,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.955,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": [
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 0,
+      "box": [
+        82,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1001"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 0,
+      "box": [
+        97,
+        273.4375,
+        170.59375,
+        17
+      ],
+      "ok": true,
+      "value": "Ridgeline Dome Tent 2P"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 0,
+      "box": [
+        97,
+        299.1875,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Tents"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 0,
+      "box": [
+        97,
+        365.875,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 19.99
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 0,
+      "box": [
+        97,
+        324.03125,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 4.0
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 0,
+      "box": [
+        165.625,
+        325.03125,
+        30.359375,
+        15
+      ],
+      "ok": true,
+      "value": 917
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 0,
+      "box": [
+        97,
+        409.515625,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 0,
+      "box": [
+        97,
+        273.4375,
+        170.59375,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=1"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 1,
+      "box": [
+        365,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1002"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 1,
+      "box": [
+        380,
+        273.4375,
+        163.40625,
+        17
+      ],
+      "ok": true,
+      "value": "Ridgeline Daypack 28L"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 1,
+      "box": [
+        380,
+        299.1875,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Backpacks"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 1,
+      "box": [
+        380,
+        365.875,
+        61.453125,
+        20
+      ],
+      "ok": true,
+      "value": 249.0
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 1,
+      "box": [
+        380,
+        324.03125,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 3.5
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 1,
+      "box": [
+        448.625,
+        325.03125,
+        30.359375,
+        15
+      ],
+      "ok": true,
+      "value": 898
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 1,
+      "box": [
+        380,
+        409.515625,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 1,
+      "box": [
+        380,
+        273.4375,
+        163.40625,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=2"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 2,
+      "box": [
+        648,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1003"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 2,
+      "box": [
+        663,
+        273.4375,
+        157.671875,
+        17
+      ],
+      "ok": true,
+      "value": "Alpine Down Bag -5\u00b0C"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 2,
+      "box": [
+        663,
+        299.1875,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Sleeping bags"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 2,
+      "box": [
+        663,
+        365.875,
+        75.640625,
+        20
+      ],
+      "ok": true,
+      "value": 1299.0
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 2,
+      "box": [
+        663,
+        324.03125,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 4.0
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 2,
+      "box": [
+        731.625,
+        325.03125,
+        37.578125,
+        15
+      ],
+      "ok": true,
+      "value": 1842
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 2,
+      "box": [
+        663,
+        409.515625,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 2,
+      "box": [
+        663,
+        273.4375,
+        157.671875,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=3"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 3,
+      "box": [
+        931,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1004"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 3,
+      "box": [
+        946,
+        273.4375,
+        137.53125,
+        17
+      ],
+      "ok": true,
+      "value": "Alpine Trail Runner"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 3,
+      "box": [
+        946,
+        299.1875,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Footwear"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 3,
+      "box": [
+        946,
+        365.875,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 49.99
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 3,
+      "box": [
+        946,
+        324.03125,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 4.2
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 3,
+      "box": [
+        1014.625,
+        325.03125,
+        36.625,
+        15
+      ],
+      "ok": true,
+      "value": 1141
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 3,
+      "box": [
+        946,
+        409.515625,
+        80.03125,
+        21.390625
+      ],
+      "ok": true,
+      "value": false
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 3,
+      "box": [
+        946,
+        273.4375,
+        137.53125,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=4"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 4,
+      "box": [
+        82,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1005"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 4,
+      "box": [
+        97,
+        642.65625,
+        188.125,
+        17
+      ],
+      "ok": true,
+      "value": "Boreal Titanium Pot 900ml"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 4,
+      "box": [
+        97,
+        668.40625,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Cookware"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 4,
+      "box": [
+        148.890625,
+        735.09375,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 29.0
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 4,
+      "box": [
+        97,
+        693.25,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 3.5
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 4,
+      "box": [
+        165.625,
+        694.25,
+        37.578125,
+        15
+      ],
+      "ok": true,
+      "value": 1473
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 4,
+      "box": [
+        97,
+        778.734375,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 4,
+      "box": [
+        97,
+        642.65625,
+        188.125,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=5"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 5,
+      "box": [
+        365,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1006"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 5,
+      "box": [
+        380,
+        642.65625,
+        168.40625,
+        17
+      ],
+      "ok": true,
+      "value": "Alpine Headlamp 400lm"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 5,
+      "box": [
+        380,
+        668.40625,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Lighting"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 5,
+      "box": [
+        380,
+        735.09375,
+        61.453125,
+        20
+      ],
+      "ok": true,
+      "value": 399.99
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 5,
+      "box": [
+        380,
+        693.25,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 4.5
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 5,
+      "box": [
+        448.625,
+        694.25,
+        30.359375,
+        15
+      ],
+      "ok": true,
+      "value": 325
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 5,
+      "box": [
+        380,
+        778.734375,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 5,
+      "box": [
+        380,
+        642.65625,
+        168.40625,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=6"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 6,
+      "box": [
+        648,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1007"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 6,
+      "box": [
+        663,
+        642.65625,
+        171.703125,
+        17
+      ],
+      "ok": true,
+      "value": "Boreal Ultralight Shelter"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 6,
+      "box": [
+        663,
+        668.40625,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Tents"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 6,
+      "box": [
+        663,
+        735.09375,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 79.99
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 6,
+      "box": [
+        663,
+        693.25,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 3.5
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 6,
+      "box": [
+        731.625,
+        694.25,
+        30.359375,
+        15
+      ],
+      "ok": true,
+      "value": 936
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 6,
+      "box": [
+        663,
+        778.734375,
+        57.359375,
+        21.390625
+      ],
+      "ok": true,
+      "value": true
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 6,
+      "box": [
+        663,
+        642.65625,
+        171.703125,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=7"
+    },
+    {
+      "entity": "products",
+      "field": "sku",
+      "item": 7,
+      "box": [
+        931,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": "NW-1008"
+    },
+    {
+      "entity": "products",
+      "field": "name",
+      "item": 7,
+      "box": [
+        946,
+        642.65625,
+        200.953125,
+        17
+      ],
+      "ok": true,
+      "value": "Trailhead Trekking Pack 55L"
+    },
+    {
+      "entity": "products",
+      "field": "category",
+      "item": 7,
+      "box": [
+        946,
+        668.40625,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": "Backpacks"
+    },
+    {
+      "entity": "products",
+      "field": "price",
+      "item": 7,
+      "box": [
+        946,
+        735.09375,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 29.5
+    },
+    {
+      "entity": "products",
+      "field": "rating",
+      "item": 7,
+      "box": [
+        946,
+        693.25,
+        237,
+        18.84375
+      ],
+      "ok": true,
+      "value": 4.5
+    },
+    {
+      "entity": "products",
+      "field": "review_count",
+      "item": 7,
+      "box": [
+        1014.625,
+        694.25,
+        37.578125,
+        15
+      ],
+      "ok": true,
+      "value": 1497
+    },
+    {
+      "entity": "products",
+      "field": "in_stock",
+      "item": 7,
+      "box": [
+        946,
+        778.734375,
+        80.03125,
+        21.390625
+      ],
+      "ok": true,
+      "value": false
+    },
+    {
+      "entity": "products",
+      "field": "url",
+      "item": 7,
+      "box": [
+        946,
+        642.65625,
+        200.953125,
+        17
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/shop/product.html?id=8"
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 0,
+      "box": [
+        82,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 1,
+      "box": [
+        365,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 2,
+      "box": [
+        648,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 3,
+      "box": [
+        931,
+        136.4375,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 4,
+      "box": [
+        82,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 5,
+      "box": [
+        365,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 6,
+      "box": [
+        648,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "products",
+      "field": null,
+      "item": 7,
+      "box": [
+        931,
+        505.65625,
+        267,
+        353.21875
+      ],
+      "ok": true,
+      "value": null
+    }
+  ],
+  "screenshot_size": [
+    1280,
+    983
+  ],
+  "data": {
+    "products": [
+      {
+        "sku": "NW-1001",
+        "name": "Ridgeline Dome Tent 2P",
+        "category": "Tents",
+        "price": 19.99,
+        "rating": 4.0,
+        "review_count": 917,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=1"
+      },
+      {
+        "sku": "NW-1002",
+        "name": "Ridgeline Daypack 28L",
+        "category": "Backpacks",
+        "price": 249.0,
+        "rating": 3.5,
+        "review_count": 898,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=2"
+      },
+      {
+        "sku": "NW-1003",
+        "name": "Alpine Down Bag -5\u00b0C",
+        "category": "Sleeping bags",
+        "price": 1299.0,
+        "rating": 4.0,
+        "review_count": 1842,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=3"
+      },
+      {
+        "sku": "NW-1004",
+        "name": "Alpine Trail Runner",
+        "category": "Footwear",
+        "price": 49.99,
+        "rating": 4.2,
+        "review_count": 1141,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=4"
+      },
+      {
+        "sku": "NW-1005",
+        "name": "Boreal Titanium Pot 900ml",
+        "category": "Cookware",
+        "price": 29.0,
+        "rating": 3.5,
+        "review_count": 1473,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=5"
+      },
+      {
+        "sku": "NW-1006",
+        "name": "Alpine Headlamp 400lm",
+        "category": "Lighting",
+        "price": 399.99,
+        "rating": 4.5,
+        "review_count": 325,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=6"
+      },
+      {
+        "sku": "NW-1007",
+        "name": "Boreal Ultralight Shelter",
+        "category": "Tents",
+        "price": 79.99,
+        "rating": 3.5,
+        "review_count": 936,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=7"
+      },
+      {
+        "sku": "NW-1008",
+        "name": "Trailhead Trekking Pack 55L",
+        "category": "Backpacks",
+        "price": 29.5,
+        "rating": 4.5,
+        "review_count": 1497,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=8"
+      },
+      {
+        "sku": "NW-1009",
+        "name": "Trailhead Synthetic Quilt",
+        "category": "Sleeping bags",
+        "price": 129.99,
+        "rating": 4.7,
+        "review_count": 703,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=9"
+      },
+      {
+        "sku": "NW-1010",
+        "name": "Summit Hiking Boot GTX",
+        "category": "Footwear",
+        "price": 399.5,
+        "rating": 4.9,
+        "review_count": 2284,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=10"
+      },
+      {
+        "sku": "NW-1011",
+        "name": "Alpine Stove Kit",
+        "category": "Cookware",
+        "price": 79.0,
+        "rating": 4.5,
+        "review_count": 1099,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=11"
+      },
+      {
+        "sku": "NW-1012",
+        "name": "Boreal Lantern",
+        "category": "Lighting",
+        "price": 79.99,
+        "rating": 4.5,
+        "review_count": 1882,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=12"
+      },
+      {
+        "sku": "NW-1013",
+        "name": "Trailhead Basecamp Tent 4P",
+        "category": "Tents",
+        "price": 1299.99,
+        "rating": 4.9,
+        "review_count": 2397,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=13"
+      },
+      {
+        "sku": "NW-1014",
+        "name": "Granite Hydration Pack",
+        "category": "Backpacks",
+        "price": 189.0,
+        "rating": 4.7,
+        "review_count": 2024,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=14"
+      },
+      {
+        "sku": "NW-1015",
+        "name": "Ridgeline Mummy Bag 0\u00b0C",
+        "category": "Sleeping bags",
+        "price": 49.99,
+        "rating": 4.9,
+        "review_count": 1732,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=15"
+      },
+      {
+        "sku": "NW-1016",
+        "name": "Granite Approach Shoe",
+        "category": "Footwear",
+        "price": 399.99,
+        "rating": 4.7,
+        "review_count": 50,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=16"
+      },
+      {
+        "sku": "NW-1017",
+        "name": "Cascade Mug Set",
+        "category": "Cookware",
+        "price": 189.0,
+        "rating": 4.5,
+        "review_count": 650,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=17"
+      },
+      {
+        "sku": "NW-1018",
+        "name": "Cascade Bike Light",
+        "category": "Lighting",
+        "price": 1299.0,
+        "rating": 4.9,
+        "review_count": 1225,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=18"
+      },
+      {
+        "sku": "NW-1019",
+        "name": "Summit Bivy",
+        "category": "Tents",
+        "price": 189.0,
+        "rating": 4.7,
+        "review_count": 1330,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=19"
+      },
+      {
+        "sku": "NW-1020",
+        "name": "Boreal Summit Bag 40L",
+        "category": "Backpacks",
+        "price": 129.0,
+        "rating": 4.0,
+        "review_count": 2326,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=20"
+      },
+      {
+        "sku": "NW-1021",
+        "name": "Tundra Liner",
+        "category": "Sleeping bags",
+        "price": 29.99,
+        "rating": 4.0,
+        "review_count": 1949,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=21"
+      },
+      {
+        "sku": "NW-1022",
+        "name": "Granite Camp Sandal",
+        "category": "Footwear",
+        "price": 79.99,
+        "rating": 4.9,
+        "review_count": 1279,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=22"
+      },
+      {
+        "sku": "NW-1023",
+        "name": "Boreal Pan & Lid",
+        "category": "Cookware",
+        "price": 399.99,
+        "rating": 3.5,
+        "review_count": 1018,
+        "in_stock": true,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=23"
+      },
+      {
+        "sku": "NW-1024",
+        "name": "Alpine Rechargeable Torch",
+        "category": "Lighting",
+        "price": 1299.0,
+        "rating": 3.5,
+        "review_count": 293,
+        "in_stock": false,
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=24"
+      }
+    ],
+    "product": [
+      {
+        "sku": "NW-1001",
+        "name": "Ridgeline Dome Tent 2P",
+        "price": 19.99,
+        "brand": "Fjordhaus",
+        "weight_kg": 3.34,
+        "warranty_years": 3,
+        "description": "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty.",
+        "_url": "http://127.0.0.1:8640/demo/shop/product.html?id=1"
+      },
+      {
+        "sku": "NW-1002",
+        "name": "Ridgeline Daypack 28L",
+        "price": 249.0,
+        "brand": "Fjordhaus",
+        "weight_kg": 2.32,
+        "warranty_years": 1,
+        "description": "The Ridgeline Daypack 28L is built for long days outdoors: tested in the field, repairable, and backed by a 1-year warranty.",
+        "_url": "http://127.0.0.1:8640/demo/shop/product.html?id=2"
+      },
+      {
+        "sku": "NW-1003",
+        "name": "Alpine Down Bag -5\u00b0C",
+        "price": 1299.0,
+        "brand": "Polaris",
+        "weight_kg": 1.32,
+        "warranty_years": 5,
+        "description": "The Alpine Down Bag -5\u00b0C is built for long days outdoors: tested in the field, repairable, and backed by a 5-year warranty.",
+        "_url": "http://127.0.0.1:8640/demo/shop/product.html?id=3"
+      }
+    ]
+  },
+  "errors": [],
+  "seconds": 8.79,
+  "generation": {
+    "engine": "heuristic",
+    "page_type": "list",
+    "matches": [
+      {
+        "entity": "products",
+        "region": "r0",
+        "region_kind": "repeated",
+        "items": 8,
+        "fields": [
+          {
+            "field": "sku",
+            "slot": "r0.s0",
+            "label": "nw, sku",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "NW-1001",
+              "NW-1002",
+              "NW-1003"
+            ]
+          },
+          {
+            "field": "name",
+            "slot": "r0.s2",
+            "label": "heading, name, title",
+            "score": 0.74,
+            "name_score": 0.6,
+            "type_score": 1.0,
+            "sample": [
+              "Ridgeline Dome Tent 2P",
+              "Ridgeline Daypack 28L",
+              "Alpine Down Bag -5\u00b0C"
+            ]
+          },
+          {
+            "field": "category",
+            "slot": "r0.s4",
+            "label": "category",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Tents",
+              "Backpacks",
+              "Sleeping bags"
+            ]
+          },
+          {
+            "field": "price",
+            "slot": "r0.s7",
+            "label": "price",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "$19.99",
+              "$249.00",
+              "$1,299.00"
+            ]
+          },
+          {
+            "field": "rating",
+            "slot": "r0.s5",
+            "label": "out, rated, rating",
+            "score": 0.895,
+            "name_score": 1.0,
+            "type_score": 0.7,
+            "sample": [
+              "Rated 4 out of 5",
+              "Rated 3.5 out of 5",
+              "Rated 4 out of 5"
+            ]
+          },
+          {
+            "field": "review_count",
+            "slot": "r0.s6",
+            "label": "count, rating",
+            "score": 0.895,
+            "name_score": 1.0,
+            "type_score": 0.7,
+            "sample": [
+              "(917)",
+              "(898)",
+              "(1842)"
+            ]
+          },
+          {
+            "field": "in_stock",
+            "slot": "r0.s8",
+            "label": "badge, out, stock",
+            "score": 0.835,
+            "name_score": 0.8,
+            "type_score": 0.9,
+            "sample": [
+              "In stock",
+              "In stock",
+              "In stock"
+            ]
+          },
+          {
+            "field": "url",
+            "slot": "r0.s3",
+            "label": "link, title, url",
+            "score": 0.902,
+            "name_score": 0.85,
+            "type_score": 1.0,
+            "sample": [
+              "product.html?id=1",
+              "product.html?id=2",
+              "product.html?id=3"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      },
+      {
+        "entity": "product",
+        "region": "pairs",
+        "region_kind": "pairs",
+        "items": 1,
+        "fields": [
+          {
+            "field": "sku",
+            "slot": "p4",
+            "label": "SKU",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "NW-1001"
+            ]
+          },
+          {
+            "field": "name",
+            "slot": "g0",
+            "label": "heading, name, title",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Ridgeline Dome Tent 2P"
+            ]
+          },
+          {
+            "field": "price",
+            "slot": "g3",
+            "label": "current, detail, price",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "$19.99"
+            ]
+          },
+          {
+            "field": "brand",
+            "slot": "p0",
+            "label": "Brand",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Fjordhaus"
+            ]
+          },
+          {
+            "field": "weight_kg",
+            "slot": "p1",
+            "label": "Weight",
+            "score": 0.992,
+            "name_score": 1.15,
+            "type_score": 0.7,
+            "sample": [
+              "3.34 kg"
+            ]
+          },
+          {
+            "field": "warranty_years",
+            "slot": "p2",
+            "label": "Warranty",
+            "score": 0.992,
+            "name_score": 1.15,
+            "type_score": 0.7,
+            "sample": [
+              "3 years"
+            ]
+          },
+          {
+            "field": "description",
+            "slot": "g4",
+            "label": "description, detail",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field,"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      }
+    ],
+    "warnings": [],
+    "schema": {
+      "name": "northwind_catalog",
+      "description": "Product listing of an outdoor-gear shop",
+      "entities": [
+        {
+          "name": "products",
+          "kind": "list",
+          "key": "sku",
+          "synonyms": [
+            "product",
+            "catalog",
+            "items"
+          ],
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "description": "Stock keeping unit, e.g. NW-1001",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Product name",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "category",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "Current selling price",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "rating",
+              "type": "number",
+              "description": "Average star rating 0-5",
+              "synonyms": [
+                "stars",
+                "rated",
+                "score",
+                "review score"
+              ],
+              "required": true,
+              "component": "rating"
+            },
+            {
+              "name": "review_count",
+              "type": "integer",
+              "description": "Number of reviews",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "in_stock",
+              "type": "boolean",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "url",
+              "type": "url",
+              "description": "Link to the product page",
+              "synonyms": [
+                "url",
+                "link",
+                "href",
+                "permalink",
+                "details"
+              ],
+              "required": true,
+              "component": "link"
+            }
+          ],
+          "detail": {
+            "link_field": "url",
+            "entity": "product"
+          }
+        },
+        {
+          "name": "product",
+          "kind": "single",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "weight_kg",
+              "type": "number",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "warranty_years",
+              "type": "integer",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            }
+          ]
+        }
+      ],
+      "inferred": false,
+      "approved": true
+    },
+    "exploration": {
+      "url": "http://127.0.0.1:8640/demo/shop/index.html",
+      "states": [
+        "initial"
+      ],
+      "page_type": "list",
+      "analysis": {
+        "url": "http://127.0.0.1:8640/demo/shop/index.html",
+        "title": "Northwind Gear \u00b7 Outdoor catalogue",
+        "page_type": "list",
+        "regions": [
+          {
+            "id": "r0",
+            "kind": "repeated",
+            "items": 8,
+            "name_hint": "product-card",
+            "heading": "Outdoor gear",
+            "slots": [
+              {
+                "id": "r0.s0",
+                "source": "data-sku",
+                "label": null,
+                "labels": [
+                  "sku",
+                  "nw"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "NW-1001",
+                  "NW-1002",
+                  "NW-1003"
+                ]
+              },
+              {
+                "id": "r0.s1",
+                "source": "href",
+                "label": null,
+                "labels": [
+                  "thumb",
+                  "url",
+                  "link"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "product.html?id=1",
+                  "product.html?id=2",
+                  "product.html?id=3"
+                ]
+              },
+              {
+                "id": "r0.s2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "title",
+                  "heading",
+                  "name"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Ridgeline Dome Tent 2P",
+                  "Ridgeline Daypack 28L",
+                  "Alpine Down Bag -5\u00b0C"
+                ]
+              },
+              {
+                "id": "r0.s3",
+                "source": "href",
+                "label": null,
+                "labels": [
+                  "url",
+                  "link",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "product.html?id=1",
+                  "product.html?id=2",
+                  "product.html?id=3"
+                ]
+              },
+              {
+                "id": "r0.s4",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "category"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Tents",
+                  "Backpacks",
+                  "Sleeping bags"
+                ]
+              },
+              {
+                "id": "r0.s5",
+                "source": "aria-label",
+                "label": null,
+                "labels": [
+                  "rating",
+                  "out",
+                  "rated"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Rated 4 out of 5",
+                  "Rated 3.5 out of 5",
+                  "Rated 4 out of 5"
+                ]
+              },
+              {
+                "id": "r0.s6",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "count",
+                  "rating"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "(917)",
+                  "(898)",
+                  "(1842)"
+                ]
+              },
+              {
+                "id": "r0.s7",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "price"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$19.99",
+                  "$249.00",
+                  "$1,299.00"
+                ]
+              },
+              {
+                "id": "r0.s8",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "badge",
+                  "stock",
+                  "out"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "In stock",
+                  "In stock",
+                  "In stock"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page",
+            "kind": "page",
+            "items": 1,
+            "name_hint": "page",
+            "heading": "",
+            "slots": [
+              {
+                "id": "g0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "heading",
+                  "name",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Outdoor gear"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination_controls": [
+          "Next"
+        ],
+        "buttons": [
+          "Add to cart",
+          "Previous",
+          "Next"
+        ],
+        "forms": []
+      },
+      "extra_states": []
+    },
+    "llm_tool_calls": 0
+  }
+}

@@ -4,6 +4,7 @@ import os
 
 import pytest
 
+from rulesmith import monitor, service, workbench
 from rulesmith.browser import Browser, BrowserError, RobotsDisallowed, check_robots
 from rulesmith.config import load_app
 from rulesmith.demo_server import serve_demo
@@ -14,6 +15,7 @@ from rulesmith.repair import repair
 from rulesmith.rules.models import RuleSet
 from rulesmith.schema import load_schema
 from rulesmith.scoring import score_run
+from rulesmith.store import Store
 
 from .conftest import ROOT
 
@@ -122,3 +124,27 @@ def test_page_budget_stops_pagination(demo, browser):
         browser.budget = old
     assert len(run.entities["products"].records) == 16
     assert any("page limit" in e for e in run.errors)
+
+
+def test_monitored_run_captures_checks_and_shadows_a_canary(demo, browser, monkeypatch, isolated_home):
+    """A real visit: v1 publishes, a canary with its own way of turning the page is judged on its own visit."""
+    import contextlib
+
+    monkeypatch.setenv("RULESMITH_DEMO_URL", demo)
+    monkeypatch.setattr(service, "Browser", lambda **k: contextlib.nullcontext(browser))
+    store = Store(isolated_home / "rulesmith.db")
+    url = f"{demo}/chandlery/index.html?day="
+    ref = ("fathom-chandlery", "parts")
+    app, t = _target("fathom-chandlery.yaml", "parts")
+    sch = load_schema(app.resolve(t.schema_path))
+    g = generate(app.name, t.id, f"{url}2", browser, sch, t.steps, engine="heuristic")
+    service.registry().save(g.ruleset)
+    assert monitor.run_site(store, *ref, "a", url=f"{url}2")["status"] == "ok"
+    snap = monitor.snapshots().load(*ref, "a")
+    assert len(snap.pages["parts"]) == 2
+    assert snap.shot("parts", 1).read_bytes()[:3] == b"\xff\xd8\xff" and snap.boxes("parts", 1)
+    nxt = workbench.Edit(target="next", entity="parts", selectors=[{"css": "button.next"}])
+    v = workbench.save_draft(store, *ref, 1, [nxt], "editor", None, None)["version"]
+    monitor.start_release(store, *ref, v, "editor", needed=1)
+    assert monitor.run_site(store, *ref, "b", url=f"{url}3")["version"] == v
+    assert store.run("b")["records"] == 24

@@ -8,7 +8,7 @@ from rulesmith.engine import extract_entity
 from rulesmith.pipeline import heuristic_page
 from rulesmith.scoring import _field_score, truth_for
 
-from .conftest import exploration, fixture_doc, schema, truth
+from .conftest import ROOT, exploration, fixture_doc, schema, truth
 
 
 @pytest.mark.parametrize(
@@ -82,3 +82,16 @@ def test_schema_inference_proposes_entities():
     assert s.inferred and not s.approved
     names = {f.name for e in s.entities for f in e.fields}
     assert {"order", "customer", "total"} <= names
+
+
+def test_a_labelled_field_without_a_rule_lowers_accuracy():
+    from rulesmith.engine import replay_ruleset
+    from rulesmith.rules.models import RuleSet
+    from rulesmith.scoring import score_run
+
+    rs = RuleSet.model_validate_json((ROOT / "examples/rules/northwind-ops.dashboard.json").read_text())
+    _, e = next(iter(rs.entities()))
+    run = replay_ruleset(rs, {})
+    truth = {e.name: [{f.name: None for f in e.fields} | {"extra": 1}]}
+    report = score_run(run, rs, truth)
+    assert report.missing == [f"{e.name}.extra"] and not report.passed

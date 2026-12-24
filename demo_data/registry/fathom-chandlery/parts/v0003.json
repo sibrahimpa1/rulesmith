@@ -1,0 +1,507 @@
+{
+  "format": "rulesmith/v1",
+  "app": "fathom-chandlery",
+  "name": "parts",
+  "version": 3,
+  "description": "Deck hardware listed by a competing chandlery",
+  "generator": {
+    "engine": "heuristic",
+    "rulesmith": "0.1.0",
+    "at": "2026-12-24T20:25:05.508655Z",
+    "repaired": true,
+    "notes": []
+  },
+  "start_page": "parts",
+  "pages": [
+    {
+      "id": "parts",
+      "url": "http://127.0.0.1:8640/demo/chandlery/index.html?day=0",
+      "page_type": "list",
+      "actions": [],
+      "wait_for": [
+        {
+          "type": "selector",
+          "selector": {
+            "css": "[data-testid=\"part\"]",
+            "attr": "text"
+          },
+          "timeout_ms": 10000,
+          "min_count": 1
+        }
+      ],
+      "entities": [
+        {
+          "name": "parts",
+          "kind": "list",
+          "container": {
+            "selectors": [
+              {
+                "css": "[data-testid=\"part\"]",
+                "attr": "text",
+                "stability": 1.0,
+                "strategy": "testid"
+              },
+              {
+                "css": "li.part",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "class"
+              },
+              {
+                "css": "#root > main > ul > li",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "ancestor-anchor"
+              }
+            ]
+          },
+          "key": "sku",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Part name",
+              "selectors": [
+                {
+                  "css": ".part__name > a",
+                  "attr": "text",
+                  "stability": 0.7,
+                  "strategy": "class-chain"
+                },
+                {
+                  "css": "a",
+                  "attr": "text",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                },
+                {
+                  "xpath": "./div[2]/h2/a",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.94,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 24,
+                "samples": [
+                  "Bow shackle 10 mm",
+                  "Snap shackle, swivel",
+                  "Halyard rope 10 mm, 30 m",
+                  "Mooring line 14 mm, 12 m",
+                  "Dock line snubber",
+                  "Single block 40 mm",
+                  "Double block with becket",
+                  "Snatch block 60 mm",
+                  "Horn cleat 200 mm",
+                  "Cam cleat, ball bearing",
+                  "Jam cleat 6 to 10 mm",
+                  "Bilge pump 1100 GPH"
+                ],
+                "raw_samples": [
+                  "Bow shackle 10 mm",
+                  "Snap shackle, swivel",
+                  "Halyard rope 10 mm, 30 m",
+                  "Mooring line 14 mm, 12 m",
+                  "Dock line snubber",
+                  "Single block 40 mm"
+                ]
+              }
+            },
+            {
+              "name": "sku",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": "span.part__sku",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".part__sku",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./div[2]/span",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 24,
+                "samples": [
+                  "FC-2043",
+                  "FC-2046",
+                  "FC-2049",
+                  "FC-2052",
+                  "FC-2055",
+                  "FC-2058",
+                  "FC-2061",
+                  "FC-2064",
+                  "FC-2067",
+                  "FC-2070",
+                  "FC-2073",
+                  "FC-2076"
+                ],
+                "raw_samples": [
+                  "FC-2043",
+                  "FC-2046",
+                  "FC-2049",
+                  "FC-2052",
+                  "FC-2055",
+                  "FC-2058"
+                ]
+              }
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "selectors": [
+                {
+                  "css": ".maker",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "css": "span.maker",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./span[1]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text",
+                "distinct": 6,
+                "samples": [
+                  "Halden",
+                  "Norrsken",
+                  "Tidewell",
+                  "Osprey Bay",
+                  "Kelpworks",
+                  "Lodestar"
+                ],
+                "raw_samples": [
+                  "Halden",
+                  "Norrsken",
+                  "Tidewell",
+                  "Osprey Bay",
+                  "Kelpworks",
+                  "Lodestar"
+                ]
+              }
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "selectors": [
+                {
+                  "css": "[data-testid=\"amount\"]",
+                  "attr": "text",
+                  "stability": 1.0,
+                  "strategy": "testid"
+                },
+                {
+                  "css": "span.part__price",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 1.0,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "currency",
+                "distinct": 24,
+                "samples": [
+                  "11.9",
+                  "44.2",
+                  "94.35",
+                  "54.0",
+                  "20.65",
+                  "34.9",
+                  "61.5",
+                  "96.4",
+                  "17.3",
+                  "39.95",
+                  "15.5",
+                  "72.0"
+                ],
+                "raw_samples": [
+                  "$11.90",
+                  "$44.20",
+                  "$94.35",
+                  "$54.00",
+                  "$20.65",
+                  "$34.90"
+                ]
+              }
+            },
+            {
+              "name": "stock",
+              "type": "integer",
+              "selectors": [
+                {
+                  "css": ".part__stock",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "css": "span.part__stock",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./span[3]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_int"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 1.0,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 17,
+                "samples": [
+                  "3",
+                  "46",
+                  "0",
+                  "22",
+                  "5",
+                  "116",
+                  "14",
+                  "1",
+                  "44",
+                  "20",
+                  "120",
+                  "12"
+                ],
+                "raw_samples": [
+                  "3 in stock",
+                  "46 in stock",
+                  "0 in stock",
+                  "22 in stock",
+                  "5 in stock",
+                  "116 in stock"
+                ]
+              }
+            },
+            {
+              "name": "rating",
+              "type": "number",
+              "selectors": [
+                {
+                  "css": "span.part__rate",
+                  "attr": "text",
+                  "stability": 0.75,
+                  "strategy": "class"
+                },
+                {
+                  "css": ".part__rate",
+                  "attr": "text",
+                  "stability": 0.72,
+                  "strategy": "class"
+                },
+                {
+                  "xpath": "./span[2]",
+                  "attr": "text",
+                  "stability": 0.4,
+                  "strategy": "structural"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "parse_number",
+                  "decimal": "auto"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.95,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "text_with_number",
+                "distinct": 6,
+                "samples": [
+                  "4.2",
+                  "4.8",
+                  "3.9",
+                  "4.4",
+                  "4.7",
+                  "4.6"
+                ],
+                "raw_samples": [
+                  "Rated 4.2",
+                  "Rated 4.8",
+                  "Rated 3.9",
+                  "Rated 4.4",
+                  "Rated 4.7",
+                  "Rated 4.6"
+                ]
+              }
+            },
+            {
+              "name": "url",
+              "type": "url",
+              "description": "Link to the part",
+              "selectors": [
+                {
+                  "css": ".part__name > a",
+                  "attr": "href",
+                  "stability": 0.7,
+                  "strategy": "class-chain"
+                },
+                {
+                  "css": "a[href]",
+                  "attr": "href",
+                  "stability": 0.6,
+                  "strategy": "attr-presence"
+                },
+                {
+                  "css": "a",
+                  "attr": "href",
+                  "stability": 0.55,
+                  "strategy": "tag"
+                }
+              ],
+              "transforms": [
+                {
+                  "op": "strip"
+                },
+                {
+                  "op": "absolute_url"
+                }
+              ],
+              "required": true,
+              "multiple": false,
+              "confidence": 0.94,
+              "profile": {
+                "records": 24,
+                "coverage": 1.0,
+                "primary_rate": 1.0,
+                "shape": "url",
+                "distinct": 24,
+                "samples": [
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2043",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2046",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2049",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2052",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2055",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2058",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2061",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2064",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2067",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2070",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2073",
+                  "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2076"
+                ],
+                "raw_samples": [
+                  "item.html?sku=FC-2043",
+                  "item.html?sku=FC-2046",
+                  "item.html?sku=FC-2049",
+                  "item.html?sku=FC-2052",
+                  "item.html?sku=FC-2055",
+                  "item.html?sku=FC-2058"
+                ]
+              }
+            }
+          ],
+          "pagination": {
+            "type": "next_button",
+            "next": [
+              {
+                "css": "button[rel=next]",
+                "attr": "text",
+                "stability": 0.95,
+                "strategy": "rel"
+              },
+              {
+                "xpath": "//button[normalize-space(.)=\"Next\"]",
+                "attr": "text",
+                "stability": 0.8,
+                "strategy": "text"
+              },
+              {
+                "css": "button.next",
+                "attr": "text",
+                "stability": 0.75,
+                "strategy": "class"
+              }
+            ],
+            "start": 1,
+            "max_pages": 10
+          }
+        }
+      ]
+    }
+  ]
+}

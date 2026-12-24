@@ -13,6 +13,7 @@ from typing import Any
 
 from rulesmith.browser import Browser, Capture
 from rulesmith.dom import Doc, read, rsid
+from rulesmith.guard import BudgetExceeded
 from rulesmith.rules.models import EntityRule, FieldRule, PageRule, RuleSet
 from rulesmith.rules.transforms import TransformError, apply_transforms, coerce
 
@@ -35,6 +36,7 @@ class EntityResult:
     records: list[dict[str, Any]] = field(default_factory=list)
     hits: list[dict[str, FieldHit]] = field(default_factory=list)
     item_rsids: list[str | None] = field(default_factory=list)
+    docs: list[int] = field(default_factory=list)  # index of the captured page each record came from
     container_index: int | None = None
     pages: int = 1
     page_id: str = ""
@@ -49,6 +51,7 @@ class RunResult:
     entities: dict[str, EntityResult] = field(default_factory=dict)
     captures: dict[str, Capture] = field(default_factory=dict)  # page id -> first capture
     docs: dict[str, list[Doc]] = field(default_factory=dict)  # page id -> all rendered pages
+    shots: dict[str, list[Capture]] = field(default_factory=dict)  # page id -> every capture, in order
     errors: list[str] = field(default_factory=list)
     seconds: float = 0.0
 
@@ -101,15 +104,17 @@ def extract_entity(docs: list[Doc], entity: EntityRule) -> EntityResult:
             if scope is None:
                 res.hits.append({f.name: FieldHit(error="container not found") for f in entity.fields})
                 res.records.append({f.name: None for f in entity.fields})
+                res.docs.append(0)
                 return res
         hits = {f.name: extract_field(doc, f, scope) for f in entity.fields}
         res.hits.append(hits)
         res.records.append({k: h.value for k, h in hits.items()})
+        res.docs.append(0)
         return res
 
     assert entity.container
     seen_keys: set[Any] = set()
-    for doc in docs:
+    for n, doc in enumerate(docs):
         idx, items = doc.select_any(entity.container.selectors)
         if res.container_index is None:
             res.container_index = idx
@@ -125,6 +130,7 @@ def extract_entity(docs: list[Doc], entity: EntityRule) -> EntityResult:
             res.records.append(rec)
             res.hits.append(hits)
             res.item_rsids.append(rsid(item))
+            res.docs.append(n)
     return res
 
 
@@ -136,7 +142,7 @@ def run_page(
     browser: Browser,
     page_rule: PageRule,
     url: str,
-    screenshot: bool = True,
+    screenshot: bool | str = True,
     capture_all: bool = True,
 ) -> tuple[list[Capture], dict[str, EntityResult]]:
     waits = [w.model_copy(update={"timeout_ms": min(w.timeout_ms, 5000)}) for w in page_rule.wait_for]
@@ -149,6 +155,7 @@ def run_page(
                 pag_entity.pagination if pag_entity and capture_all else None,
                 waits,
                 screenshot_first=screenshot,
+                screenshot_rest="jpeg" if screenshot == "jpeg" else False,
             )
         )
     finally:
@@ -161,13 +168,47 @@ def run_page(
     return caps, results
 
 
+def merge_detail(out: RunResult, page_id: str, link: str, results: dict[str, EntityResult]) -> None:
+    """Collect the records of one linked page into the run-level entity."""
+    for name, er in results.items():
+        agg = out.entities.setdefault(name, EntityResult(name=name, kind="list", pages=0, page_id=page_id))
+        for rec, hits in zip(er.records, er.hits, strict=False):
+            agg.records.append({**rec, "_url": link})
+            agg.hits.append(hits)
+            agg.docs.append(agg.pages)
+        agg.pages += 1
+
+
+def replay_ruleset(ruleset: RuleSet, docs: dict[str, list[Doc]]) -> RunResult:
+    """The same extraction as `run_ruleset`, on pages that were captured earlier. No browser."""
+    out = RunResult(ruleset=f"{ruleset.app}/{ruleset.name}", docs=docs)
+    start = ruleset.page(ruleset.start_page)
+    pages = docs.get(start.id) or []
+    paged = _paginated_entity(start)
+    for e in start.entities:
+        out.entities[e.name] = (
+            extract_entity(pages if e is paged else pages[:1], e)
+            if pages
+            else (EntityResult(name=e.name, kind=e.kind))
+        )
+        out.entities[e.name].page_id = start.id
+    for e in start.entities:
+        if e.detail:
+            detail = ruleset.page(e.detail.page)
+            for doc in docs.get(detail.id, []):
+                merge_detail(
+                    out, detail.id, doc.url, {x.name: extract_entity([doc], x) for x in detail.entities}
+                )
+    return out
+
+
 def run_ruleset(
     ruleset: RuleSet,
     browser: Browser,
     url: str | None = None,
     follow_details: bool = True,
     max_detail: int | None = None,
-    screenshot: bool = True,
+    screenshot: bool | str = True,
 ) -> RunResult:
     t0 = time.time()
     out = RunResult(ruleset=f"{ruleset.app}/{ruleset.name}")
@@ -180,6 +221,7 @@ def run_ruleset(
     out.errors.extend(browser.errors)
     out.captures[start.id] = caps[0]
     out.docs[start.id] = [Doc(c.html, c.url) for c in caps]
+    out.shots[start.id] = caps
     out.entities.update(results)
 
     if follow_details:
@@ -192,20 +234,21 @@ def run_ruleset(
             for link in [x for x in links if x][:limit]:
                 try:
                     dcaps, dres = run_page(
-                        browser, detail_page, str(link), screenshot=False, capture_all=False
+                        browser,
+                        detail_page,
+                        str(link),
+                        screenshot="jpeg" if screenshot == "jpeg" else False,
+                        capture_all=False,
                     )
+                except BudgetExceeded as exc:
+                    out.errors.append(str(exc))
+                    break
                 except Exception as exc:  # keep going; report per-link failures
                     out.errors.append(f"detail {link}: {exc}")
                     continue
                 out.captures.setdefault(detail_page.id, dcaps[0])
                 out.docs.setdefault(detail_page.id, []).append(Doc(dcaps[0].html, dcaps[0].url))
-                for name, er in dres.items():
-                    agg = out.entities.setdefault(
-                        name, EntityResult(name=name, kind="list", pages=0, page_id=detail_page.id)
-                    )
-                    for rec, hits in zip(er.records, er.hits, strict=False):
-                        agg.records.append({**rec, "_url": str(link)})
-                        agg.hits.append(hits)
-                    agg.pages += 1
+                out.shots.setdefault(detail_page.id, []).append(dcaps[0])
+                merge_detail(out, detail_page.id, str(link), dres)
     out.seconds = round(time.time() - t0, 2)
     return out

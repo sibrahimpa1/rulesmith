@@ -7,7 +7,7 @@
   "generator": {
     "engine": "heuristic",
     "rulesmith": "0.1.0",
-    "at": "2026-11-06T13:08:23.067534Z",
+    "at": "2026-12-24T20:22:14.937374Z",
     "repaired": true,
     "notes": []
   },
@@ -269,6 +269,12 @@
               "description": "Average star rating 0-5",
               "selectors": [
                 {
+                  "css": "[data-rating]",
+                  "attr": "title",
+                  "stability": 0.7,
+                  "strategy": "data-attr"
+                },
+                {
                   "css": "div[title]",
                   "attr": "title",
                   "stability": 0.6,
@@ -289,7 +295,7 @@
               ],
               "required": true,
               "multiple": false,
-              "confidence": 0.92,
+              "confidence": 0.94,
               "profile": {
                 "records": 24,
                 "coverage": 1.0,
@@ -375,14 +381,14 @@
               "type": "boolean",
               "selectors": [
                 {
-                  "css": "div[data-state]",
-                  "attr": "data-state",
-                  "stability": 0.6,
-                  "strategy": "attr-presence"
+                  "css": "[data-state]",
+                  "attr": "text",
+                  "stability": 0.7,
+                  "strategy": "data-attr"
                 },
                 {
                   "xpath": "./div/div[4]",
-                  "attr": "data-state",
+                  "attr": "text",
                   "stability": 0.4,
                   "strategy": "structural"
                 }
@@ -391,14 +397,14 @@
                 {
                   "op": "parse_bool",
                   "true_values": [
-                    "ok"
+                    "available"
                   ],
                   "match": "exact"
                 }
               ],
               "required": true,
               "multiple": false,
-              "confidence": 0.92,
+              "confidence": 0.94,
               "profile": {
                 "records": 24,
                 "coverage": 1.0,
@@ -458,18 +464,18 @@
                 "shape": "url",
                 "distinct": 24,
                 "samples": [
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=1",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=2",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=3",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=4",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=5",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=6",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=7",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=8",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=9",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=10",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=11",
-                  "http://127.0.0.1:50242/demo/shop/product.html?id=12"
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=1",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=2",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=3",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=4",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=5",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=6",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=7",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=8",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=9",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=10",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=11",
+                  "http://127.0.0.1:8640/demo/shop/product.html?id=12"
                 ],
                 "raw_samples": [
                   "product.html?id=1",

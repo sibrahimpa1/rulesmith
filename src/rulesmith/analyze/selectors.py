@@ -183,6 +183,13 @@ def element_candidates(
         and not attr.startswith("data-rs")
     ):
         out.append(_sel(css=f"{tag}[{attr}]", attr=attr, w=0.6, strategy="attr-presence"))
+    for a, v in el.attrib.items():
+        if (
+            a.startswith("data-")
+            and a not in {RSID, *TEST_ATTRS, *SEMANTIC_ATTRS}
+            and not re.search(r"\d", a)
+        ):
+            out.append(_sel(css=f"[{a}]", attr=attr, w=0.7 if v else 0.88, strategy="data-attr"))
     classes = stable_classes(el)
     for cls in classes[:3]:
         out.append(_sel(css=f"{tag}.{cls}", attr=attr, w=0.75, strategy="class"))

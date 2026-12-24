@@ -1,0 +1,2002 @@
+{
+  "validation": {
+    "mode": "consistency",
+    "accuracy": 1.0,
+    "passed": true,
+    "threshold": 0.95,
+    "missing": [],
+    "entities": [
+      {
+        "name": "parts",
+        "kind": "list",
+        "expected_records": null,
+        "extracted_records": 24,
+        "record_recall": null,
+        "fields": [
+          {
+            "entity": "parts",
+            "field": "name",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.94,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "sku",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.95,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "brand",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.95,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "price",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 1.0,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "stock",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 1.0,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "rating",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.95,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "parts",
+            "field": "url",
+            "expected": 24,
+            "extracted": 24,
+            "correct": null,
+            "type_errors": 0,
+            "primary_hits": 24,
+            "accuracy": null,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.94,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": [
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 0,
+      "box": [
+        120,
+        198.265625,
+        153.140625,
+        19
+      ],
+      "ok": true,
+      "value": "Bow shackle 10 mm"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 0,
+      "box": [
+        120,
+        223.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2043"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 0,
+      "box": [
+        672,
+        207.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Halden"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 0,
+      "box": [
+        1106,
+        205.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 11.9
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 0,
+      "box": [
+        968,
+        208.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 0,
+      "box": [
+        840,
+        208.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.2
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 0,
+      "box": [
+        120,
+        198.265625,
+        153.140625,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2043"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 1,
+      "box": [
+        120,
+        267.265625,
+        158.5,
+        19
+      ],
+      "ok": true,
+      "value": "Snap shackle, swivel"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 1,
+      "box": [
+        120,
+        292.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2046"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 1,
+      "box": [
+        672,
+        276.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Norrsken"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 1,
+      "box": [
+        1106,
+        274.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 46.5
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 1,
+      "box": [
+        968,
+        277.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 48
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 1,
+      "box": [
+        840,
+        277.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.8
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 1,
+      "box": [
+        120,
+        267.265625,
+        158.5,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2046"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 2,
+      "box": [
+        120,
+        336.265625,
+        198.8125,
+        19
+      ],
+      "ok": true,
+      "value": "Halyard rope 10 mm, 30 m"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 2,
+      "box": [
+        120,
+        361.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2049"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 2,
+      "box": [
+        672,
+        345.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Tidewell"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 2,
+      "box": [
+        1106,
+        343.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 89.0
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 2,
+      "box": [
+        968,
+        346.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 0
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 2,
+      "box": [
+        840,
+        346.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 3.9
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 2,
+      "box": [
+        120,
+        336.265625,
+        198.8125,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2049"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 3,
+      "box": [
+        120,
+        405.265625,
+        196.375,
+        19
+      ],
+      "ok": true,
+      "value": "Mooring line 14 mm, 12 m"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 3,
+      "box": [
+        120,
+        430.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2052"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 3,
+      "box": [
+        672,
+        414.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Tidewell"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 3,
+      "box": [
+        1106,
+        412.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 54.0
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 3,
+      "box": [
+        968,
+        415.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 22
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 3,
+      "box": [
+        840,
+        415.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.4
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 3,
+      "box": [
+        120,
+        405.265625,
+        196.375,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2052"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 4,
+      "box": [
+        120,
+        474.265625,
+        138.359375,
+        19
+      ],
+      "ok": true,
+      "value": "Dock line snubber"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 4,
+      "box": [
+        120,
+        499.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2055"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 4,
+      "box": [
+        672,
+        483.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Osprey Bay"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 4,
+      "box": [
+        1106,
+        481.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 21.75
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 4,
+      "box": [
+        968,
+        484.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 7
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 4,
+      "box": [
+        840,
+        484.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.7
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 4,
+      "box": [
+        120,
+        474.265625,
+        138.359375,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2055"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 5,
+      "box": [
+        120,
+        543.265625,
+        149.265625,
+        19
+      ],
+      "ok": true,
+      "value": "Single block 40 mm"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 5,
+      "box": [
+        120,
+        568.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2058"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 5,
+      "box": [
+        672,
+        552.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Norrsken"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 5,
+      "box": [
+        1106,
+        550.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 34.9
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 5,
+      "box": [
+        968,
+        553.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 120
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 5,
+      "box": [
+        840,
+        553.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.6
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 5,
+      "box": [
+        120,
+        543.265625,
+        149.265625,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2058"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 6,
+      "box": [
+        120,
+        612.265625,
+        194.03125,
+        19
+      ],
+      "ok": true,
+      "value": "Double block with becket"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 6,
+      "box": [
+        120,
+        637.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2061"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 6,
+      "box": [
+        672,
+        621.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Norrsken"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 6,
+      "box": [
+        1106,
+        619.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 58.0
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 6,
+      "box": [
+        968,
+        622.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 14
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 6,
+      "box": [
+        840,
+        622.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.2
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 6,
+      "box": [
+        120,
+        612.265625,
+        194.03125,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2061"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 7,
+      "box": [
+        120,
+        681.265625,
+        155.546875,
+        19
+      ],
+      "ok": true,
+      "value": "Snatch block 60 mm"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 7,
+      "box": [
+        120,
+        706.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2064"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 7,
+      "box": [
+        672,
+        690.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Halden"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 7,
+      "box": [
+        1106,
+        688.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 96.4
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 7,
+      "box": [
+        968,
+        691.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 7,
+      "box": [
+        840,
+        691.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.8
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 7,
+      "box": [
+        120,
+        681.265625,
+        155.546875,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2064"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 8,
+      "box": [
+        120,
+        750.265625,
+        143.96875,
+        19
+      ],
+      "ok": true,
+      "value": "Horn cleat 200 mm"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 8,
+      "box": [
+        120,
+        775.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2067"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 8,
+      "box": [
+        672,
+        759.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Halden"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 8,
+      "box": [
+        1106,
+        757.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 18.2
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 8,
+      "box": [
+        968,
+        760.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 48
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 8,
+      "box": [
+        840,
+        760.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 3.9
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 8,
+      "box": [
+        120,
+        750.265625,
+        143.96875,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2067"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 9,
+      "box": [
+        120,
+        819.265625,
+        175.625,
+        19
+      ],
+      "ok": true,
+      "value": "Cam cleat, ball bearing"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 9,
+      "box": [
+        120,
+        844.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2070"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 9,
+      "box": [
+        672,
+        828.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Norrsken"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 9,
+      "box": [
+        1106,
+        826.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 39.95
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 9,
+      "box": [
+        968,
+        829.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 0
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 9,
+      "box": [
+        840,
+        829.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.4
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 9,
+      "box": [
+        120,
+        819.265625,
+        175.625,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2070"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 10,
+      "box": [
+        120,
+        888.265625,
+        163.21875,
+        19
+      ],
+      "ok": true,
+      "value": "Jam cleat 6 to 10 mm"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 10,
+      "box": [
+        120,
+        913.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2073"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 10,
+      "box": [
+        672,
+        897.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Osprey Bay"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 10,
+      "box": [
+        1106,
+        895.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 14.6
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 10,
+      "box": [
+        968,
+        898.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 22
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 10,
+      "box": [
+        840,
+        898.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.7
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 10,
+      "box": [
+        120,
+        888.265625,
+        163.21875,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2073"
+    },
+    {
+      "entity": "parts",
+      "field": "name",
+      "item": 11,
+      "box": [
+        120,
+        957.265625,
+        165.625,
+        19
+      ],
+      "ok": true,
+      "value": "Bilge pump 1100 GPH"
+    },
+    {
+      "entity": "parts",
+      "field": "sku",
+      "item": 11,
+      "box": [
+        120,
+        982.453125,
+        50.828125,
+        15
+      ],
+      "ok": true,
+      "value": "FC-2076"
+    },
+    {
+      "entity": "parts",
+      "field": "brand",
+      "item": 11,
+      "box": [
+        672,
+        966.90625,
+        150,
+        21.75
+      ],
+      "ok": true,
+      "value": "Kelpworks"
+    },
+    {
+      "entity": "parts",
+      "field": "price",
+      "item": 11,
+      "box": [
+        1106,
+        964.734375,
+        130,
+        26.09375
+      ],
+      "ok": true,
+      "value": 72.0
+    },
+    {
+      "entity": "parts",
+      "field": "stock",
+      "item": 11,
+      "box": [
+        968,
+        967.625,
+        120,
+        20.296875
+      ],
+      "ok": true,
+      "value": 7
+    },
+    {
+      "entity": "parts",
+      "field": "rating",
+      "item": 11,
+      "box": [
+        840,
+        967.625,
+        110,
+        20.296875
+      ],
+      "ok": true,
+      "value": 4.6
+    },
+    {
+      "entity": "parts",
+      "field": "url",
+      "item": 11,
+      "box": [
+        120,
+        957.265625,
+        165.625,
+        19
+      ],
+      "ok": true,
+      "value": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2076"
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 0,
+      "box": [
+        44,
+        184.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 1,
+      "box": [
+        44,
+        253.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 2,
+      "box": [
+        44,
+        322.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 3,
+      "box": [
+        44,
+        391.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 4,
+      "box": [
+        44,
+        460.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 5,
+      "box": [
+        44,
+        529.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 6,
+      "box": [
+        44,
+        598.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 7,
+      "box": [
+        44,
+        667.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 8,
+      "box": [
+        44,
+        736.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 9,
+      "box": [
+        44,
+        805.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 10,
+      "box": [
+        44,
+        874.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "parts",
+      "field": null,
+      "item": 11,
+      "box": [
+        44,
+        943.78125,
+        1192,
+        69
+      ],
+      "ok": true,
+      "value": null
+    }
+  ],
+  "screenshot_size": [
+    1280,
+    1135
+  ],
+  "data": {
+    "parts": [
+      {
+        "name": "Bow shackle 10 mm",
+        "sku": "FC-2043",
+        "brand": "Halden",
+        "price": 11.9,
+        "stock": 3,
+        "rating": 4.2,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2043"
+      },
+      {
+        "name": "Snap shackle, swivel",
+        "sku": "FC-2046",
+        "brand": "Norrsken",
+        "price": 46.5,
+        "stock": 48,
+        "rating": 4.8,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2046"
+      },
+      {
+        "name": "Halyard rope 10 mm, 30 m",
+        "sku": "FC-2049",
+        "brand": "Tidewell",
+        "price": 89.0,
+        "stock": 0,
+        "rating": 3.9,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2049"
+      },
+      {
+        "name": "Mooring line 14 mm, 12 m",
+        "sku": "FC-2052",
+        "brand": "Tidewell",
+        "price": 54.0,
+        "stock": 22,
+        "rating": 4.4,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2052"
+      },
+      {
+        "name": "Dock line snubber",
+        "sku": "FC-2055",
+        "brand": "Osprey Bay",
+        "price": 21.75,
+        "stock": 7,
+        "rating": 4.7,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2055"
+      },
+      {
+        "name": "Single block 40 mm",
+        "sku": "FC-2058",
+        "brand": "Norrsken",
+        "price": 34.9,
+        "stock": 120,
+        "rating": 4.6,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2058"
+      },
+      {
+        "name": "Double block with becket",
+        "sku": "FC-2061",
+        "brand": "Norrsken",
+        "price": 58.0,
+        "stock": 14,
+        "rating": 4.2,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2061"
+      },
+      {
+        "name": "Snatch block 60 mm",
+        "sku": "FC-2064",
+        "brand": "Halden",
+        "price": 96.4,
+        "stock": 3,
+        "rating": 4.8,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2064"
+      },
+      {
+        "name": "Horn cleat 200 mm",
+        "sku": "FC-2067",
+        "brand": "Halden",
+        "price": 18.2,
+        "stock": 48,
+        "rating": 3.9,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2067"
+      },
+      {
+        "name": "Cam cleat, ball bearing",
+        "sku": "FC-2070",
+        "brand": "Norrsken",
+        "price": 39.95,
+        "stock": 0,
+        "rating": 4.4,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2070"
+      },
+      {
+        "name": "Jam cleat 6 to 10 mm",
+        "sku": "FC-2073",
+        "brand": "Osprey Bay",
+        "price": 14.6,
+        "stock": 22,
+        "rating": 4.7,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2073"
+      },
+      {
+        "name": "Bilge pump 1100 GPH",
+        "sku": "FC-2076",
+        "brand": "Kelpworks",
+        "price": 72.0,
+        "stock": 7,
+        "rating": 4.6,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2076"
+      },
+      {
+        "name": "Manual bilge pump",
+        "sku": "FC-2079",
+        "brand": "Kelpworks",
+        "price": 49.5,
+        "stock": 120,
+        "rating": 4.2,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2079"
+      },
+      {
+        "name": "Fresh water pump 12 V",
+        "sku": "FC-2082",
+        "brand": "Kelpworks",
+        "price": 118.0,
+        "stock": 14,
+        "rating": 4.8,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2082"
+      },
+      {
+        "name": "LED anchor light",
+        "sku": "FC-2085",
+        "brand": "Lodestar",
+        "price": 64.0,
+        "stock": 3,
+        "rating": 3.9,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2085"
+      },
+      {
+        "name": "Tricolor masthead light",
+        "sku": "FC-2088",
+        "brand": "Lodestar",
+        "price": 142.5,
+        "stock": 48,
+        "rating": 4.4,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2088"
+      },
+      {
+        "name": "Cockpit courtesy light",
+        "sku": "FC-2091",
+        "brand": "Lodestar",
+        "price": 17.9,
+        "stock": 0,
+        "rating": 4.7,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2091"
+      },
+      {
+        "name": "Danforth anchor 8 kg",
+        "sku": "FC-2094",
+        "brand": "Halden",
+        "price": 109.0,
+        "stock": 22,
+        "rating": 4.6,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2094"
+      },
+      {
+        "name": "Plough anchor 12 kg",
+        "sku": "FC-2097",
+        "brand": "Halden",
+        "price": 236.0,
+        "stock": 7,
+        "rating": 4.2,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2097"
+      },
+      {
+        "name": "Folding grapnel 3 kg",
+        "sku": "FC-2100",
+        "brand": "Osprey Bay",
+        "price": 32.4,
+        "stock": 120,
+        "rating": 4.8,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2100"
+      },
+      {
+        "name": "Cylindrical fender 22 cm",
+        "sku": "FC-2103",
+        "brand": "Osprey Bay",
+        "price": 38.0,
+        "stock": 14,
+        "rating": 3.9,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2103"
+      },
+      {
+        "name": "Round fender 45 cm",
+        "sku": "FC-2106",
+        "brand": "Osprey Bay",
+        "price": 61.5,
+        "stock": 3,
+        "rating": 4.4,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2106"
+      },
+      {
+        "name": "Teak boat hook 2.1 m",
+        "sku": "FC-2109",
+        "brand": "Tidewell",
+        "price": 44.8,
+        "stock": 48,
+        "rating": 4.7,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2109"
+      },
+      {
+        "name": "Telescopic boat hook",
+        "sku": "FC-2112",
+        "brand": "Tidewell",
+        "price": 27.3,
+        "stock": 0,
+        "rating": 4.6,
+        "url": "http://127.0.0.1:8640/demo/chandlery/item.html?sku=FC-2112"
+      }
+    ]
+  },
+  "errors": [],
+  "seconds": 2.51,
+  "generation": {
+    "engine": "heuristic",
+    "page_type": "list",
+    "matches": [
+      {
+        "entity": "parts",
+        "region": "r0",
+        "region_kind": "repeated",
+        "items": 12,
+        "fields": [
+          {
+            "field": "name",
+            "slot": "r0.s0",
+            "label": "heading, name, title",
+            "score": 0.74,
+            "name_score": 0.6,
+            "type_score": 1.0,
+            "sample": [
+              "Bow shackle 10 mm",
+              "Snap shackle, swivel",
+              "Halyard rope 10 mm, 30 m"
+            ]
+          },
+          {
+            "field": "sku",
+            "slot": "r0.s2",
+            "label": "fc, sku",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "FC-2043",
+              "FC-2046",
+              "FC-2049"
+            ]
+          },
+          {
+            "field": "brand",
+            "slot": "r0.s3",
+            "label": "bay, brand, halden, kelpwork",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Halden",
+              "Norrsken",
+              "Tidewell"
+            ]
+          },
+          {
+            "field": "price",
+            "slot": "r0.s7",
+            "label": "price",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "$11.90",
+              "$46.50",
+              "$89.00"
+            ]
+          },
+          {
+            "field": "stock",
+            "slot": "r0.s6",
+            "label": "stock",
+            "score": 0.895,
+            "name_score": 1.0,
+            "type_score": 0.7,
+            "sample": [
+              "3 in stock",
+              "48 in stock",
+              "0 in stock"
+            ]
+          },
+          {
+            "field": "rating",
+            "slot": "r0.s4",
+            "label": "rate, rated",
+            "score": 0.895,
+            "name_score": 1.0,
+            "type_score": 0.7,
+            "sample": [
+              "Rated 4.2",
+              "Rated 4.8",
+              "Rated 3.9"
+            ]
+          },
+          {
+            "field": "url",
+            "slot": "r0.s1",
+            "label": "link, name, url",
+            "score": 0.902,
+            "name_score": 0.85,
+            "type_score": 1.0,
+            "sample": [
+              "item.html?sku=FC-2043",
+              "item.html?sku=FC-2046",
+              "item.html?sku=FC-2049"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      }
+    ],
+    "warnings": [],
+    "schema": {
+      "name": "chandlery_parts",
+      "description": "Deck hardware listed by a competing chandlery",
+      "entities": [
+        {
+          "name": "parts",
+          "kind": "list",
+          "key": "sku",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "description": "Part name",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "sku",
+              "type": "string",
+              "synonyms": [
+                "item"
+              ],
+              "required": true
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "synonyms": [
+                "maker"
+              ],
+              "required": true
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "stock",
+              "type": "integer",
+              "synonyms": [
+                "left",
+                "store"
+              ],
+              "required": true
+            },
+            {
+              "name": "rating",
+              "type": "number",
+              "synonyms": [
+                "rate",
+                "rated"
+              ],
+              "required": true
+            },
+            {
+              "name": "url",
+              "type": "url",
+              "description": "Link to the part",
+              "synonyms": [],
+              "required": true
+            }
+          ]
+        }
+      ],
+      "inferred": false,
+      "approved": true
+    },
+    "exploration": {
+      "url": "http://127.0.0.1:8640/demo/chandlery/index.html?day=0",
+      "states": [
+        "initial"
+      ],
+      "page_type": "list",
+      "analysis": {
+        "url": "http://127.0.0.1:8640/demo/chandlery/index.html?day=0",
+        "title": "Deck hardware \u00b7 Fathom Chandlery",
+        "page_type": "list",
+        "regions": [
+          {
+            "id": "r0",
+            "kind": "repeated",
+            "items": 12,
+            "name_hint": "part",
+            "heading": "Deck hardware",
+            "slots": [
+              {
+                "id": "r0.s0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "name",
+                  "heading",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Bow shackle 10 mm",
+                  "Snap shackle, swivel",
+                  "Halyard rope 10 mm, 30 m"
+                ]
+              },
+              {
+                "id": "r0.s1",
+                "source": "href",
+                "label": null,
+                "labels": [
+                  "url",
+                  "link",
+                  "name"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "item.html?sku=FC-2043",
+                  "item.html?sku=FC-2046",
+                  "item.html?sku=FC-2049"
+                ]
+              },
+              {
+                "id": "r0.s2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "sku",
+                  "fc"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "FC-2043",
+                  "FC-2046",
+                  "FC-2049"
+                ]
+              },
+              {
+                "id": "r0.s3",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "brand",
+                  "halden",
+                  "tidewell",
+                  "norrsken",
+                  "kelpwork"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Halden",
+                  "Norrsken",
+                  "Tidewell"
+                ]
+              },
+              {
+                "id": "r0.s4",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "rate",
+                  "rated"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Rated 4.2",
+                  "Rated 4.8",
+                  "Rated 3.9"
+                ]
+              },
+              {
+                "id": "r0.s5",
+                "source": "title",
+                "label": null,
+                "labels": [
+                  "rate"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "4.2 of 5",
+                  "4.8 of 5",
+                  "3.9 of 5"
+                ]
+              },
+              {
+                "id": "r0.s6",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "stock"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "3 in stock",
+                  "48 in stock",
+                  "0 in stock"
+                ]
+              },
+              {
+                "id": "r0.s7",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "price"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$11.90",
+                  "$46.50",
+                  "$89.00"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pairs",
+            "kind": "pairs",
+            "items": 1,
+            "name_hint": "details",
+            "heading": "",
+            "slots": [
+              {
+                "id": "p0",
+                "source": "text",
+                "label": "Deck hardware",
+                "labels": [
+                  "hardware",
+                  "deck"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "24 parts"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page",
+            "kind": "page",
+            "items": 1,
+            "name_hint": "page",
+            "heading": "",
+            "slots": [
+              {
+                "id": "g0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "heading",
+                  "name",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Deck hardware"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination_controls": [
+          "Next"
+        ],
+        "buttons": [
+          "Previous",
+          "Next"
+        ],
+        "forms": []
+      },
+      "extra_states": []
+    },
+    "llm_tool_calls": 0
+  }
+}

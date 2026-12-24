@@ -2,6 +2,7 @@
 # new wrappers, changed copy). Used to prove drift detection and self-repair.
 name: northwind-shop-v2
 description: Northwind Gear storefront after the CSS-in-JS redesign
+listed: false
 base_url: "{demo}/shop-v2"
 pages:
   - id: catalog

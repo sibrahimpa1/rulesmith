@@ -1,0 +1,218 @@
+[
+ {
+  "sku": "FC-2043",
+  "name": "Bow shackle 10 mm",
+  "brand": "Halden",
+  "kind": "shackle",
+  "base": 11.9,
+  "rating": 4.2,
+  "stock": 3
+ },
+ {
+  "sku": "FC-2046",
+  "name": "Snap shackle, swivel",
+  "brand": "Norrsken",
+  "kind": "shackle",
+  "base": 46.5,
+  "rating": 4.8,
+  "stock": 48
+ },
+ {
+  "sku": "FC-2049",
+  "name": "Halyard rope 10 mm, 30 m",
+  "brand": "Tidewell",
+  "kind": "rope",
+  "base": 89.0,
+  "rating": 3.9,
+  "stock": 0
+ },
+ {
+  "sku": "FC-2052",
+  "name": "Mooring line 14 mm, 12 m",
+  "brand": "Tidewell",
+  "kind": "rope",
+  "base": 54.0,
+  "rating": 4.4,
+  "stock": 22
+ },
+ {
+  "sku": "FC-2055",
+  "name": "Dock line snubber",
+  "brand": "Osprey Bay",
+  "kind": "rope",
+  "base": 21.75,
+  "rating": 4.7,
+  "stock": 7
+ },
+ {
+  "sku": "FC-2058",
+  "name": "Single block 40 mm",
+  "brand": "Norrsken",
+  "kind": "block",
+  "base": 34.9,
+  "rating": 4.6,
+  "stock": 120
+ },
+ {
+  "sku": "FC-2061",
+  "name": "Double block with becket",
+  "brand": "Norrsken",
+  "kind": "block",
+  "base": 58.0,
+  "rating": 4.2,
+  "stock": 14
+ },
+ {
+  "sku": "FC-2064",
+  "name": "Snatch block 60 mm",
+  "brand": "Halden",
+  "kind": "block",
+  "base": 96.4,
+  "rating": 4.8,
+  "stock": 3
+ },
+ {
+  "sku": "FC-2067",
+  "name": "Horn cleat 200 mm",
+  "brand": "Halden",
+  "kind": "cleat",
+  "base": 18.2,
+  "rating": 3.9,
+  "stock": 48
+ },
+ {
+  "sku": "FC-2070",
+  "name": "Cam cleat, ball bearing",
+  "brand": "Norrsken",
+  "kind": "cleat",
+  "base": 39.95,
+  "rating": 4.4,
+  "stock": 0
+ },
+ {
+  "sku": "FC-2073",
+  "name": "Jam cleat 6 to 10 mm",
+  "brand": "Osprey Bay",
+  "kind": "cleat",
+  "base": 14.6,
+  "rating": 4.7,
+  "stock": 22
+ },
+ {
+  "sku": "FC-2076",
+  "name": "Bilge pump 1100 GPH",
+  "brand": "Kelpworks",
+  "kind": "pump",
+  "base": 72.0,
+  "rating": 4.6,
+  "stock": 7
+ },
+ {
+  "sku": "FC-2079",
+  "name": "Manual bilge pump",
+  "brand": "Kelpworks",
+  "kind": "pump",
+  "base": 49.5,
+  "rating": 4.2,
+  "stock": 120
+ },
+ {
+  "sku": "FC-2082",
+  "name": "Fresh water pump 12 V",
+  "brand": "Kelpworks",
+  "kind": "pump",
+  "base": 118.0,
+  "rating": 4.8,
+  "stock": 14
+ },
+ {
+  "sku": "FC-2085",
+  "name": "LED anchor light",
+  "brand": "Lodestar",
+  "kind": "light",
+  "base": 64.0,
+  "rating": 3.9,
+  "stock": 3
+ },
+ {
+  "sku": "FC-2088",
+  "name": "Tricolor masthead light",
+  "brand": "Lodestar",
+  "kind": "light",
+  "base": 142.5,
+  "rating": 4.4,
+  "stock": 48
+ },
+ {
+  "sku": "FC-2091",
+  "name": "Cockpit courtesy light",
+  "brand": "Lodestar",
+  "kind": "light",
+  "base": 17.9,
+  "rating": 4.7,
+  "stock": 0
+ },
+ {
+  "sku": "FC-2094",
+  "name": "Danforth anchor 8 kg",
+  "brand": "Halden",
+  "kind": "anchor",
+  "base": 109.0,
+  "rating": 4.6,
+  "stock": 22
+ },
+ {
+  "sku": "FC-2097",
+  "name": "Plough anchor 12 kg",
+  "brand": "Halden",
+  "kind": "anchor",
+  "base": 236.0,
+  "rating": 4.2,
+  "stock": 7
+ },
+ {
+  "sku": "FC-2100",
+  "name": "Folding grapnel 3 kg",
+  "brand": "Osprey Bay",
+  "kind": "anchor",
+  "base": 32.4,
+  "rating": 4.8,
+  "stock": 120
+ },
+ {
+  "sku": "FC-2103",
+  "name": "Cylindrical fender 22 cm",
+  "brand": "Osprey Bay",
+  "kind": "fender",
+  "base": 38.0,
+  "rating": 3.9,
+  "stock": 14
+ },
+ {
+  "sku": "FC-2106",
+  "name": "Round fender 45 cm",
+  "brand": "Osprey Bay",
+  "kind": "fender",
+  "base": 61.5,
+  "rating": 4.4,
+  "stock": 3
+ },
+ {
+  "sku": "FC-2109",
+  "name": "Teak boat hook 2.1 m",
+  "brand": "Tidewell",
+  "kind": "hook",
+  "base": 44.8,
+  "rating": 4.7,
+  "stock": 48
+ },
+ {
+  "sku": "FC-2112",
+  "name": "Telescopic boat hook",
+  "brand": "Tidewell",
+  "kind": "hook",
+  "base": 27.3,
+  "rating": 4.6,
+  "stock": 0
+ }
+]

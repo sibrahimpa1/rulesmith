@@ -1,0 +1,1 @@
+{"id": "northwind-shop-product-1", "app": "northwind-shop", "page": "product", "pages": {"product": [{"url": "http://127.0.0.1:8640/demo/shop/product.html?id=1", "title": "Ridgeline Dome Tent 2P \u00b7 Northwind Gear", "size": [1280, 900], "html": "p0-0.html.gz", "boxes": "p0-0.boxes.gz", "shot": "p0-0.jpg"}]}}

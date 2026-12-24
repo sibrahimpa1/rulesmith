@@ -61,6 +61,9 @@ DOM_STABLE_JS = """
 """
 
 
+MAX_SHOT_HEIGHT = 12_000
+
+
 class RobotsDisallowed(RuntimeError):
     pass
 
@@ -367,10 +370,23 @@ class Browser:
 
     # -- capture -------------------------------------------------------------------------------
     def capture(
-        self, page: Page, screenshot: bool = False, aria: bool = False, state: str = "initial"
+        self,
+        page: Page,
+        screenshot: bool | str = False,
+        aria: bool = False,
+        state: str = "initial",
     ) -> Capture:
+        """`screenshot="jpeg"` takes a smaller picture, for the run history."""
         info = page.evaluate(ANNOTATE_JS)
-        shot = page.screenshot(full_page=True, type="png") if screenshot else None
+        shot = None
+        if screenshot == "jpeg":
+            size = page.viewport_size or {"width": 1280, "height": 900}
+            info["height"] = min(info["height"], MAX_SHOT_HEIGHT)
+            info["width"] = size["width"]
+            clip: Any = {"x": 0, "y": 0, "width": size["width"], "height": max(info["height"], 1)}
+            shot = page.screenshot(full_page=True, type="jpeg", quality=60, clip=clip)
+        elif screenshot:
+            shot = page.screenshot(full_page=True, type="png")
         aria_text = None
         if aria:
             try:
@@ -393,10 +409,11 @@ class Browser:
         page: Page,
         pagination: Pagination | None,
         waits: list[WaitCondition],
-        screenshot_first: bool = False,
+        screenshot_first: bool | str = False,
+        screenshot_rest: bool | str = False,
     ) -> Iterator[Capture]:
         """Yield a capture per page of results (first page included)."""
-        yield self.capture(page, screenshot=screenshot_first, aria=screenshot_first)
+        yield self.capture(page, screenshot=screenshot_first, aria=screenshot_first is True)
         if pagination is None:
             return
         if pagination.type == "infinite_scroll":
@@ -408,7 +425,7 @@ class Browser:
                 last_h = h
                 page.mouse.wheel(0, h)
                 self.settle(page, 500)
-            yield self.capture(page, state="scrolled")
+            yield self.capture(page, screenshot_rest, state="scrolled")
             return
         if pagination.type == "url_param":
             assert pagination.param
@@ -420,7 +437,7 @@ class Browser:
                     self.errors.append(str(exc))
                     return
                 self.wait(page, waits, soft=True)
-                cap = self.capture(page, state=f"page-{n}")
+                cap = self.capture(page, screenshot_rest, state=f"page-{n}")
                 yield cap
             return
         seen = {_signature(page)}
@@ -440,7 +457,7 @@ class Browser:
             if sig in seen:
                 return
             seen.add(sig)
-            yield self.capture(page, state=f"page-{n}")
+            yield self.capture(page, screenshot_rest, state=f"page-{n}")
 
     def _find_next(self, page: Page, selectors: list[Selector]) -> Locator | None:
         for s in selectors:

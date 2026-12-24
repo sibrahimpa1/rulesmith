@@ -4,6 +4,19 @@
   "rows": [
     {
       "scenario": "generate",
+      "app": "fathom-chandlery",
+      "page": "parts",
+      "engine": "heuristic",
+      "fields": 7,
+      "records": 24,
+      "before": 1.0,
+      "after": 1.0,
+      "repair_steps": 0,
+      "seconds": 4.1,
+      "notes": []
+    },
+    {
+      "scenario": "generate",
       "app": "northwind-ops",
       "page": "dashboard",
       "engine": "heuristic",
@@ -12,7 +25,7 @@
       "before": 1.0,
       "after": 1.0,
       "repair_steps": 0,
-      "seconds": 3.7,
+      "seconds": 3.3,
       "notes": []
     },
     {
@@ -25,7 +38,7 @@
       "before": 1.0,
       "after": 1.0,
       "repair_steps": 0,
-      "seconds": 12.6,
+      "seconds": 11.8,
       "notes": []
     },
     {
@@ -38,7 +51,7 @@
       "before": 1.0,
       "after": 1.0,
       "repair_steps": 0,
-      "seconds": 3.4,
+      "seconds": 3.2,
       "notes": []
     },
     {
@@ -51,7 +64,7 @@
       "before": 1.0,
       "after": 1.0,
       "repair_steps": 0,
-      "seconds": 7.8,
+      "seconds": 7.3,
       "notes": []
     },
     {
@@ -64,7 +77,7 @@
       "before": 0.0,
       "after": 1.0,
       "repair_steps": 10,
-      "seconds": 21.5,
+      "seconds": 21.2,
       "notes": []
     },
     {
@@ -77,7 +90,7 @@
       "before": 0.0,
       "after": 1.0,
       "repair_steps": 10,
-      "seconds": 21.7,
+      "seconds": 21.4,
       "notes": []
     },
     {
@@ -90,7 +103,7 @@
       "before": 0.2143,
       "after": 1.0,
       "repair_steps": 12,
-      "seconds": 20.8,
+      "seconds": 20.6,
       "notes": []
     },
     {
@@ -103,7 +116,7 @@
       "before": 0.2143,
       "after": 1.0,
       "repair_steps": 12,
-      "seconds": 20.9,
+      "seconds": 20.7,
       "notes": []
     }
   ],

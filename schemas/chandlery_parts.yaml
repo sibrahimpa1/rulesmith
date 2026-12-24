@@ -1,0 +1,14 @@
+name: chandlery_parts
+description: Deck hardware listed by a competing chandlery
+entities:
+  - name: parts
+    kind: list
+    key: sku
+    fields:
+      - {name: name, type: string, description: Part name}
+      - {name: sku, type: string, synonyms: [item]}
+      - {name: brand, type: string, synonyms: [maker]}
+      - {name: price, component: money, synonyms: [amount]}
+      - {name: stock, type: integer, synonyms: [left, store]}
+      - {name: rating, type: number, synonyms: [rate, rated]}
+      - {name: url, type: url, description: Link to the part}

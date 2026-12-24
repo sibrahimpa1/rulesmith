@@ -1,0 +1,619 @@
+{
+  "validation": {
+    "mode": "labelled",
+    "accuracy": 1.0,
+    "passed": true,
+    "threshold": 0.95,
+    "missing": [],
+    "entities": [
+      {
+        "name": "product",
+        "kind": "single",
+        "expected_records": 1,
+        "extracted_records": 1,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "product",
+            "field": "sku",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.992,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "name",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.992,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "price",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.992,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "brand",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "weight_kg",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "warranty_years",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "product",
+            "field": "description",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.992,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": [
+    {
+      "entity": "product",
+      "field": "sku",
+      "item": 0,
+      "box": [
+        538.1875,
+        182.28125,
+        63.09375,
+        17
+      ],
+      "ok": true,
+      "value": "NW-1001"
+    },
+    {
+      "entity": "product",
+      "field": "name",
+      "item": 0,
+      "box": [
+        82,
+        99.59375,
+        1116,
+        37.6875
+      ],
+      "ok": true,
+      "value": "Ridgeline Dome Tent 2P"
+    },
+    {
+      "entity": "product",
+      "field": "price",
+      "item": 0,
+      "box": [
+        499,
+        204.03125,
+        52,
+        20
+      ],
+      "ok": true,
+      "value": 19.99
+    },
+    {
+      "entity": "product",
+      "field": "brand",
+      "item": 0,
+      "box": [
+        577.875,
+        301.171875,
+        84.703125,
+        34.25
+      ],
+      "ok": true,
+      "value": "Fjordhaus"
+    },
+    {
+      "entity": "product",
+      "field": "weight_kg",
+      "item": 0,
+      "box": [
+        577.875,
+        335.421875,
+        84.703125,
+        34.75
+      ],
+      "ok": true,
+      "value": 3.34
+    },
+    {
+      "entity": "product",
+      "field": "warranty_years",
+      "item": 0,
+      "box": [
+        577.875,
+        370.171875,
+        84.703125,
+        34.75
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "product",
+      "field": "description",
+      "item": 0,
+      "box": [
+        499,
+        241.671875,
+        674,
+        43.5
+      ],
+      "ok": true,
+      "value": "The Ridgeline Dome Tent 2P is built for long days outdoors: "
+    }
+  ],
+  "screenshot_size": [
+    1280,
+    900
+  ],
+  "data": {
+    "product": {
+      "sku": "NW-1001",
+      "name": "Ridgeline Dome Tent 2P",
+      "price": 19.99,
+      "brand": "Fjordhaus",
+      "weight_kg": 3.34,
+      "warranty_years": 3,
+      "description": "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field, repairable, and backed by a 3-year warranty."
+    }
+  },
+  "errors": [],
+  "seconds": 1.67,
+  "generation": {
+    "engine": "heuristic",
+    "page_type": "detail",
+    "matches": [
+      {
+        "entity": "product",
+        "region": "pairs",
+        "region_kind": "pairs",
+        "items": 1,
+        "fields": [
+          {
+            "field": "sku",
+            "slot": "p4",
+            "label": "SKU",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "NW-1001"
+            ]
+          },
+          {
+            "field": "name",
+            "slot": "g0",
+            "label": "heading, name, title",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Ridgeline Dome Tent 2P"
+            ]
+          },
+          {
+            "field": "price",
+            "slot": "g3",
+            "label": "current, detail, price",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "$19.99"
+            ]
+          },
+          {
+            "field": "brand",
+            "slot": "p0",
+            "label": "Brand",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Fjordhaus"
+            ]
+          },
+          {
+            "field": "weight_kg",
+            "slot": "p1",
+            "label": "Weight",
+            "score": 0.992,
+            "name_score": 1.15,
+            "type_score": 0.7,
+            "sample": [
+              "3.34 kg"
+            ]
+          },
+          {
+            "field": "warranty_years",
+            "slot": "p2",
+            "label": "Warranty",
+            "score": 0.992,
+            "name_score": 1.15,
+            "type_score": 0.7,
+            "sample": [
+              "3 years"
+            ]
+          },
+          {
+            "field": "description",
+            "slot": "g4",
+            "label": "description, detail",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field,"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      }
+    ],
+    "warnings": [],
+    "schema": {
+      "name": "northwind_product",
+      "description": "Product detail page",
+      "entities": [
+        {
+          "name": "product",
+          "kind": "single",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "sku",
+              "type": "string",
+              "description": "Stock keeping unit",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "price",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "brand",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "weight_kg",
+              "type": "number",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "warranty_years",
+              "type": "integer",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            }
+          ]
+        }
+      ],
+      "inferred": false,
+      "approved": true
+    },
+    "exploration": {
+      "url": "http://127.0.0.1:8640/demo/shop/product.html?id=1",
+      "states": [
+        "initial"
+      ],
+      "page_type": "detail",
+      "analysis": {
+        "url": "http://127.0.0.1:8640/demo/shop/product.html?id=1",
+        "title": "Ridgeline Dome Tent 2P \u00b7 Northwind Gear",
+        "page_type": "detail",
+        "regions": [
+          {
+            "id": "r0",
+            "kind": "repeated",
+            "items": 4,
+            "name_hint": "tr",
+            "heading": "Ridgeline Dome Tent 2P",
+            "slots": [
+              {
+                "id": "r0.s0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "weight",
+                  "warranty",
+                  "category",
+                  "brand"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Brand",
+                  "Weight",
+                  "Warranty"
+                ]
+              },
+              {
+                "id": "r0.s1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "year",
+                  "tent",
+                  "kg",
+                  "fjordhau"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Fjordhaus",
+                  "3.34 kg",
+                  "3 years"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pairs",
+            "kind": "pairs",
+            "items": 1,
+            "name_hint": "details",
+            "heading": "",
+            "slots": [
+              {
+                "id": "p0",
+                "source": "text",
+                "label": "Brand",
+                "labels": [
+                  "brand"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Fjordhaus"
+                ]
+              },
+              {
+                "id": "p1",
+                "source": "text",
+                "label": "Weight",
+                "labels": [
+                  "weight"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "3.34 kg"
+                ]
+              },
+              {
+                "id": "p2",
+                "source": "text",
+                "label": "Warranty",
+                "labels": [
+                  "warranty"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "3 years"
+                ]
+              },
+              {
+                "id": "p3",
+                "source": "text",
+                "label": "Category",
+                "labels": [
+                  "category"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Tents"
+                ]
+              },
+              {
+                "id": "p4",
+                "source": "text",
+                "label": "SKU",
+                "labels": [
+                  "sku"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "NW-1001"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page",
+            "kind": "page",
+            "items": 1,
+            "name_hint": "page",
+            "heading": "",
+            "slots": [
+              {
+                "id": "g0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "name",
+                  "heading",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Ridgeline Dome Tent 2P"
+                ]
+              },
+              {
+                "id": "g1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "sku",
+                  "detail"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "SKU: NW-1001"
+                ]
+              },
+              {
+                "id": "g2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "sku",
+                  "detail"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "NW-1001"
+                ]
+              },
+              {
+                "id": "g3",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "current",
+                  "price",
+                  "detail"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$19.99"
+                ]
+              },
+              {
+                "id": "g4",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "description",
+                  "detail"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "The Ridgeline Dome Tent 2P is built for long days outdoors: tested in the field,"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination_controls": [],
+        "buttons": [
+          "Add to cart"
+        ],
+        "forms": []
+      },
+      "extra_states": []
+    },
+    "llm_tool_calls": 0
+  }
+}

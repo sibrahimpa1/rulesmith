@@ -1,0 +1,43 @@
+{
+  "app": "fathom-chandlery",
+  "name": "parts",
+  "active": 3,
+  "versions": [
+    {
+      "version": 1,
+      "status": "retired",
+      "created": "2026-11-18T05:30:00+00:00",
+      "engine": "heuristic",
+      "repaired": false,
+      "accuracy": 1.0,
+      "mode": "consistency",
+      "note": "generated",
+      "parent": null,
+      "op_id": null
+    },
+    {
+      "version": 2,
+      "status": "rejected",
+      "created": "2026-11-22T08:00:00+00:00",
+      "engine": "heuristic",
+      "repaired": true,
+      "accuracy": 1.0,
+      "mode": "consistency",
+      "note": "Edited stock",
+      "parent": 1,
+      "op_id": null
+    },
+    {
+      "version": 3,
+      "status": "active",
+      "created": "2026-11-25T09:00:00+00:00",
+      "engine": "heuristic",
+      "repaired": true,
+      "accuracy": 1.0,
+      "mode": "consistency",
+      "note": "Edited price, brand, stock",
+      "parent": 1,
+      "op_id": null
+    }
+  ]
+}

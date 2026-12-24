@@ -218,6 +218,23 @@ def drift(
         console.print(f"accept with: rulesmith registry promote {p.app} {p.name} {p.version}")
 
 
+@app.command("run")
+def run_cmd(app_name: Annotated[str, typer.Argument(metavar="APP")], page: str) -> None:
+    """Visit a page, check the data and publish or hold it. Exit code 2 when it was held."""
+    import uuid
+
+    from rulesmith.monitor import run_site
+    from rulesmith.store import Store
+
+    store = Store(service.settings().home / "rulesmith.db")
+    rid = uuid.uuid4().hex[:12]
+    res = run_site(store, app_name, page, rid, _progress)
+    for f in (store.run(rid) or {}).get("findings", []):
+        console.print(f"  {f['level']:4} {f['field'] or f['entity']}: {f['text']}")
+    if res["status"] == "fail":
+        raise typer.Exit(2)
+
+
 @app.command(name="export")
 def export_cmd(
     app_name: Annotated[str, typer.Argument(metavar="APP")],
@@ -262,6 +279,7 @@ def serve(
 
     import uvicorn
 
+    from rulesmith import demo_seed
     from rulesmith.auth import tokens
 
     if host not in {"127.0.0.1", "localhost", "::1"} and not tokens():
@@ -270,6 +288,8 @@ def serve(
         )
         raise typer.Exit(2)
     os.environ.setdefault("RULESMITH_DEMO_URL", f"http://127.0.0.1:{port}/demo")
+    if demo_seed.install():
+        console.print("Loaded the demo history. RULESMITH_SEED=0 starts empty.")
     uvicorn.run(
         "rulesmith.api:create_app",
         factory=True,

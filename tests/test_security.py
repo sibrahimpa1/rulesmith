@@ -1,6 +1,8 @@
 """Regression tests for the security and reliability fixes. No browser needed."""
 
 import ast
+import contextlib
+import http.client
 import http.server
 import threading
 import time
@@ -150,7 +152,8 @@ def test_proxy_connects_to_the_address_it_checked(site, monkeypatch):
 def test_download_limit(site):
     port = site.server_port
     with GuardProxy(NetPolicy(allow=frozenset({("127.0.0.1", port)})), max_bytes=10) as p:
-        _via(p, f"http://127.0.0.1:{port}/a").read()
+        with contextlib.suppress(http.client.IncompleteRead):  # cut off once the limit is passed
+            _via(p, f"http://127.0.0.1:{port}/a").read()
         with pytest.raises(urllib.error.HTTPError):
             _via(p, f"http://127.0.0.1:{port}/b")
 

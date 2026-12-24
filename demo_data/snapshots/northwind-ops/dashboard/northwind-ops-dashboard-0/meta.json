@@ -1,0 +1,1 @@
+{"id": "northwind-ops-dashboard-0", "app": "northwind-ops", "page": "dashboard", "pages": {"dashboard": [{"url": "http://127.0.0.1:8640/demo/ops/index.html", "title": "Ops dashboard \u00b7 Northwind Gear", "size": [1280, 1057], "html": "p0-0.html.gz", "boxes": "p0-0.boxes.gz", "shot": "p0-0.jpg"}]}}

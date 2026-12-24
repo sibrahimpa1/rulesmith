@@ -475,11 +475,17 @@ def _label_slot(s: Slot, el: etree._Element, item: etree._Element, root_tokens: 
         if v and not value_like(v) and s.source != a:
             s.add_labels(tokens(v), 1.0)
     if s.source.startswith("data-"):
-        s.add_labels(tokens(s.source[5:]) - NOISE, 1.0)
+        words = tokens(s.source[5:])
+        s.add_labels(words - NOISE or words, 1.0)
     s.add_labels(ATTR_HINTS.get(s.source, set()), 1.0)
     if s.source == "text" or s.source in ("aria-label", "title"):
         s.add_labels(TAG_HINTS.get(el.tag, set()), 0.5)
+        for a, v in el.attrib.items():
+            if a.startswith("data-") and not v and a != RSID:  # <span data-price>
+                s.add_labels(tokens(a[5:]) - NOISE, 0.9)
     cur = el.getparent()
+    if s.source == "text" and cur is not None and cur is not item and not normalize_ws(own_text(cur)):
+        s.add_labels(TAG_HINTS.get(cur.tag, set()), 0.5)  # <h3><a>name</a></h3>
     while cur is not None and cur is not item and el is not item:
         s.add_labels(class_tokens(cur) - root_tokens, 0.6)
         for a in ("itemprop", *TEST_ATTRS):
@@ -493,7 +499,8 @@ def _label_slot(s: Slot, el: etree._Element, item: etree._Element, root_tokens: 
     if 1 < len(distinct) <= 5 and len(present) >= 3:
         for v in distinct:
             s.add_labels(tokens(v), 0.5)
-    s.add_labels(_common_value_words(present), 0.8)
+    if s.source != "href":  # "item.html?sku=..." is a link to the item, not its number
+        s.add_labels(_common_value_words(present), 0.8)
 
 
 def find_pairs(doc: Doc, skip: set[etree._Element]) -> Region:

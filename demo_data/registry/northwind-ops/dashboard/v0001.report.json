@@ -1,0 +1,2474 @@
+{
+  "validation": {
+    "mode": "labelled",
+    "accuracy": 1.0,
+    "passed": true,
+    "threshold": 0.95,
+    "missing": [],
+    "entities": [
+      {
+        "name": "kpis",
+        "kind": "single",
+        "expected_records": 1,
+        "extracted_records": 1,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "kpis",
+            "field": "revenue",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "kpis",
+            "field": "orders",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.91,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "kpis",
+            "field": "conversion_rate",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.978,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "kpis",
+            "field": "avg_order_value",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.978,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      },
+      {
+        "name": "orders",
+        "kind": "list",
+        "expected_records": 15,
+        "extracted_records": 15,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "orders",
+            "field": "order_id",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "orders",
+            "field": "customer",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "orders",
+            "field": "date",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "orders",
+            "field": "status",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "orders",
+            "field": "items",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "orders",
+            "field": "total",
+            "expected": 15,
+            "extracted": 15,
+            "correct": 15,
+            "type_errors": 0,
+            "primary_hits": 15,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": [
+    {
+      "entity": "kpis",
+      "field": "revenue",
+      "item": 0,
+      "box": [
+        99,
+        176.28125,
+        233,
+        34.796875
+      ],
+      "ok": true,
+      "value": 48210.5
+    },
+    {
+      "entity": "kpis",
+      "field": "orders",
+      "item": 0,
+      "box": [
+        382,
+        176.28125,
+        233,
+        34.796875
+      ],
+      "ok": true,
+      "value": 1284
+    },
+    {
+      "entity": "kpis",
+      "field": "conversion_rate",
+      "item": 0,
+      "box": [
+        665,
+        176.28125,
+        233,
+        34.796875
+      ],
+      "ok": true,
+      "value": 3.2
+    },
+    {
+      "entity": "kpis",
+      "field": "avg_order_value",
+      "item": 0,
+      "box": [
+        948,
+        176.28125,
+        233,
+        34.796875
+      ],
+      "ok": true,
+      "value": 37.55
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 0,
+      "box": [
+        99,
+        360.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10250"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 0,
+      "box": [
+        209,
+        360.515625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Mia Novak"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 0,
+      "box": [
+        535.109375,
+        360.515625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-05"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 0,
+      "box": [
+        768.046875,
+        360.515625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Paid"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 0,
+      "box": [
+        1001,
+        360.515625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 1
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 0,
+      "box": [
+        1071,
+        360.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 35.0
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 1,
+      "box": [
+        99,
+        403.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10249"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 1,
+      "box": [
+        209,
+        403.265625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Luka Horvat"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 1,
+      "box": [
+        535.109375,
+        403.265625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-05"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 1,
+      "box": [
+        768.046875,
+        403.265625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Refunded"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 1,
+      "box": [
+        1001,
+        403.265625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 1,
+      "box": [
+        1071,
+        403.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 754.13
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 2,
+      "box": [
+        99,
+        446.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10248"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 2,
+      "box": [
+        209,
+        446.015625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ema Kova\u010d"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 2,
+      "box": [
+        535.109375,
+        446.015625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-04"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 2,
+      "box": [
+        768.046875,
+        446.015625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Shipped"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 2,
+      "box": [
+        1001,
+        446.015625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 5
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 2,
+      "box": [
+        1071,
+        446.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 573.26
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 3,
+      "box": [
+        99,
+        488.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10247"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 3,
+      "box": [
+        209,
+        488.765625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ivan Babi\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 3,
+      "box": [
+        535.109375,
+        488.765625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-04"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 3,
+      "box": [
+        768.046875,
+        488.765625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Delivered"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 3,
+      "box": [
+        1001,
+        488.765625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 2
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 3,
+      "box": [
+        1071,
+        488.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 392.39
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 4,
+      "box": [
+        99,
+        531.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10246"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 4,
+      "box": [
+        209,
+        531.515625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Sara Juri\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 4,
+      "box": [
+        535.109375,
+        531.515625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-03"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 4,
+      "box": [
+        768.046875,
+        531.515625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Pending"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 4,
+      "box": [
+        1001,
+        531.515625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 4
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 4,
+      "box": [
+        1071,
+        531.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 211.52
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 5,
+      "box": [
+        99,
+        574.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10245"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 5,
+      "box": [
+        209,
+        574.265625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Noah Berg"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 5,
+      "box": [
+        535.109375,
+        574.265625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-03"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 5,
+      "box": [
+        768.046875,
+        574.265625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Paid"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 5,
+      "box": [
+        1001,
+        574.265625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 1
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 5,
+      "box": [
+        1071,
+        574.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 930.65
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 6,
+      "box": [
+        99,
+        617.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10244"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 6,
+      "box": [
+        209,
+        617.015625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ana \u0160imi\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 6,
+      "box": [
+        535.109375,
+        617.015625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-02"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 6,
+      "box": [
+        768.046875,
+        617.015625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Refunded"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 6,
+      "box": [
+        1001,
+        617.015625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 6,
+      "box": [
+        1071,
+        617.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 749.78
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 7,
+      "box": [
+        99,
+        659.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10243"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 7,
+      "box": [
+        209,
+        659.765625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Mia Novak"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 7,
+      "box": [
+        535.109375,
+        659.765625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-02"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 7,
+      "box": [
+        768.046875,
+        659.765625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Shipped"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 7,
+      "box": [
+        1001,
+        659.765625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 5
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 7,
+      "box": [
+        1071,
+        659.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 568.91
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 8,
+      "box": [
+        99,
+        702.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10242"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 8,
+      "box": [
+        209,
+        702.515625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Luka Horvat"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 8,
+      "box": [
+        535.109375,
+        702.515625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-01"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 8,
+      "box": [
+        768.046875,
+        702.515625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Delivered"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 8,
+      "box": [
+        1001,
+        702.515625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 2
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 8,
+      "box": [
+        1071,
+        702.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 387.04
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 9,
+      "box": [
+        99,
+        745.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10241"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 9,
+      "box": [
+        209,
+        745.265625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ema Kova\u010d"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 9,
+      "box": [
+        535.109375,
+        745.265625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-11-01"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 9,
+      "box": [
+        768.046875,
+        745.265625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Pending"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 9,
+      "box": [
+        1001,
+        745.265625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 4
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 9,
+      "box": [
+        1071,
+        745.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 206.17
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 10,
+      "box": [
+        99,
+        788.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10240"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 10,
+      "box": [
+        209,
+        788.015625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ivan Babi\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 10,
+      "box": [
+        535.109375,
+        788.015625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-10-31"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 10,
+      "box": [
+        768.046875,
+        788.015625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Paid"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 10,
+      "box": [
+        1001,
+        788.015625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 1
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 10,
+      "box": [
+        1071,
+        788.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 925.3
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 11,
+      "box": [
+        99,
+        830.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10239"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 11,
+      "box": [
+        209,
+        830.765625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Sara Juri\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 11,
+      "box": [
+        535.109375,
+        830.765625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-10-31"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 11,
+      "box": [
+        768.046875,
+        830.765625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Refunded"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 11,
+      "box": [
+        1001,
+        830.765625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 3
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 11,
+      "box": [
+        1071,
+        830.765625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 744.43
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 12,
+      "box": [
+        99,
+        873.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10238"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 12,
+      "box": [
+        209,
+        873.515625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Noah Berg"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 12,
+      "box": [
+        535.109375,
+        873.515625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-10-30"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 12,
+      "box": [
+        768.046875,
+        873.515625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Shipped"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 12,
+      "box": [
+        1001,
+        873.515625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 5
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 12,
+      "box": [
+        1071,
+        873.515625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 563.56
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 13,
+      "box": [
+        99,
+        916.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10237"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 13,
+      "box": [
+        209,
+        916.265625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Ana \u0160imi\u0107"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 13,
+      "box": [
+        535.109375,
+        916.265625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-10-30"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 13,
+      "box": [
+        768.046875,
+        916.265625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Delivered"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 13,
+      "box": [
+        1001,
+        916.265625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 2
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 13,
+      "box": [
+        1071,
+        916.265625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 382.69
+    },
+    {
+      "entity": "orders",
+      "field": "order_id",
+      "item": 14,
+      "box": [
+        99,
+        959.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": "#10236"
+    },
+    {
+      "entity": "orders",
+      "field": "customer",
+      "item": 14,
+      "box": [
+        209,
+        959.015625,
+        326.109375,
+        21.75
+      ],
+      "ok": true,
+      "value": "Mia Novak"
+    },
+    {
+      "entity": "orders",
+      "field": "date",
+      "item": 14,
+      "box": [
+        535.109375,
+        959.015625,
+        232.9375,
+        21.75
+      ],
+      "ok": true,
+      "value": "2026-10-29"
+    },
+    {
+      "entity": "orders",
+      "field": "status",
+      "item": 14,
+      "box": [
+        768.046875,
+        959.015625,
+        232.953125,
+        21.75
+      ],
+      "ok": true,
+      "value": "Pending"
+    },
+    {
+      "entity": "orders",
+      "field": "items",
+      "item": 14,
+      "box": [
+        1001,
+        959.015625,
+        70,
+        21.75
+      ],
+      "ok": true,
+      "value": 4
+    },
+    {
+      "entity": "orders",
+      "field": "total",
+      "item": 14,
+      "box": [
+        1071,
+        959.015625,
+        110,
+        21.75
+      ],
+      "ok": true,
+      "value": 201.82
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 0,
+      "box": [
+        83,
+        350.515625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 1,
+      "box": [
+        83,
+        393.265625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 2,
+      "box": [
+        83,
+        436.015625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 3,
+      "box": [
+        83,
+        478.765625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 4,
+      "box": [
+        83,
+        521.515625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 5,
+      "box": [
+        83,
+        564.265625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 6,
+      "box": [
+        83,
+        607.015625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 7,
+      "box": [
+        83,
+        649.765625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 8,
+      "box": [
+        83,
+        692.515625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 9,
+      "box": [
+        83,
+        735.265625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 10,
+      "box": [
+        83,
+        778.015625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 11,
+      "box": [
+        83,
+        820.765625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 12,
+      "box": [
+        83,
+        863.515625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 13,
+      "box": [
+        83,
+        906.265625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "orders",
+      "field": null,
+      "item": 14,
+      "box": [
+        83,
+        949.015625,
+        1114,
+        42.75
+      ],
+      "ok": true,
+      "value": null
+    }
+  ],
+  "screenshot_size": [
+    1280,
+    1057
+  ],
+  "data": {
+    "kpis": {
+      "revenue": 48210.5,
+      "orders": 1284,
+      "conversion_rate": 3.2,
+      "avg_order_value": 37.55
+    },
+    "orders": [
+      {
+        "order_id": "#10250",
+        "customer": "Mia Novak",
+        "date": "2026-11-05",
+        "status": "Paid",
+        "items": 1,
+        "total": 35.0
+      },
+      {
+        "order_id": "#10249",
+        "customer": "Luka Horvat",
+        "date": "2026-11-05",
+        "status": "Refunded",
+        "items": 3,
+        "total": 754.13
+      },
+      {
+        "order_id": "#10248",
+        "customer": "Ema Kova\u010d",
+        "date": "2026-11-04",
+        "status": "Shipped",
+        "items": 5,
+        "total": 573.26
+      },
+      {
+        "order_id": "#10247",
+        "customer": "Ivan Babi\u0107",
+        "date": "2026-11-04",
+        "status": "Delivered",
+        "items": 2,
+        "total": 392.39
+      },
+      {
+        "order_id": "#10246",
+        "customer": "Sara Juri\u0107",
+        "date": "2026-11-03",
+        "status": "Pending",
+        "items": 4,
+        "total": 211.52
+      },
+      {
+        "order_id": "#10245",
+        "customer": "Noah Berg",
+        "date": "2026-11-03",
+        "status": "Paid",
+        "items": 1,
+        "total": 930.65
+      },
+      {
+        "order_id": "#10244",
+        "customer": "Ana \u0160imi\u0107",
+        "date": "2026-11-02",
+        "status": "Refunded",
+        "items": 3,
+        "total": 749.78
+      },
+      {
+        "order_id": "#10243",
+        "customer": "Mia Novak",
+        "date": "2026-11-02",
+        "status": "Shipped",
+        "items": 5,
+        "total": 568.91
+      },
+      {
+        "order_id": "#10242",
+        "customer": "Luka Horvat",
+        "date": "2026-11-01",
+        "status": "Delivered",
+        "items": 2,
+        "total": 387.04
+      },
+      {
+        "order_id": "#10241",
+        "customer": "Ema Kova\u010d",
+        "date": "2026-11-01",
+        "status": "Pending",
+        "items": 4,
+        "total": 206.17
+      },
+      {
+        "order_id": "#10240",
+        "customer": "Ivan Babi\u0107",
+        "date": "2026-10-31",
+        "status": "Paid",
+        "items": 1,
+        "total": 925.3
+      },
+      {
+        "order_id": "#10239",
+        "customer": "Sara Juri\u0107",
+        "date": "2026-10-31",
+        "status": "Refunded",
+        "items": 3,
+        "total": 744.43
+      },
+      {
+        "order_id": "#10238",
+        "customer": "Noah Berg",
+        "date": "2026-10-30",
+        "status": "Shipped",
+        "items": 5,
+        "total": 563.56
+      },
+      {
+        "order_id": "#10237",
+        "customer": "Ana \u0160imi\u0107",
+        "date": "2026-10-30",
+        "status": "Delivered",
+        "items": 2,
+        "total": 382.69
+      },
+      {
+        "order_id": "#10236",
+        "customer": "Mia Novak",
+        "date": "2026-10-29",
+        "status": "Pending",
+        "items": 4,
+        "total": 201.82
+      }
+    ]
+  },
+  "errors": [],
+  "seconds": 1.68,
+  "generation": {
+    "engine": "heuristic",
+    "page_type": "dashboard",
+    "matches": [
+      {
+        "entity": "kpis",
+        "region": "pairs",
+        "region_kind": "pairs",
+        "items": 1,
+        "fields": [
+          {
+            "field": "revenue",
+            "slot": "g2",
+            "label": "kpi, value",
+            "score": 0.902,
+            "name_score": 0.85,
+            "type_score": 1.0,
+            "sample": [
+              "$48,210.50"
+            ]
+          },
+          {
+            "field": "orders",
+            "slot": "p1",
+            "label": "Orders",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "1,284"
+            ]
+          },
+          {
+            "field": "conversion_rate",
+            "slot": "p2",
+            "label": "Conversion rate",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "3.2%"
+            ]
+          },
+          {
+            "field": "avg_order_value",
+            "slot": "p3",
+            "label": "Avg. order value",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "$37.55"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      },
+      {
+        "entity": "orders",
+        "region": "r1",
+        "region_kind": "table",
+        "items": 15,
+        "fields": [
+          {
+            "field": "order_id",
+            "slot": "r1.c0",
+            "label": "Order",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "#10250",
+              "#10249",
+              "#10248"
+            ]
+          },
+          {
+            "field": "customer",
+            "slot": "r1.c1",
+            "label": "Customer",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Mia Novak",
+              "Luka Horvat",
+              "Ema Kova\u010d"
+            ]
+          },
+          {
+            "field": "date",
+            "slot": "r1.c2",
+            "label": "Date",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Nov 5, 2026",
+              "Nov 5, 2026",
+              "Nov 4, 2026"
+            ]
+          },
+          {
+            "field": "status",
+            "slot": "r1.c3",
+            "label": "Status",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Paid",
+              "Refunded",
+              "Shipped"
+            ]
+          },
+          {
+            "field": "items",
+            "slot": "r1.c4",
+            "label": "Items",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "1",
+              "3",
+              "5"
+            ]
+          },
+          {
+            "field": "total",
+            "slot": "r1.c5",
+            "label": "Total",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "$35.00",
+              "$754.13",
+              "$573.26"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      }
+    ],
+    "warnings": [],
+    "schema": {
+      "name": "ops_dashboard",
+      "description": "Store KPIs and recent orders",
+      "entities": [
+        {
+          "name": "kpis",
+          "kind": "single",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "revenue",
+              "type": "number",
+              "description": "Revenue over the last 30 days",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "orders",
+              "type": "integer",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "conversion_rate",
+              "type": "number",
+              "description": "A percentage as a plain number (3.2% -> 3.2).",
+              "synonyms": [
+                "rate",
+                "percent",
+                "ratio"
+              ],
+              "required": true,
+              "component": "percentage"
+            },
+            {
+              "name": "avg_order_value",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            }
+          ]
+        },
+        {
+          "name": "orders",
+          "kind": "list",
+          "key": "order_id",
+          "synonyms": [
+            "recent orders"
+          ],
+          "fields": [
+            {
+              "name": "order_id",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "customer",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "date",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "synonyms": [
+                "date",
+                "created",
+                "updated",
+                "placed"
+              ],
+              "required": true,
+              "component": "date"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "items",
+              "type": "integer",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "total",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            }
+          ]
+        }
+      ],
+      "inferred": false,
+      "approved": true
+    },
+    "exploration": {
+      "url": "http://127.0.0.1:8640/demo/ops/index.html",
+      "states": [
+        "initial"
+      ],
+      "page_type": "dashboard",
+      "analysis": {
+        "url": "http://127.0.0.1:8640/demo/ops/index.html",
+        "title": "Ops dashboard \u00b7 Northwind Gear",
+        "page_type": "dashboard",
+        "regions": [
+          {
+            "id": "r0",
+            "kind": "repeated",
+            "items": 4,
+            "name_hint": "kpi",
+            "heading": "Store overview",
+            "slots": [
+              {
+                "id": "r0.s0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "label",
+                  "value",
+                  "order",
+                  "avg",
+                  "conversion"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Revenue (30d)",
+                  "Orders",
+                  "Conversion rate"
+                ]
+              },
+              {
+                "id": "r0.s1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "value"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$48,210.50",
+                  "1,284",
+                  "3.2%"
+                ]
+              },
+              {
+                "id": "r0.s2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "delta",
+                  "pp"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "+12.4% vs last period",
+                  "+3.1%",
+                  "+0.4 pp"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "r1",
+            "kind": "table",
+            "items": 15,
+            "name_hint": "grid-row",
+            "heading": "Recent orders",
+            "slots": [
+              {
+                "id": "r1.s0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "statu",
+                  "shipped",
+                  "pending",
+                  "paid",
+                  "delivered"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Paid",
+                  "Refunded",
+                  "Shipped"
+                ]
+              },
+              {
+                "id": "r1.c0",
+                "source": "text",
+                "label": "Order",
+                "labels": [
+                  "order"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "#10250",
+                  "#10249",
+                  "#10248"
+                ]
+              },
+              {
+                "id": "r1.c1",
+                "source": "text",
+                "label": "Customer",
+                "labels": [
+                  "customer"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Mia Novak",
+                  "Luka Horvat",
+                  "Ema Kova\u010d"
+                ]
+              },
+              {
+                "id": "r1.c2",
+                "source": "text",
+                "label": "Date",
+                "labels": [
+                  "date"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Nov 5, 2026",
+                  "Nov 5, 2026",
+                  "Nov 4, 2026"
+                ]
+              },
+              {
+                "id": "r1.c3",
+                "source": "text",
+                "label": "Status",
+                "labels": [
+                  "statu"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Paid",
+                  "Refunded",
+                  "Shipped"
+                ]
+              },
+              {
+                "id": "r1.c4",
+                "source": "text",
+                "label": "Items",
+                "labels": [
+                  "item"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "1",
+                  "3",
+                  "5"
+                ]
+              },
+              {
+                "id": "r1.c5",
+                "source": "text",
+                "label": "Total",
+                "labels": [
+                  "total"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$35.00",
+                  "$754.13",
+                  "$573.26"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pairs",
+            "kind": "pairs",
+            "items": 1,
+            "name_hint": "details",
+            "heading": "",
+            "slots": [
+              {
+                "id": "p0",
+                "source": "text",
+                "label": "Store overview",
+                "labels": [
+                  "store",
+                  "overview",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Revenue (30d) $48,210.50 +12.4% vs last period Orders 1,284 +3.1% Conversion rat"
+                ]
+              },
+              {
+                "id": "p1",
+                "source": "text",
+                "label": "Orders",
+                "labels": [
+                  "order",
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "1,284"
+                ]
+              },
+              {
+                "id": "p2",
+                "source": "text",
+                "label": "Conversion rate",
+                "labels": [
+                  "conversion",
+                  "rate",
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "3.2%"
+                ]
+              },
+              {
+                "id": "p3",
+                "source": "text",
+                "label": "Avg. order value",
+                "labels": [
+                  "value",
+                  "order",
+                  "avg",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$37.55"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page",
+            "kind": "page",
+            "items": 1,
+            "name_hint": "page",
+            "heading": "",
+            "slots": [
+              {
+                "id": "g0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "heading",
+                  "name",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Store overview"
+                ]
+              },
+              {
+                "id": "g1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "label",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Revenue (30d)"
+                ]
+              },
+              {
+                "id": "g2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$48,210.50"
+                ]
+              },
+              {
+                "id": "g3",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "delta",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "+12.4% vs last period"
+                ]
+              },
+              {
+                "id": "g4",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "label",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Orders"
+                ]
+              },
+              {
+                "id": "g5",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "1,284"
+                ]
+              },
+              {
+                "id": "g6",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "delta",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "+3.1%"
+                ]
+              },
+              {
+                "id": "g7",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "label",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Conversion rate"
+                ]
+              },
+              {
+                "id": "g8",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "3.2%"
+                ]
+              },
+              {
+                "id": "g9",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "delta",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "+0.4 pp"
+                ]
+              },
+              {
+                "id": "g10",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "label",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Avg. order value"
+                ]
+              },
+              {
+                "id": "g11",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "value",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "$37.55"
+                ]
+              },
+              {
+                "id": "g12",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "delta",
+                  "kpi"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "-1.2%"
+                ]
+              },
+              {
+                "id": "g13",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "heading",
+                  "name",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Recent orders"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination_controls": [],
+        "buttons": [],
+        "forms": []
+      },
+      "extra_states": []
+    },
+    "llm_tool_calls": 0
+  }
+}

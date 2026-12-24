@@ -7,7 +7,7 @@
   "generator": {
     "engine": "heuristic",
     "rulesmith": "0.1.0",
-    "at": "2026-11-06T13:08:39.782402Z",
+    "at": "2026-12-24T20:22:30.468949Z",
     "repaired": true,
     "notes": []
   },
@@ -341,10 +341,10 @@
                 "shape": "text",
                 "distinct": 1,
                 "samples": [
-                  "Senka I."
+                  "Mira K."
                 ],
                 "raw_samples": [
-                  "Senka I."
+                  "Mira K."
                 ]
               }
             },

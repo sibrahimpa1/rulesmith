@@ -68,6 +68,7 @@ class ScoreReport:
     mode: str
     entities: list[EntityScore]
     threshold: float = 0.95
+    missing: list[str] = dc_field(default_factory=list)  # labelled fields that have no rule
 
     @property
     def fields(self) -> list[FieldScore]:
@@ -76,7 +77,7 @@ class ScoreReport:
     @property
     def accuracy(self) -> float:
         fs = self.fields
-        return round(sum(f.quality for f in fs) / len(fs), 4) if fs else 0.0
+        return round(sum(f.quality for f in fs) / (len(fs) + len(self.missing)), 4) if fs else 0.0
 
     @property
     def failing(self) -> list[FieldScore]:
@@ -84,7 +85,7 @@ class ScoreReport:
 
     @property
     def passed(self) -> bool:
-        return not self.failing
+        return not self.failing and not self.missing
 
     def to_json(self) -> dict[str, Any]:
         return {
@@ -92,6 +93,7 @@ class ScoreReport:
             "accuracy": self.accuracy,
             "passed": self.passed,
             "threshold": self.threshold,
+            "missing": self.missing,
             "entities": [
                 {
                     **{k: v for k, v in asdict(e).items() if k != "fields"},
@@ -232,6 +234,7 @@ def score_run(
 ) -> ScoreReport:
     out = []
     labelled = False
+    missing: list[str] = []
     for page, e in ruleset.entities():
         if entities is not None and e.name not in entities:
             continue
@@ -240,6 +243,8 @@ def score_run(
         if truth is None and ground_truth is not None and page.id != ruleset.start_page:
             continue  # linked detail pages are only scored when they are labelled
         labelled |= truth is not None
+        have = {f.name for f in e.fields}
+        missing += sorted({f"{e.name}.{k}" for r in truth or [] for k in r} - {f"{e.name}.{k}" for k in have})
         out.append(
             EntityScore(
                 name=e.name,
@@ -249,7 +254,9 @@ def score_run(
                 fields=[_field_score(e, f, er, truth) for f in e.fields],
             )
         )
-    return ScoreReport(mode="labelled" if labelled else "consistency", entities=out, threshold=threshold)
+    return ScoreReport(
+        mode="labelled" if labelled else "consistency", entities=out, threshold=threshold, missing=missing
+    )
 
 
 def build_profiles(run: RunResult, ruleset: RuleSet) -> None:

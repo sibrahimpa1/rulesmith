@@ -1,0 +1,9 @@
+name: fathom-chandlery
+description: Competitor price list (fictional store that has been redesigned)
+base_url: "{demo}/chandlery"
+pages:
+  - id: parts
+    url: "{base_url}/index.html"
+    schema: ../schemas/chandlery_parts.yaml
+    ground_truth: ../demo_apps/ground_truth/chandlery-parts.json
+    explore: {follow_detail: false}

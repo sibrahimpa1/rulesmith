@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import re
 import threading
 import time
 from collections import deque
@@ -118,6 +119,8 @@ def _origin_ok(request: Request) -> bool:
 
 
 OPEN_API = {"/api/session"}
+# previews that change nothing; they are POST because a draft does not fit in a URL
+READ_POST = re.compile(r"/api/pages/[^/]+/[^/]+/bench/(evaluate|impact|strength)")
 
 
 class BodyTooLarge(Exception):
@@ -163,7 +166,7 @@ class Shield:
             role = role_of(request)
             if role is None:
                 return await refuse(401, "sign in first")
-            if role == "viewer" and request.method not in SAFE_METHODS:
+            if role == "viewer" and request.method not in SAFE_METHODS and not READ_POST.fullmatch(path):
                 return await refuse(403, "this sign-in can only read")
         length = request.headers.get("content-length", "0")
         if not length.isdigit() or int(length) > MAX_BODY:

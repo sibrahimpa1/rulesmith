@@ -1,0 +1,1615 @@
+{
+  "validation": {
+    "mode": "labelled",
+    "accuracy": 1.0,
+    "passed": true,
+    "threshold": 0.95,
+    "missing": [],
+    "entities": [
+      {
+        "name": "contact",
+        "kind": "single",
+        "expected_records": 1,
+        "extracted_records": 1,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "contact",
+            "field": "full_name",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "job_title",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "company",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "email",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "phone",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "owner",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "stage",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.962,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "deal_value",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "created_at",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "contact",
+            "field": "lead_score",
+            "expected": 1,
+            "extracted": 1,
+            "correct": 1,
+            "type_errors": 0,
+            "primary_hits": 1,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.992,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      },
+      {
+        "name": "activities",
+        "kind": "list",
+        "expected_records": 6,
+        "extracted_records": 6,
+        "record_recall": 1.0,
+        "fields": [
+          {
+            "entity": "activities",
+            "field": "date",
+            "expected": 6,
+            "extracted": 6,
+            "correct": 6,
+            "type_errors": 0,
+            "primary_hits": 6,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "activities",
+            "field": "type",
+            "expected": 6,
+            "extracted": 6,
+            "correct": 6,
+            "type_errors": 0,
+            "primary_hits": 6,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "activities",
+            "field": "subject",
+            "expected": 6,
+            "extracted": 6,
+            "correct": 6,
+            "type_errors": 0,
+            "primary_hits": 6,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          },
+          {
+            "entity": "activities",
+            "field": "outcome",
+            "expected": 6,
+            "extracted": 6,
+            "correct": 6,
+            "type_errors": 0,
+            "primary_hits": 6,
+            "accuracy": 1.0,
+            "coverage": 1.0,
+            "type_validity": 1.0,
+            "fallback_rate": 0.0,
+            "confidence": 0.985,
+            "diagnosis": null,
+            "failures": [],
+            "quality": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  "highlights": [
+    {
+      "entity": "contact",
+      "field": "full_name",
+      "item": 0,
+      "box": [
+        103,
+        95.75,
+        258,
+        31.890625
+      ],
+      "ok": true,
+      "value": "Amelia Hart"
+    },
+    {
+      "entity": "contact",
+      "field": "stage",
+      "item": 0,
+      "box": [
+        103,
+        166.390625,
+        85.78125,
+        22.84375
+      ],
+      "ok": true,
+      "value": "Negotiation"
+    },
+    {
+      "entity": "contact",
+      "field": "lead_score",
+      "item": 0,
+      "box": [
+        187.21875,
+        203.234375,
+        70,
+        29
+      ],
+      "ok": true,
+      "value": 82
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 0,
+      "box": [
+        427,
+        196.75,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-02"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 0,
+      "box": [
+        587.609375,
+        196.75,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Call"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 0,
+      "box": [
+        702.578125,
+        196.75,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "Intro call"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 0,
+      "box": [
+        1042.71875,
+        196.75,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "Positive"
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 1,
+      "box": [
+        427,
+        237.5,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-07"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 1,
+      "box": [
+        587.609375,
+        237.5,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Email"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 1,
+      "box": [
+        702.578125,
+        237.5,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "Sent pricing deck"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 1,
+      "box": [
+        1042.71875,
+        237.5,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "No reply"
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 2,
+      "box": [
+        427,
+        278.25,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-12"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 2,
+      "box": [
+        587.609375,
+        278.25,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Meeting"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 2,
+      "box": [
+        702.578125,
+        278.25,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "On-site workshop"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 2,
+      "box": [
+        1042.71875,
+        278.25,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "Positive"
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 3,
+      "box": [
+        427,
+        319,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-17"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 3,
+      "box": [
+        587.609375,
+        319,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Demo"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 3,
+      "box": [
+        702.578125,
+        319,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "Product demo for ops team"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 3,
+      "box": [
+        1042.71875,
+        319,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "Positive"
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 4,
+      "box": [
+        427,
+        359.75,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-22"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 4,
+      "box": [
+        587.609375,
+        359.75,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Email"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 4,
+      "box": [
+        702.578125,
+        359.75,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "Follow-up on security review"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 4,
+      "box": [
+        1042.71875,
+        359.75,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "Pending"
+    },
+    {
+      "entity": "activities",
+      "field": "date",
+      "item": 5,
+      "box": [
+        427,
+        400.5,
+        160.609375,
+        40.75
+      ],
+      "ok": true,
+      "value": "2026-04-27"
+    },
+    {
+      "entity": "activities",
+      "field": "type",
+      "item": 5,
+      "box": [
+        587.609375,
+        400.5,
+        114.96875,
+        40.75
+      ],
+      "ok": true,
+      "value": "Call"
+    },
+    {
+      "entity": "activities",
+      "field": "subject",
+      "item": 5,
+      "box": [
+        702.578125,
+        400.5,
+        340.140625,
+        40.75
+      ],
+      "ok": true,
+      "value": "Contract terms"
+    },
+    {
+      "entity": "activities",
+      "field": "outcome",
+      "item": 5,
+      "box": [
+        1042.71875,
+        400.5,
+        134.28125,
+        40.75
+      ],
+      "ok": true,
+      "value": "Pending"
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 0,
+      "box": [
+        427,
+        196.75,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 1,
+      "box": [
+        427,
+        237.5,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 2,
+      "box": [
+        427,
+        278.25,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 3,
+      "box": [
+        427,
+        319,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 4,
+      "box": [
+        427,
+        359.75,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    },
+    {
+      "entity": "activities",
+      "field": null,
+      "item": 5,
+      "box": [
+        427,
+        400.5,
+        750,
+        40.75
+      ],
+      "ok": true,
+      "value": null
+    }
+  ],
+  "screenshot_size": [
+    1280,
+    900
+  ],
+  "data": {
+    "contact": {
+      "full_name": "Amelia Hart",
+      "job_title": "VP Operations",
+      "company": "Fjord Logistics",
+      "email": "amelia@fjord.example",
+      "phone": "+387 61 211 407",
+      "owner": "Mira K.",
+      "stage": "Negotiation",
+      "deal_value": 48500.0,
+      "created_at": "2026-03-31",
+      "lead_score": 82
+    },
+    "activities": [
+      {
+        "date": "2026-04-02",
+        "type": "Call",
+        "subject": "Intro call",
+        "outcome": "Positive"
+      },
+      {
+        "date": "2026-04-07",
+        "type": "Email",
+        "subject": "Sent pricing deck",
+        "outcome": "No reply"
+      },
+      {
+        "date": "2026-04-12",
+        "type": "Meeting",
+        "subject": "On-site workshop",
+        "outcome": "Positive"
+      },
+      {
+        "date": "2026-04-17",
+        "type": "Demo",
+        "subject": "Product demo for ops team",
+        "outcome": "Positive"
+      },
+      {
+        "date": "2026-04-22",
+        "type": "Email",
+        "subject": "Follow-up on security review",
+        "outcome": "Pending"
+      },
+      {
+        "date": "2026-04-27",
+        "type": "Call",
+        "subject": "Contract terms",
+        "outcome": "Pending"
+      }
+    ]
+  },
+  "errors": [],
+  "seconds": 3.48,
+  "generation": {
+    "engine": "heuristic",
+    "page_type": "detail",
+    "matches": [
+      {
+        "entity": "contact",
+        "region": "pairs",
+        "region_kind": "pairs",
+        "items": 1,
+        "fields": [
+          {
+            "field": "full_name",
+            "slot": "g0",
+            "label": "crm, heading, name, profile",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Amelia Hart"
+            ]
+          },
+          {
+            "field": "job_title",
+            "slot": "p3",
+            "label": "Job title",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "VP Operations"
+            ]
+          },
+          {
+            "field": "company",
+            "slot": "p2",
+            "label": "Company",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Fjord Logistics"
+            ]
+          },
+          {
+            "field": "email",
+            "slot": "p0",
+            "label": "Email",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "amelia@fjord.example"
+            ]
+          },
+          {
+            "field": "phone",
+            "slot": "p1",
+            "label": "Phone",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "+387 61 211 407"
+            ]
+          },
+          {
+            "field": "owner",
+            "slot": "p5",
+            "label": "Owner",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Mira K."
+            ]
+          },
+          {
+            "field": "stage",
+            "slot": "g2",
+            "label": "crm, profile, stage",
+            "score": 1.0,
+            "name_score": 1.0,
+            "type_score": 1.0,
+            "sample": [
+              "Negotiation"
+            ]
+          },
+          {
+            "field": "deal_value",
+            "slot": "p4",
+            "label": "Deal value",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "\u20ac48.500,00"
+            ]
+          },
+          {
+            "field": "created_at",
+            "slot": "p6",
+            "label": "Created",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "31 Mar 2026"
+            ]
+          },
+          {
+            "field": "lead_score",
+            "slot": "p7",
+            "label": "Lead score",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "82"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "initial"
+      },
+      {
+        "entity": "activities",
+        "region": "r1",
+        "region_kind": "table",
+        "items": 6,
+        "fields": [
+          {
+            "field": "date",
+            "slot": "r1.c0",
+            "label": "Date",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "2 Apr 2026",
+              "7 Apr 2026",
+              "12 Apr 2026"
+            ]
+          },
+          {
+            "field": "type",
+            "slot": "r1.c1",
+            "label": "Type",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Call",
+              "Email",
+              "Meeting"
+            ]
+          },
+          {
+            "field": "subject",
+            "slot": "r1.c2",
+            "label": "Subject",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Intro call",
+              "Sent pricing deck",
+              "On-site workshop"
+            ]
+          },
+          {
+            "field": "outcome",
+            "slot": "r1.c3",
+            "label": "Outcome",
+            "score": 1.097,
+            "name_score": 1.15,
+            "type_score": 1.0,
+            "sample": [
+              "Positive",
+              "No reply",
+              "Positive"
+            ]
+          }
+        ],
+        "missing": [],
+        "state": "tab:Activity"
+      }
+    ],
+    "warnings": [],
+    "schema": {
+      "name": "crm_contact",
+      "description": "CRM contact record and its activity timeline",
+      "entities": [
+        {
+          "name": "contact",
+          "kind": "single",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "full_name",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "job_title",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "company",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "email",
+              "type": "email",
+              "synonyms": [
+                "e-mail",
+                "mail",
+                "email address"
+              ],
+              "required": true,
+              "component": "email"
+            },
+            {
+              "name": "phone",
+              "type": "string",
+              "synonyms": [
+                "telephone",
+                "tel",
+                "mobile",
+                "phone number"
+              ],
+              "required": true,
+              "component": "phone"
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "description": "Sales rep who owns the contact",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "stage",
+              "type": "string",
+              "description": "Pipeline stage",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "deal_value",
+              "type": "number",
+              "description": "A monetary amount; currency symbol and thousands separators are stripped.",
+              "synonyms": [
+                "price",
+                "cost",
+                "amount",
+                "total",
+                "value",
+                "sum"
+              ],
+              "required": true,
+              "component": "money"
+            },
+            {
+              "name": "created_at",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "synonyms": [
+                "date",
+                "created",
+                "updated",
+                "placed"
+              ],
+              "required": true,
+              "component": "date"
+            },
+            {
+              "name": "lead_score",
+              "type": "integer",
+              "synonyms": [],
+              "required": true
+            }
+          ]
+        },
+        {
+          "name": "activities",
+          "kind": "list",
+          "synonyms": [],
+          "fields": [
+            {
+              "name": "date",
+              "type": "date",
+              "description": "Calendar date normalised to ISO 8601 (YYYY-MM-DD).",
+              "synonyms": [
+                "date",
+                "created",
+                "updated",
+                "placed"
+              ],
+              "required": true,
+              "component": "date"
+            },
+            {
+              "name": "type",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "subject",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            },
+            {
+              "name": "outcome",
+              "type": "string",
+              "synonyms": [],
+              "required": true
+            }
+          ]
+        }
+      ],
+      "inferred": false,
+      "approved": true
+    },
+    "exploration": {
+      "url": "http://127.0.0.1:8640/demo/crm/contact.html?id=1",
+      "states": [
+        "initial",
+        "tab:Activity"
+      ],
+      "page_type": "detail",
+      "analysis": {
+        "url": "http://127.0.0.1:8640/demo/crm/contact.html?id=1",
+        "title": "Amelia Hart \u00b7 Pipeline CRM",
+        "page_type": "detail",
+        "regions": [
+          {
+            "id": "r0",
+            "kind": "repeated",
+            "items": 7,
+            "name_hint": "row",
+            "heading": "",
+            "slots": [
+              {
+                "id": "r0.s0",
+                "source": "text",
+                "label": null,
+                "labels": [],
+                "coverage": 1.0,
+                "sample": [
+                  "Email",
+                  "Phone",
+                  "Company"
+                ]
+              },
+              {
+                "id": "r0.s1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "detail",
+                  "crm"
+                ],
+                "coverage": 0.86,
+                "sample": [
+                  "+387 61 211 407",
+                  "Fjord Logistics",
+                  "VP Operations"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pairs",
+            "kind": "pairs",
+            "items": 1,
+            "name_hint": "details",
+            "heading": "",
+            "slots": [
+              {
+                "id": "p0",
+                "source": "text",
+                "label": "Email",
+                "labels": [
+                  "email"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "amelia@fjord.example"
+                ]
+              },
+              {
+                "id": "p1",
+                "source": "text",
+                "label": "Phone",
+                "labels": [
+                  "phone"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "+387 61 211 407"
+                ]
+              },
+              {
+                "id": "p2",
+                "source": "text",
+                "label": "Company",
+                "labels": [
+                  "company"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Fjord Logistics"
+                ]
+              },
+              {
+                "id": "p3",
+                "source": "text",
+                "label": "Job title",
+                "labels": [
+                  "job",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "VP Operations"
+                ]
+              },
+              {
+                "id": "p4",
+                "source": "text",
+                "label": "Deal value",
+                "labels": [
+                  "value",
+                  "deal"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "\u20ac48.500,00"
+                ]
+              },
+              {
+                "id": "p5",
+                "source": "text",
+                "label": "Owner",
+                "labels": [
+                  "owner"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Mira K."
+                ]
+              },
+              {
+                "id": "p6",
+                "source": "text",
+                "label": "Created",
+                "labels": [
+                  "created"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "31 Mar 2026"
+                ]
+              },
+              {
+                "id": "p7",
+                "source": "value",
+                "label": "Lead score",
+                "labels": [
+                  "score",
+                  "lead"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "82"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "page",
+            "kind": "page",
+            "items": 1,
+            "name_hint": "page",
+            "heading": "",
+            "slots": [
+              {
+                "id": "g0",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "name",
+                  "profile",
+                  "crm",
+                  "heading",
+                  "title"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Amelia Hart"
+                ]
+              },
+              {
+                "id": "g1",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "profile",
+                  "title",
+                  "crm"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "VP Operations at Fjord Logistics"
+                ]
+              },
+              {
+                "id": "g2",
+                "source": "text",
+                "label": null,
+                "labels": [
+                  "stage",
+                  "profile",
+                  "crm"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "Negotiation"
+                ]
+              },
+              {
+                "id": "g3",
+                "source": "value",
+                "label": null,
+                "labels": [
+                  "score",
+                  "lead",
+                  "field",
+                  "profile",
+                  "crm"
+                ],
+                "coverage": 1.0,
+                "sample": [
+                  "82"
+                ]
+              }
+            ]
+          }
+        ],
+        "pagination_controls": [],
+        "buttons": [
+          "Overview",
+          "Activity"
+        ],
+        "forms": []
+      },
+      "extra_states": [
+        {
+          "url": "http://127.0.0.1:8640/demo/crm/contact.html?id=1",
+          "title": "Amelia Hart \u00b7 Pipeline CRM",
+          "page_type": "detail",
+          "regions": [
+            {
+              "id": "r0",
+              "kind": "repeated",
+              "items": 7,
+              "name_hint": "row",
+              "heading": "",
+              "slots": [
+                {
+                  "id": "r0.s0",
+                  "source": "text",
+                  "label": null,
+                  "labels": [],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Email",
+                    "Phone",
+                    "Company"
+                  ]
+                },
+                {
+                  "id": "r0.s1",
+                  "source": "text",
+                  "label": null,
+                  "labels": [
+                    "detail",
+                    "crm"
+                  ],
+                  "coverage": 0.86,
+                  "sample": [
+                    "+387 61 211 407",
+                    "Fjord Logistics",
+                    "VP Operations"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "r1",
+              "kind": "table",
+              "items": 6,
+              "name_hint": "tr",
+              "heading": "",
+              "slots": [
+                {
+                  "id": "r1.c0",
+                  "source": "text",
+                  "label": "Date",
+                  "labels": [
+                    "date"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "2 Apr 2026",
+                    "7 Apr 2026",
+                    "12 Apr 2026"
+                  ]
+                },
+                {
+                  "id": "r1.c1",
+                  "source": "text",
+                  "label": "Type",
+                  "labels": [
+                    "type"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Call",
+                    "Email",
+                    "Meeting"
+                  ]
+                },
+                {
+                  "id": "r1.c2",
+                  "source": "text",
+                  "label": "Subject",
+                  "labels": [
+                    "subject"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Intro call",
+                    "Sent pricing deck",
+                    "On-site workshop"
+                  ]
+                },
+                {
+                  "id": "r1.c3",
+                  "source": "text",
+                  "label": "Outcome",
+                  "labels": [
+                    "outcome"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Positive",
+                    "No reply",
+                    "Positive"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "pairs",
+              "kind": "pairs",
+              "items": 1,
+              "name_hint": "details",
+              "heading": "",
+              "slots": [
+                {
+                  "id": "p0",
+                  "source": "text",
+                  "label": "Email",
+                  "labels": [
+                    "email"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "amelia@fjord.example"
+                  ]
+                },
+                {
+                  "id": "p1",
+                  "source": "text",
+                  "label": "Phone",
+                  "labels": [
+                    "phone"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "+387 61 211 407"
+                  ]
+                },
+                {
+                  "id": "p2",
+                  "source": "text",
+                  "label": "Company",
+                  "labels": [
+                    "company"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Fjord Logistics"
+                  ]
+                },
+                {
+                  "id": "p3",
+                  "source": "text",
+                  "label": "Job title",
+                  "labels": [
+                    "job",
+                    "title"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "VP Operations"
+                  ]
+                },
+                {
+                  "id": "p4",
+                  "source": "text",
+                  "label": "Deal value",
+                  "labels": [
+                    "value",
+                    "deal"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "\u20ac48.500,00"
+                  ]
+                },
+                {
+                  "id": "p5",
+                  "source": "text",
+                  "label": "Owner",
+                  "labels": [
+                    "owner"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Mira K."
+                  ]
+                },
+                {
+                  "id": "p6",
+                  "source": "text",
+                  "label": "Created",
+                  "labels": [
+                    "created"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "31 Mar 2026"
+                  ]
+                },
+                {
+                  "id": "p7",
+                  "source": "value",
+                  "label": "Lead score",
+                  "labels": [
+                    "score",
+                    "lead"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "82"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "page",
+              "kind": "page",
+              "items": 1,
+              "name_hint": "page",
+              "heading": "",
+              "slots": [
+                {
+                  "id": "g0",
+                  "source": "text",
+                  "label": null,
+                  "labels": [
+                    "name",
+                    "profile",
+                    "crm",
+                    "heading",
+                    "title"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Amelia Hart"
+                  ]
+                },
+                {
+                  "id": "g1",
+                  "source": "text",
+                  "label": null,
+                  "labels": [
+                    "profile",
+                    "title",
+                    "crm"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "VP Operations at Fjord Logistics"
+                  ]
+                },
+                {
+                  "id": "g2",
+                  "source": "text",
+                  "label": null,
+                  "labels": [
+                    "stage",
+                    "profile",
+                    "crm"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "Negotiation"
+                  ]
+                },
+                {
+                  "id": "g3",
+                  "source": "value",
+                  "label": null,
+                  "labels": [
+                    "score",
+                    "lead",
+                    "field",
+                    "profile",
+                    "crm"
+                  ],
+                  "coverage": 1.0,
+                  "sample": [
+                    "82"
+                  ]
+                }
+              ]
+            }
+          ],
+          "pagination_controls": [],
+          "buttons": [
+            "Overview",
+            "Activity"
+          ],
+          "forms": []
+        }
+      ]
+    },
+    "llm_tool_calls": 0
+  }
+}

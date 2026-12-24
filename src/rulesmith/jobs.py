@@ -10,7 +10,7 @@ import uuid
 from collections.abc import Callable
 from typing import Any
 
-from rulesmith import service
+from rulesmith import monitor, service
 from rulesmith.browser import BrowserError, RobotsDisallowed
 from rulesmith.guard import BlockedAddress, BudgetExceeded
 from rulesmith.registry import VersionConflict
@@ -76,11 +76,17 @@ def _drift(r: dict[str, Any], job_id: str, progress: service.Progress) -> dict[s
     }
 
 
+def _run(r: dict[str, Any], job_id: str, progress: service.Progress) -> dict[str, Any]:
+    store = Store(service.settings().home / "rulesmith.db")
+    return monitor.run_site(store, r["app"], r["page"], job_id, progress)
+
+
 HANDLERS: dict[str, Handler] = {
     "generate": _generate,
     "validate": _validate,
     "repair": _repair,
     "drift": _drift,
+    "run": _run,
 }
 
 

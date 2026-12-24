@@ -2,6 +2,7 @@
 # the <dl> became generic divs and the activity table became a timeline list. Same data.
 name: pipeline-crm-v2
 description: Pipeline CRM after the contact-page redesign
+listed: false
 base_url: "{demo}/crm-v2"
 pages:
   - id: contact

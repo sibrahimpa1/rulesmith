@@ -15,13 +15,14 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from rulesmith import __version__, auth, service
+from rulesmith import __version__, auth, monitor, service
 from rulesmith.adapters import available, get_adapter
 from rulesmith.config import load_apps, settings
 from rulesmith.demo_server import demo_static
 from rulesmith.guard import BlockedAddress, NetPolicy
 from rulesmith.jobs import JobRunner, public
 from rulesmith.maintain import ruleset_diff, semantic_changes
+from rulesmith.pages_api import pages_router
 from rulesmith.registry import VersionConflict
 from rulesmith.store import QueueFull, Store
 
@@ -33,7 +34,7 @@ Version = Annotated[int, Path(ge=1, le=99999)]
 
 class JobRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    op: Literal["generate", "validate", "repair", "drift"]
+    op: Literal["generate", "validate", "repair", "drift", "run"]
     app: str = Field(max_length=100)
     page: str = Field(max_length=100)
     url: str | None = Field(None, max_length=2000)
@@ -58,10 +59,17 @@ def create_app() -> FastAPI:
     runner = JobRunner(store)
     limiter = auth.LoginLimiter()
 
+    def submit_run(app_name: str, page: str) -> dict[str, Any]:
+        return runner.submit("run", app_name, page, {"op": "run", "app": app_name, "page": page})
+
+    scheduler = monitor.Scheduler(store, submit_run)
+
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         runner.start()
+        scheduler.start()
         yield
+        scheduler.stop()
         runner.stop()
 
     app = FastAPI(
@@ -208,8 +216,10 @@ def create_app() -> FastAPI:
 
     @app.post("/api/registry/{app_name}/{name}/promote")
     def promote(app_name: Name, name: Name, version: int, expected: int | None = None) -> dict[str, Any]:
-        service.registry().promote(app_name, name, version, expected)
+        monitor.activate(store, app_name, name, version, "editor", expected)
         return {"active": version}
+
+    app.include_router(pages_router(store))
 
     @app.get("/api/adapters")
     def adapters() -> list[dict[str, str]]:

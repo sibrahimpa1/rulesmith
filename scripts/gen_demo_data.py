@@ -91,7 +91,7 @@ def contacts() -> list[dict]:
                 "company": company,
                 "email": f"{first}@{company.split()[0].lower()}.example",
                 "phone": f"+387 61 {200 + i * 11:03d} {400 + i * 7:03d}",
-                "owner": ["Senka I.", "Marko D.", "Senka I."][i - 1],
+                "owner": ["Mira K.", "Marko D.", "Mira K."][i - 1],
                 "stage": stage,
                 "deal_value": value,
                 "created_at": created.isoformat(),

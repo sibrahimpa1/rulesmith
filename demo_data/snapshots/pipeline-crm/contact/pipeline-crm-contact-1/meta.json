@@ -1,0 +1,1 @@
+{"id": "pipeline-crm-contact-1", "app": "pipeline-crm", "page": "contact", "pages": {"contact": [{"url": "http://127.0.0.1:8640/demo/crm/contact.html?id=1", "title": "Amelia Hart \u00b7 Pipeline CRM", "size": [1280, 900], "html": "p0-0.html.gz", "boxes": "p0-0.boxes.gz", "shot": "p0-0.jpg"}]}}

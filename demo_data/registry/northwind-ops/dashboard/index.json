@@ -1,0 +1,19 @@
+{
+  "app": "northwind-ops",
+  "name": "dashboard",
+  "active": 1,
+  "versions": [
+    {
+      "version": 1,
+      "status": "active",
+      "created": "2026-11-28T05:00:00+00:00",
+      "engine": "heuristic",
+      "repaired": false,
+      "accuracy": 1.0,
+      "mode": "labelled",
+      "note": "generated",
+      "parent": null,
+      "op_id": null
+    }
+  ]
+}

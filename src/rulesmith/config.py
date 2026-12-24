@@ -81,6 +81,7 @@ class AppConfig(BaseModel):
     description: str | None = None
     base_url: str
     pages: list[PageTarget]
+    listed: bool = Field(True, description="false hides test releases of another app from the UI")
     path: str | None = None
 
     def page(self, page_id: str) -> PageTarget:

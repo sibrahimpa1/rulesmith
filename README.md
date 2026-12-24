@@ -7,6 +7,8 @@ the site changes.
 
 ![Repairing rules on a redesigned page](docs/screenshots/workbench.png)
 
+![All watched pages, with one held](docs/screenshots/overview.png)
+
 - **Generate.** Point it at a page and a schema. It drives a real browser, finds the records, and writes
   versioned JSON rules with fallbacks for every field.
 - **Monitor.** Each scheduled visit is captured and checked against earlier runs. Data that looks wrong is held,

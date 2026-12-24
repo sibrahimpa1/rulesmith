@@ -53,9 +53,18 @@ function change(fn) {
 
 // ---- captures ------------------------------------------------------------------------------------
 
-const files = new Map();
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const files = new Map(), queue = [];
+let busy = 0;
+
+/** At most three at a time, and once more when the connection breaks. */
+async function load(url) {
+  if (busy >= 3) await new Promise((go) => queue.push(go)); else busy += 1;
+  try { return await fetch(url).catch(() => wait(400).then(() => fetch(url))); } finally { if (queue.length) queue.shift()(); else busy -= 1; }
+}
+
 async function unpack(name) {
-  const r = await fetch(`data/${name}.json.gz`);
+  const r = await load(`data/${name}.json.gz`);
   if (!r.ok) throw new Problem("this capture could not be loaded", 503);
   const bytes = await r.arrayBuffer(), head = new Uint8Array(bytes, 0, 2);
   const packed = head[0] === 0x1f && head[1] === 0x8b; // some hosts unpack it themselves
@@ -79,7 +88,6 @@ async function capture(run) {
 // ---- requests ------------------------------------------------------------------------------------
 
 const ACTOR = "editor";
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 function light(r) {

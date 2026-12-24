@@ -19,18 +19,20 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch()
-        page = b.new_page(viewport={"width": 1400, "height": 860})
+        page = b.new_page(viewport={"width": 1400, "height": 900})
 
         def shot(name: str) -> None:
             page.mouse.move(0, 0)
             page.wait_for_timeout(900)
             page.screenshot(path=OUT / f"{name}.png")
 
+        page.goto(f"{BASE}/#/overview")
+        page.wait_for_selector("table.pages")
+        shot("overview")
         page.goto(f"{PAGE}/runs")
         page.click('[data-key="go-fathom-09"]')
         shot("held-run")
         page.goto(f"{PAGE}/releases")
-        page.click('[data-key="run-fathom-06"]')
         page.click('[data-key="ver-2"]')
         shot("releases")
         page.goto(f"{PAGE}/rules")

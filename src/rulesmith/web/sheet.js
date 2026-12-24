@@ -1,85 +1,147 @@
-// Right side: rules, data, runs, releases and settings of the page on the left.
-import { h, api, ago, cap, day, label, pct, plural, sel, short, show, when, words } from "./core.js";
+// The screens: overview, rules, data, runs, releases and settings.
+import { h, api, ago, cap, day, label, pct, plural, round, sel, short, show, title, when, words } from "./core.js";
 import { link } from "./transport.js";
+import { area, badge, btn, card, chip, empty, head, icon, iconBtn, kpi, ring, skeleton, spark, status } from "./ui.js";
 
-export const VIEWS = { page: "Page", rules: "Rules", data: "Data", runs: "Runs", releases: "Releases", settings: "Settings" };
+export const VIEWS = { overview: "Overview", page: "Page", rules: "Rules", data: "Data", runs: "Runs", releases: "Releases", settings: "Settings" };
+export const NAV = [["overview", "layout-dashboard"], ["rules", "square-mouse-pointer"], ["data", "table-2"], ["runs", "history"], ["releases", "rocket"], ["settings", "settings"]];
 const NAMES = { container: "Records", next: "Next page" };
+const TYPES = { string: "type", number: "hash", integer: "hash", boolean: "toggle-left", date: "calendar", url: "link", email: "mail" };
 
 export function sheet(app) {
   const { s } = app;
-  if (s.error) return empty(cap(s.error.message), h("a", { class: "btn", href: "#/" }, "Go to the first page"));
-  if (!s.pages?.length) return s.pages ? empty("No pages configured") : empty("Loading");
-  if (!s.detail) return empty("Loading");
+  if (s.error) return empty("triangle-alert", cap(s.error.message), h("a", { class: "btn", href: "#/" }, "Go to the first page"));
+  if (!s.pages?.length) return s.pages ? empty("globe", "No pages configured") : skeleton(6);
+  if (s.view === "overview") return overview(app);
+  if (!s.detail) return skeleton(6);
   if (!s.detail.versions.length && s.view !== "settings") {
-    return empty("No rules yet", app.canEdit ? h("button", { class: "btn main", disabled: !!s.job, onclick: () => app.job("generate") }, s.job ? "Writing rules" : "Write rules") : null);
+    return empty("wand-sparkles", "No rules yet", app.canEdit ? btn("primary", "wand-sparkles", s.job ? "Writing rules" : "Write rules", { disabled: !!s.job, onclick: () => app.job("generate") }) : null);
   }
   return ({ rules, data, runs, releases, settings }[s.view] || rules)(app);
 }
 
-const lower = (t) => t[0].toLowerCase() + t.slice(1);
-const worst = (list) => list.slice().sort((a, b) => (a.level === "fail" ? 0 : 1) - (b.level === "fail" ? 0 : 1));
-const empty = (text, ...kids) => h("div", { class: "pad" }, h("h2", null, text), h("div", { class: "row" }, ...kids));
-const head = (title, ...kids) => h("div", { class: "row" }, h("h2", null, title), ...kids);
-
-function tabs(app) {
-  const { s } = app, es = s.values?.entities || [];
-  if (es.length < 2) return null;
-  return h("select", { "aria-label": "Record type", "data-key": "entity", value: s.ent, onchange: (e) => app.set({ ent: Number(e.target.value) }) }, es.map((e, i) => h("option", { value: i }, cap(words(e.entity)))));
+/** The coloured card above a screen: what is going on and the next step. */
+export function banner(app) {
+  const { s } = app;
+  if (s.error || !s.detail?.versions.length || s.view === "overview" || s.view === "settings") return null;
+  if (s.view === "releases") return release(app);
+  if (s.view === "data") return s.run ? dataTop(app) : null;
+  if (s.view === "runs") return null;
+  return result(app);
 }
 
-const title = (app, name) => { const t = tabs(app); return [h("h2", { class: t ? "sr" : null }, cap(words(name))), t]; };
+const lower = (t) => t[0].toLowerCase() + t.slice(1);
+const worst = (list) => list.slice().sort((a, b) => (a.level === "fail" ? 0 : 1) - (b.level === "fail" ? 0 : 1));
+const held = (r) => ["fail", "error"].includes(r?.status) && !r.accepted;
+const say = (f) => `${cap(words(f.field || f.entity))}: ${lower(f.text)}`;
+const slug = (s) => [s.app, s.page].map(encodeURIComponent).join("/");
+
+/** What went wrong with a run: a headline and the cause. */
+function problem(r) {
+  const bad = r.findings.filter((f) => f.level === "fail"), site = bad.length && bad.every((f) => f.cause === "site");
+  return { bad, site, text: bad.length ? say(bad[0]) : r.notes?.[0] || "The visit failed", more: bad.length - 1, cause: bad.length ? (site ? "The page layout is unchanged" : "The page layout changed") : null };
+}
+
+function entities(app) {
+  const { s } = app, es = s.values?.entities || [];
+  if (es.length < 2) return null;
+  return h("div", { class: "seg", role: "group", "aria-label": "Record type" }, es.map((e, i) => h("button", { type: "button", "aria-pressed": i === s.ent ? "true" : "false", "data-key": `ent-${i}`, onclick: () => app.set({ ent: i }) }, cap(words(e.entity)))));
+}
+
+// --------------------------------------------------------------------------------- overview
+
+function overview(app) {
+  const { s } = app, d = s.detail, pages = s.pages, stuck = pages.filter(held), total = pages.reduce((n, p) => n + (p.records || 0), 0);
+  const first = stuck[0], recent = (d?.runs || []).slice(0, 14), clean = recent.filter((r) => !held(r)).length;
+  const open = (p, view = "rules") => ({ href: `#/${encodeURIComponent(p.app)}/${encodeURIComponent(p.page)}/${view}` });
+  const releasing = pages.filter((p) => p.release), todo = [
+    ...stuck.slice(1).map((p) => [p, "Run held", p.problem, "Repair", "rules"]),
+    ...releasing.filter((p) => p !== first).map((p) => [p, p.release.state === "canary" ? `v${p.release.version} in canary` : `v${p.release.version} being watched`, title(p.app), "Open", "releases"]),
+    ...pages.filter((p) => !p.active).map((p) => [p, "No rules yet", title(p.app), "Write rules", "rules"]),
+    ...pages.filter((p) => p.paused).map((p) => [p, "Schedule paused", p.paused, "Open", "settings"]),
+  ];
+  return [
+    h("div", { class: "grid g4" },
+      kpi("var(--a2)", "Pages", pages.length, badge(stuck.length ? "bad" : "good", stuck.length ? `${stuck.length} held` : "All working")),
+      kpi("var(--good)", "Records read", total.toLocaleString("en-GB"), badge("", `${pages.filter((p) => p.records).length} pages`)),
+      kpi("var(--chart)", "Clean runs", recent.length ? pct(clean / recent.length) : "–", badge("", `last ${recent.length}`)),
+      kpi("var(--warn)", "Releases", releasing.length, badge(releasing.length ? "accent" : "", releasing.length ? "In progress" : "None open"))),
+    h("div", { class: "grid g-side" },
+      card("", h("div", { class: "card-head" }, h("div", null, h("div", { class: "muted" }, `Records per visit, ${title(s.app)}`), h("div", { class: "big" }, d?.runs[0] ? plural(d.runs[0].records, "record") : "–")), h("div", { class: "end" }, h("a", { class: "btn sm", ...open(s, "runs") }, "All runs", icon("arrow-right")))),
+        d ? history(app, d.runs.slice(0, 14)) : h("div", { class: "chart-wait" })),
+      first ? h("section", { class: "card hero" }, h("div", { class: "row" }, badge("glass stop", h("i", { class: "dot" }), "Run held"), h("span", { class: "muted small" }, ago(first.last_at))),
+        h("h2", null, title(first.app)), h("p", null, cap(first.problem || "The visit failed")), h("div", { class: "fill" }), h("p", { class: "huge" }, h("b", null, first.records ?? 0), `${first.records === 1 ? "record" : "records"} with v${first.active}${first.release ? `, v${first.release.version} ${first.release.state === "canary" ? "in canary" : "watched"}` : ""}`),
+        h("a", { class: "btn", "data-key": "first", ...open(first, first.release ? "releases" : "rules") }, first.release ? `Open v${first.release.version}` : "Repair the rules", icon("arrow-right")))
+        : h("section", { class: "card hero" }, badge("glass", icon("circle-check"), "All working"), h("h2", null, "Nothing is held"), h("div", { class: "fill" }), h("p", { class: "huge" }, h("b", null, total), "records"), h("a", { class: "btn", ...open(pages[0], "data") }, "Open the data", icon("arrow-right")))),
+    h("div", { class: "grid g-side" },
+      card("flush", head("globe", "Pages"), h("div", { class: "scroll" }, h("table", { class: "pages" },
+        h("thead", null, h("tr", null, ["Page", "Status", "Records", "Rules", "Next visit"].map((c, i) => h("th", { scope: "col", class: i === 2 ? "r" : null }, c)))),
+        h("tbody", null, pages.map((p) => h("tr", { class: "pick", onclick: () => { location.hash = open(p).href; } },
+          h("td", null, h("a", { class: "cell", ...open(p) }, title(p.app)), h("span", { class: "sub" }, cap(words(p.page)))),
+          h("td", null, p.status ? status(p, label(p)) : badge("", "Not run")),
+          h("td", { class: "r" }, p.records ?? "–"), h("td", null, p.active ? `v${p.active}` : "–", p.release ? h("span", { class: "sub" }, `v${p.release.version} ${p.release.state === "canary" ? "in canary" : "watched"}`) : null),
+          h("td", null, p.paused ? "Paused" : p.next_at && p.every_minutes ? when(p.next_at) : "By hand"))))))),
+      h("div", { class: "stack" },
+        todo.length ? card("flush", head("list-checks", "Needs you", h("span", { class: "muted small" }, todo.length)), h("div", { class: "list" }, todo.map(([p, a, b, c, v]) => h("div", null, h("div", { class: "grow" }, h("b", null, a), h("div", { class: "small muted" }, b)), h("a", { class: "btn sm", ...open(p, v) }, c))))) : null,
+        d ? activity(d.activity.slice(0, 5)) : skeleton(3)))];
+}
+
+function history(app, list) {
+  const { s } = app;
+  if (!list.length) return h("p", { class: "muted" }, "No runs yet");
+  return area(list.slice().reverse().map((r) => ({
+    key: `pt-${r.id}`, label: day(r.at), value: r.records, tone: r.accepted ? "warn" : held(r) ? "bad" : "", on: s.view === "runs" && r.id === s.run?.id,
+    tip: `${label(r).toLowerCase()}, ${day(r.at)}`, onclick: () => { if (s.view === "runs") app.selectRun(r.id); else { app.selectRun(r.id); app.go("runs"); } },
+  })), { name: "Records per visit" });
+}
+
+const activity = (list) => card("flush", head("activity", "Activity"), list.length ? h("ol", { class: "feed" }, list.map((a) => h("li", null, h("div", null, a.text), h("span", { class: "small muted" }, `${a.actor}, ${when(a.at)}`)))) : h("p", { class: "pad muted" }, "Nothing yet"));
 
 // --------------------------------------------------------------------------------- rules
 
+function result(app) {
+  const { s } = app, r = s.run, ent = app.entity(), rule = app.rule(), n = s.edits.length, active = s.detail.active;
+  if (!r) return null;
+  if (!ent || !rule) return h("section", { class: "card hero slim" }, h("div", { class: "grow" }, badge("glass", h("i", { class: "dot" }), label(r)), h("h2", null, r.captured ? "Reading the page" : r.status === "error" ? "The visit failed" : "This capture is no longer stored"), r.notes?.[0] ? h("p", null, r.notes[0]) : null));
+  const cells = ent.records.flatMap((x) => rule.fields.map((f) => x.values[f.name]?.v ?? null)), filled = cells.length ? cells.filter((v) => v !== null).length / cells.length : 0;
+  const str = rule.fields.map((f) => s.strength?.[`${rule.entity}.${f.name}`]?.strength).filter((x) => x !== undefined), avg = str.length ? str.reduce((a, b) => a + b, 0) / str.length : null;
+  const past = (s.impact || []).slice(-14).filter((x) => x.compared && rule.fields.some((f) => x.cells[`${rule.entity}.${f.name}`]?.n)), same = past.filter((x) => rule.fields.every((f) => state(x, `${rule.entity}.${f.name}`) === "ok")).length;
+  const p = problem(r), draft = n || s.undo.length || s.redo.length;
+  const works = ent.total && filled > 0.9;
+  const text = n ? [badge("glass", h("i", { class: "dot" }), plural(n, "unsaved edit")), h("h2", null, works ? "The draft reads this page" : "The draft misses values"), h("p", null, `Based on v${s.version}`)]
+    : held(r) || r.accepted && r.status === "fail" ? [badge(`glass ${held(r) ? "stop" : ""}`, h("i", { class: "dot" }), `${label(r)} ${day(r.at)}`), h("h2", null, p.text), h("p", null, [p.more > 0 ? `${p.more} more findings` : null, p.cause].filter(Boolean).join(". "))]
+      : [badge("glass", h("i", { class: "dot" }), `${label(r)} ${day(r.at)}`), h("h2", null, works ? `v${s.version} reads this page` : `v${s.version} misses values here`), h("p", null, s.version === active ? "Active rules" : `v${active} is active`)];
+  const dial = (name, v, sub) => h("div", { class: "dial" }, v === null ? h("span", { class: "ring wait" }) : ring(v, 46, name), h("div", null, h("b", null, sub), h("span", null, name)));
+  return h("section", { class: "card hero live", "aria-label": "Test result" },
+    h("div", { class: "grow" }, text),
+    h("div", { class: "dials" }, h("div", { class: "dial" }, h("strong", null, ent.total), h("div", null, h("b", null, words(ent.total === 1 && rule.entity.endsWith("s") ? rule.entity.slice(0, -1) : rule.entity)), h("span", null, "found"))),
+      dial("Values", filled, `${cells.filter((v) => v !== null).length} of ${cells.length}`), dial("Strength", avg, avg === null ? (s.strength ? "None" : "Testing") : avg < 0.6 ? "Fragile" : avg < 0.8 ? "Fair" : "Strong"), dial("Past runs", s.impact && past.length ? same / past.length : null, s.impact ? (past.length ? `${same} of ${past.length}` : "New layout") : "Testing")),
+    app.canEdit ? h("div", { class: "actions" },
+      draft ? h("div", { class: "group" }, iconBtn("undo-2", "Undo", { "data-key": "undo", disabled: !s.undo.length || s.busy, onclick: () => app.undo() }), iconBtn("redo-2", "Redo", { "data-key": "redo", disabled: !s.redo.length || s.busy, onclick: () => app.redo() }), n ? iconBtn("trash-2", "Discard", { "data-key": "discard", onclick: () => app.discard() }) : null) : null,
+      n ? [btn("ghost", "save", "Save", { "data-key": "save", disabled: s.busy, onclick: () => app.save(false) }),
+        btn("solid", "rocket", "Start canary", { "data-key": "release", disabled: s.busy || !!s.detail.release, title: s.detail.release ? "Another version is being released" : null, onclick: () => app.save(true) })]
+        : held(r) ? [r.captured && !p.site ? btn("solid", "wand-sparkles", s.busy ? "Repairing" : "Repair all", { "data-key": "repair", disabled: s.busy, onclick: () => app.repair() }) : null, accept(app, r, "ghost")] : null) : null);
+}
+
+const accept = (app, r, cls = "") => (r.status === "fail" && !r.accepted && r.records && app.canEdit ? btn(cls, "circle-check", "Publish anyway", { "data-key": "accept", onclick: (e) => { e.stopPropagation(); app.call(`runs/${r.id}/accept`, { method: "POST" }, "Published"); } }) : null);
+
 function rules(app) {
   const { s } = app, ent = app.entity(), rule = app.rule();
-  if (!rule) {
-    return h("div", { class: "pad" }, head("Rules"), s.run && !s.run.captured ? h("p", null, s.run.status === "error" ? `The visit failed. ${s.run.notes?.[0] || ""}` : "This capture is no longer stored. Pick a newer run.") : s.run ? "Loading" : h("div", { class: "row" }, "Run the page once to see its rules at work."));
-  }
-  const n = ent.total, active = s.detail.active;
-  const step = (d) => app.set({ rec: (s.rec + d + ent.records.length) % ent.records.length });
-  const cells = Math.min(14, s.impact?.length || 14);
-  const box = h("div", { class: "pad" },
-    h("div", { class: "row" }, title(app, rule.entity),
-      h("select", { "aria-label": "Rule version", "data-key": "version", value: s.version, onchange: (e) => { Object.assign(s, { version: Number(e.target.value), edits: [], undo: [], redo: [], choices: null }); app.evaluate(); } },
+  if (!rule) return s.run && !s.run.captured ? empty("image", s.run.status === "error" ? "The visit failed" : "This capture is no longer stored") : s.run ? skeleton(8) : empty("play", "No runs yet");
+  const active = s.detail.active, step = (d) => app.set({ rec: (s.rec + d + ent.records.length) % ent.records.length });
+  return card("flush builder",
+    h("div", { class: "card-head" }, chip("square-mouse-pointer", "Rules"),
+      h("select", { class: "field auto", "aria-label": "Rule version", "data-key": "version", value: s.version, onchange: (e) => { Object.assign(s, { version: Number(e.target.value), edits: [], undo: [], redo: [], choices: null }); app.evaluate(); } },
         s.detail.versions.slice().reverse().map((v) => h("option", { value: v.version }, `v${v.version}${v.version === active ? ", active" : ""}`))),
-      rule.kind === "list" && ent.records.length ? h("div", { class: "end" },
-        h("button", { class: "btn sq", "aria-label": "Previous record", "data-key": "rec-", onclick: () => step(-1) }, "‹"),
-        h("span", null, `${s.rec + 1} of ${n}`),
-        h("button", { class: "btn sq", "aria-label": "Next record", "data-key": "rec+", onclick: () => step(1) }, "›")) : null),
-    draftBar(app), !s.edits.length && trouble(app, true),
-    h("div", null,
-      h("div", { class: "rhead", style: { "--cells": `${cells * 8}px` } }, h("span", null, "Field"), h("span", null, "Value"), h("span", { class: "num", title: "Share of simulated page changes the rule survives" }, "Strength"), h("span", { class: "cells-h" }, "Past runs")),
-      h("ul", { class: "rules", style: { "--cells": `${cells * 8}px` } },
-        rule.container && line(app, "container", null, rule.container, plural(n, "record")),
-        rule.fields.map((f) => line(app, "field", f, f.selectors, ent.records[s.rec]?.values[f.name])),
-        rule.next && line(app, "next", null, rule.next, sel(rule.next[0] || {})))));
-  return box;
-}
-
-function draftBar(app) {
-  const { s } = app, n = s.edits.length;
-  if (!n && !s.undo.length && !s.redo.length) return null;
-  return h("div", { class: "row" },
-    h("button", { class: "btn", "data-key": "undo", disabled: !s.undo.length || s.busy, onclick: () => app.undo() }, "Undo"),
-    h("button", { class: "btn", "data-key": "redo", disabled: !s.redo.length || s.busy, onclick: () => app.redo() }, "Redo"),
-    n ? h("button", { class: "btn", "data-key": "discard", onclick: () => app.discard() }, "Discard") : null,
-    n ? h("div", { class: "end" }, h("span", { class: "muted" }, plural(n, "edit")),
-      h("button", { class: "btn", "data-key": "save", disabled: s.busy, onclick: () => app.save(false) }, "Save"),
-      h("button", { class: "btn main", "data-key": "release", disabled: s.busy || !!s.detail.release, title: s.detail.release ? "Another version is being released" : null, onclick: () => app.save(true) }, "Start canary")) : null);
-}
-
-function trouble(app, fix) {
-  const { s } = app, r = s.run;
-  if (!r || !["fail", "error"].includes(r.status)) return null;
-  const bad = r.findings.filter((f) => f.level === "fail");
-  const text = bad.length ? bad.map((f) => `${cap(words(f.field || f.entity))}: ${lower(f.text)}`).join(". ") + "." : r.notes?.[0] || "The visit failed";
-  const site = bad.length && bad.every((f) => f.cause === "site");
-  return h("div", { class: `note ${r.accepted ? "" : "fail"}` },
-    h("p", null, h("span", { class: "b" }, `${r.accepted ? "Published by hand" : r.status === "error" ? "Visit failed" : "Held"} ${day(r.at)}. `), text, bad.length ? ` ${site ? "The page layout is unchanged." : "The page layout changed."}` : ""),
-    app.canEdit && !r.accepted && h("div", { class: "end" },
-      fix && r.captured && !site ? h("button", { class: "btn main", "data-key": "repair", disabled: s.busy, onclick: () => app.repair() }, s.busy ? "Repairing" : "Repair") : null,
-      r.status === "fail" && r.records ? h("button", { class: "btn", "data-key": "accept", onclick: () => app.call(`runs/${r.id}/accept`, { method: "POST" }, "Published") }, "Publish anyway") : null));
+      rule.kind === "list" && ent.records.length ? h("div", { class: "end stepper" },
+        iconBtn("chevron-left", "Previous record", { "data-key": "rec-", onclick: () => step(-1) }),
+        h("span", null, `${s.rec + 1} of ${ent.total}`),
+        iconBtn("chevron-right", "Next record", { "data-key": "rec+", onclick: () => step(1) })) : null),
+    h("div", { class: "tabs" }, entities(app)),
+    h("ul", { class: "rules" },
+      rule.container && line(app, "container", null, rule.container, plural(ent.total, "record")),
+      rule.fields.map((f) => line(app, "field", f, f.selectors, ent.records[s.rec]?.values[f.name])),
+      rule.next && line(app, "next", null, rule.next, sel(rule.next[0] || {}))));
 }
 
 function line(app, target, f, chain, value) {
@@ -88,15 +150,17 @@ function line(app, target, f, chain, value) {
   const k = target === "field" ? `${rule.entity}.${name}` : rule.entity;
   const st = target === "next" ? null : s.strength?.[k];
   const edited = s.edits.some((e) => e.target === target && e.entity === rule.entity && (target !== "field" || e.field === name));
-  const missing = target === "field" && (!value || value.v === null);
+  const none = target === "container" && !app.entity().total, missing = none || target === "field" && (!value || value.v === null);
   const text = target === "field" ? (value ? short(value.v) : "–") : value;
+  const used = chain[value?.by ?? 0];
   const toggle = () => { const open = !on; s.choices = s.choices?.field === name ? s.choices : null; s.row = open && target !== "field" ? name : null; app.set({ field: open && target === "field" ? name : null }); };
   return h("li", { class: `rule ${on ? "on" : ""}`, "data-linked": on && target === "field" ? true : null, onmouseenter: (e) => target === "field" && !s.field && app.peek(name, e.currentTarget), onmouseleave: () => app.peek(null) },
-    h("button", { "aria-expanded": on ? "true" : "false", "data-key": `rule-${name}`, onclick: toggle },
-      h("span", { class: `n ${edited ? "edited" : ""}` }, NAMES[name] && target !== "field" ? NAMES[name] : words(name)),
-      h("span", { class: `v ${target === "next" ? "mono" : ""} ${missing ? "bad" : ""}`, title: target === "field" ? show(value?.v) : text }, missing ? (chain.length ? "Not found" : "No rule") : text),
-      h("span", { class: `num ${st && st.strength < 0.6 ? "warnc b" : ""}` }, st ? pct(st.strength) : "–"),
-      target === "field" ? cellsOf(app, k) : h("span", { class: "cells" })),
+    h("button", { type: "button", "aria-expanded": on ? "true" : "false", "data-key": `rule-${name}`, onclick: toggle },
+      h("span", { class: "tile" }, icon(target === "container" ? "layers" : target === "next" ? "chevrons-right" : TYPES[f.type] || "type")),
+      h("span", { class: "n" }, h("b", null, target === "field" ? cap(words(name)) : NAMES[name], edited ? h("i", { class: "dot", title: "Edited" }, h("span", { class: "sr" }, "edited")) : null), h("code", { title: used ? sel(used) : null }, used ? sel(used) : "No rule")),
+      target === "next" ? h("span") : h("span", { class: `v ${missing ? "miss" : ""}`, title: target === "field" ? show(value?.v) : text }, missing ? (chain.length ? "Not found" : "No rule") : text),
+      target === "field" ? cellsOf(app, k) : h("span", { class: "cells" }),
+      st ? ring(st.strength) : h("span", { class: "ring none" }), h("span", { class: "chev" }, icon("chevron-down"))),
     on && open(app, target, f, chain, st, k));
 }
 
@@ -127,26 +191,27 @@ function open(app, target, f, chain, st, k) {
   const move = (i, d) => { const c = chain.slice(); [c[i], c[i + d]] = [c[i + d], c[i]]; commit(c); };
   const rec = app.entity().records[s.rec], hit = name && rec?.values[name];
   const ch = s.choices?.field === name && name ? s.choices : null;
-  const input = (x, i) => h("input", { value: sel(x), "aria-label": `Selector ${i + 1}`, "data-key": `sel-${name || target}-${i}`, spellcheck: "false", readonly: ro, onchange: (e) => { const v = e.target.value.trim(); if (v) commit(chain.map((y, j) => (j === i ? { ...read(v), attr: x.attr } : y))); } });
+  const input = (x, i) => h("input", { class: "field code", value: sel(x), "aria-label": `Selector ${i + 1}`, "data-key": `sel-${name || target}-${i}`, spellcheck: "false", readonly: ro, onchange: (e) => { const v = e.target.value.trim(); if (v) commit(chain.map((y, j) => (j === i ? { ...read(v), attr: x.attr } : y))); } });
   const weak = (st?.changes || []).filter((c) => c.right < 0.995);
   const past = (s.impact || []).filter((x) => name && ["lost", "moved"].includes(state(x, k)));
   return h("div", { class: "open" },
-    ch && ch.res.choices.length > 1 && h("fieldset", { class: "ways", style: { border: 0, margin: 0, padding: 0 } }, h("legend", { class: "b" }, "Read from"),
-      ch.res.choices.map((c, i) => h("label", null, h("input", { type: "radio", name: "way", checked: i === ch.i, onchange: () => app.useChoice(name, ch.res, i, true) }), h("span", null, c.source), h("span", { class: "muted" }, c.sample.map(show).join(", ")), h("span", null, pct(c.strength.strength))))),
-    h("ol", { class: "chain", "aria-label": "Selectors, tried in order" }, chain.map((x, i) => h("li", null,
-      h("span", { class: hit?.by === i ? "b" : "muted", title: hit?.by === i ? "Used for this record" : null }, hit?.by === i ? "●" : i + 1),
+    !ro && (name || chain.length < 5) ? h("div", { class: "row" },
+      name && btn("primary sm", "mouse-pointer-click", "Point at it", { "data-key": `pick-${name}`, disabled: s.busy, onclick: () => app.set({ armed: name }) }),
+      name && chain.length ? btn("sm", "shield-check", "Strengthen", { "data-key": `hard-${name}`, disabled: s.busy, onclick: () => app.harden(name) }) : null) : null,
+    ch && ch.res.choices.length > 1 && h("fieldset", { class: "ways" }, h("legend", null, "Read from"),
+      ch.res.choices.map((c, i) => h("label", { class: i === ch.i ? "on" : null }, h("input", { type: "radio", name: "way", checked: i === ch.i, onchange: () => app.useChoice(name, ch.res, i, true) }), h("b", null, c.source), h("span", { class: "muted" }, c.sample.map(show).join(", ")), h("span", null, pct(c.strength.strength))))),
+    h("ol", { class: "chain", "aria-label": "Selectors, tried in order" }, chain.map((x, i) => h("li", { class: hit?.by === i ? "used" : null },
+      h("span", { class: "no", title: hit?.by === i ? "Used for this record" : null }, i + 1),
       input(x, i),
-      target === "field" ? h("input", { value: x.attr, "aria-label": `Read from, selector ${i + 1}`, "data-key": `attr-${name}-${i}`, readonly: ro, onchange: (e) => commit(chain.map((y, j) => (j === i ? { ...x, attr: e.target.value.trim() || "text" } : y))) }) : h("span"),
+      target === "field" ? h("input", { class: "field code", value: x.attr, "aria-label": `Read from, selector ${i + 1}`, "data-key": `attr-${name}-${i}`, readonly: ro, onchange: (e) => commit(chain.map((y, j) => (j === i ? { ...x, attr: e.target.value.trim() || "text" } : y))) }) : h("span"),
       !ro && h("span", { class: "btns" },
-        h("button", { class: "btn sq", "aria-label": `Move selector ${i + 1} up`, "data-key": `up-${name}-${i}`, disabled: i === 0, onclick: () => move(i, -1) }, "↑"),
-        h("button", { class: "btn sq", "aria-label": `Remove selector ${i + 1}`, "data-key": `rm-${name}-${i}`, disabled: chain.length === 1, onclick: () => commit(chain.filter((_, j) => j !== i)) }, "×"))))),
-    !ro && h("div", { class: "row" },
-      name && h("button", { class: "btn main", "data-key": `pick-${name}`, disabled: s.busy, onclick: () => app.set({ armed: name }) }, "Point at it"),
-      name && chain.length ? h("button", { class: "btn", "data-key": `hard-${name}`, disabled: s.busy, onclick: () => app.harden(name) }, "Strengthen") : null,
-      chain.length < 5 && h("form", { class: "row", style: { flex: "1 1 180px" }, onsubmit: (e) => { e.preventDefault(); const v = e.target.elements.add.value.trim(); if (v) commit([...chain, { ...read(v), attr: chain[0]?.attr || "text" }]); } },
-        h("input", { name: "add", placeholder: "CSS or XPath", "aria-label": "New selector", class: "mono", style: { flex: "1 1 100px" }, spellcheck: "false" }), h("button", { class: "btn" }, "Add"))),
-    weak.length ? h("section", { class: "block" }, h("h3", null, "Breaks when"), h("ul", { class: "surv" }, weak.map((c) => h("li", null, h("span", null, c.label), h("span", { class: c.wrong ? "bad" : "muted" }, c.wrong ? `${pct(c.wrong)} wrong` : `${pct(1 - c.right)} missing`))))) : null,
-    past.length ? h("section", { class: "block" }, h("h3", null, "On past runs"), h("ul", { class: "surv" }, past.slice(-6).map((x) => { const c = x.cells[k], r = s.detail.runs.find((y) => y.id === x.run); return h("li", null, h("button", { class: "link", onclick: () => app.selectRun(x.run) }, r ? day(r.at) : x.run), h("span", null, c.changed && !c.lost ? `${c.changed} different` : `${c.lost || c.n} missing`)); }))) : null);
+        iconBtn("arrow-up", `Move selector ${i + 1} up`, { "data-key": `up-${name}-${i}`, disabled: i === 0, onclick: () => move(i, -1) }),
+        iconBtn("x", `Remove selector ${i + 1}`, { "data-key": `rm-${name}-${i}`, disabled: chain.length === 1, onclick: () => commit(chain.filter((_, j) => j !== i)) })))),
+      !ro && chain.length < 5 ? h("li", null, h("span", { class: "no" }, icon("plus")), h("form", { onsubmit: (e) => { e.preventDefault(); const v = e.target.elements.add.value.trim(); if (v) commit([...chain, { ...read(v), attr: chain[0]?.attr || "text" }]); } },
+        h("input", { name: "add", placeholder: "CSS or XPath", "aria-label": "New selector", class: "field code", spellcheck: "false" }), h("button", { class: "btn sm" }, "Add"))) : null),
+    weak.length || past.length ? h("div", { class: "facts2" },
+      weak.length ? h("section", { class: "well" }, h("h3", null, "Breaks when"), h("ul", null, weak.map((c) => h("li", null, h("span", null, c.label), badge(c.wrong ? "bad" : "warn", c.wrong ? `${pct(c.wrong)} wrong` : `${pct(1 - c.right)} missing`))))) : null,
+      past.length ? h("section", { class: "well" }, h("h3", null, "On past runs"), h("ul", null, past.slice(-6).map((x) => { const c = x.cells[k], r = s.detail.runs.find((y) => y.id === x.run); return h("li", null, h("button", { type: "button", class: "link", onclick: () => app.selectRun(x.run) }, r ? day(r.at) : x.run), badge(c.changed && !c.lost ? "warn" : "bad", c.changed && !c.lost ? `${c.changed} different` : `${c.lost || c.n} missing`)); }))) : null) : null);
 }
 
 // --------------------------------------------------------------------------------- data
@@ -164,9 +229,8 @@ function loadRecords(app) {
   return null;
 }
 
-function data(app) {
+function readData(app) {
   const { s } = app;
-  if (!s.run) return empty("No data yet");
   const got = loadRecords(app);
   const names = got ? Object.keys(got.now.data || {}) : [];
   const ent = app.rule()?.entity && names.includes(app.rule().entity) ? app.rule().entity : names[0];
@@ -177,93 +241,117 @@ function data(app) {
   const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !c.startsWith("_"));
   const num = Object.fromEntries(cols.map((c) => [c, rows.some((r) => typeof r[c] === "number")]));
   const moved = (r, c) => { const o = old.get(String(key ? r[key] : rows.indexOf(r))); return o && typeof r[c] !== "string" && o[c] !== r[c] && o[c] !== undefined ? o[c] : undefined; };
-  const only = s.only && got?.was, list = rows.map((r, i) => [r, i]).filter(([r]) => !only || cols.some((c) => moved(r, c) !== undefined));
-  const pub = s.detail.published;
+  const differs = rows.map((r, i) => [r, i]).filter(([r]) => cols.some((c) => moved(r, c) !== undefined));
+  return { got, ent, rows, cols, num, moved, differs };
+}
+
+function dataTop(app) {
+  const { s } = app, { got, ent = app.rule()?.entity, rows, differs } = readData(app);
+  const pub = s.detail.published, back = s.detail.runs.slice(0, 14).reverse(), good = back.filter((r) => !held(r));
+  const p = held(s.run) ? problem(s.run) : null, medians = [...new Set(good.flatMap((r) => Object.keys(r.numbers)))].filter((k) => k.startsWith(`${ent || app.rule()?.entity}.`)).map((k) => k.slice(k.indexOf(".") + 1)).slice(0, 2);
+  const last = (c) => good.findLast((r) => r.numbers[`${ent}.${c}`] !== undefined)?.numbers[`${ent}.${c}`];
+  return [
+    h("div", { class: "grid g4" },
+      kpi("var(--chart)", `Records, ${day(s.run.at)}`, s.run.records, status(s.run, label(s.run)), spark(back.map((r) => r.records))),
+      medians.map((c) => kpi("var(--a2)", `Median ${words(c)}`, round(last(c)), null, spark(good.map((r) => r.numbers[`${ent}.${c}`])))),
+      kpi("var(--warn)", got?.was ? `Changed since ${day(got.was.at)}` : "Changed", got ? differs.length : "–", rows.length ? badge("", `of ${rows.length}`) : null, h("div", { class: "meter" }, h("i", { style: { width: pct(rows.length ? differs.length / rows.length : 0) } })))),
+    p ? h("div", { class: "alert" }, h("span", { class: "tile bad" }, icon("triangle-alert")), h("div", { class: "grow" }, h("b", null, p.text), h("div", { class: "small muted" }, [p.more > 0 ? `${p.more} more findings` : null, pub && pub.run !== s.run.id ? `Downloads use the run of ${day(pub.at)}` : null].filter(Boolean).join(". "))),
+      pub && pub.run !== s.run.id ? btn("sm", null, `Show ${day(pub.at)}`, { onclick: () => app.selectRun(pub.run) }) : null, accept(app, s.run, "sm")) : null];
+}
+
+function data(app) {
+  const { s } = app;
+  if (!s.run) return empty("table-2", "No data yet");
+  const { got, ent, rows, cols, num, moved, differs } = readData(app), pub = s.detail.published;
+  const only = s.only && got?.was, list = only ? differs : rows.map((r, i) => [r, i]);
   const file = (f) => ({ href: link(`${app.base()}/data?format=${f}${ent ? `&entity=${encodeURIComponent(ent)}` : ""}`), download: `${s.app}-${s.page}.${f}` });
-  return h("div", { class: "pad" },
-    h("div", { class: "row" }, h("h2", null, `${label(s.run)} ${day(s.run.at)}`), tabs(app),
-      h("div", { class: "end" }, pub && h("a", { class: "btn", ...file("csv") }, "Download CSV"), pub && h("a", { class: "btn", ...file("json") }, "JSON"))),
-    trouble(app),
-    pub && pub.run !== s.run.id && s.run.status === "fail" && !s.run.accepted ? h("p", null, "Downloads use ", h("button", { class: "link", onclick: () => app.selectRun(pub.run) }, `the run of ${day(pub.at)}`), ".") : null,
-    !got ? "Loading" : !rows.length ? h("p", null, "No records") : [
-      got.was && h("label", { class: "row" }, h("input", { type: "checkbox", checked: !!s.only, "data-key": "only", onchange: (e) => app.set({ only: e.target.checked }) }), `Only records that changed since ${day(got.was.at)}`),
-      h("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "Records" }, h("table", null,
-        h("thead", null, h("tr", null, cols.map((c) => h("th", { class: num[c] ? "num" : null, scope: "col" }, words(c))))),
-        h("tbody", null, list.map(([r, i]) => h("tr", { class: `pick ${i === s.rec && ent === app.rule()?.entity ? "on" : ""}`, onclick: () => app.set({ rec: i }) }, cols.map((c, j) => {
-          const was = moved(r, c), v = short(r[c]);
-          const cell = was !== undefined ? [h("span", { class: "was" }, show(was)), h("span", { class: "now" }, v)] : v;
-          return h("td", { class: num[c] ? "num" : "cut", title: num[c] ? null : v }, j === 0 ? h("button", { class: "link", style: { textDecoration: "none", textAlign: "left" }, "data-key": `r-${i}` }, cell) : cell);
-        })))))),
-      !list.length && h("p", null, "Nothing changed")]);
+  return card("flush", h("div", { class: "card-head" }, chip("table-2", s.values?.entities?.length > 1 ? "Records" : cap(words(ent || "records"))), entities(app),
+      h("div", { class: "end" },
+        got?.was && rows.length ? h("div", { class: "seg", role: "group", "aria-label": "Records shown" }, [["All", false], ["Changed", true]].map(([t, v]) => h("button", { type: "button", "aria-pressed": !!s.only === v ? "true" : "false", "data-key": `only-${v}`, onclick: () => app.set({ only: v }) }, t))) : null,
+        pub && h("a", { class: "btn sm", ...file("json") }, icon("download"), "JSON"), pub && h("a", { class: "btn sm primary", ...file("csv") }, icon("download"), "CSV"))),
+      !got ? h("div", { class: "pad" }, skeleton(5)) : !list.length ? h("p", { class: "pad muted" }, rows.length ? "Nothing changed" : "No records in this run")
+        : h("div", { class: "scroll tall", tabindex: "0", role: "region", "aria-label": "Records" }, h("table", null,
+          h("thead", null, h("tr", null, cols.map((c) => h("th", { class: num[c] ? "r" : null, scope: "col" }, words(c))))),
+          h("tbody", null, list.map(([r, i]) => h("tr", { class: `pick ${i === s.rec && ent === app.rule()?.entity ? "on" : ""}`, onclick: () => app.set({ rec: i }) }, cols.map((c, j) => {
+            const was = moved(r, c), v = typeof r[c] === "boolean" ? badge(r[c] ? "good" : "", show(r[c])) : short(r[c]);
+            const cell = was !== undefined ? [h("span", { class: "was" }, show(was)), h("b", { class: "now" }, v)] : v;
+            return h("td", { class: num[c] ? "r" : "cut", title: num[c] ? null : short(r[c]) }, j === 0 ? h("button", { type: "button", class: "cell", "data-key": `r-${i}` }, cell) : cell);
+          })))))));
 }
 
 // --------------------------------------------------------------------------------- runs
 
-function runs(app) {
-  const { s } = app, list = s.detail.runs, r = s.run;
-  if (!list.length) return empty("No runs yet", app.canEdit && h("button", { class: "btn main", onclick: () => app.job("run") }, "Run now"));
-  return h("div", { class: "pad" }, head("Runs"),
-    h("div", { class: "scroll" }, h("table", null,
-      h("thead", null, h("tr", null, ["Visit", "Result", "Records", "Rules", "Findings"].map((c) => h("th", { scope: "col", class: c === "Records" ? "num" : null }, c)))),
-      h("tbody", null, list.map((x) => h("tr", { class: `pick ${x.id === r?.id ? "on" : ""} ${x.id === r?.id && x.findings.length > 1 ? "tall" : ""}`, onclick: () => x.id !== r?.id && app.selectRun(x.id) },
-        h("td", null, h("button", { class: "link", style: { textDecoration: "none", whiteSpace: "nowrap" }, "data-key": `go-${x.id}` }, when(x.at))),
-        h("td", { class: ["fail", "error"].includes(x.status) && !x.accepted ? "bad b" : null, style: { whiteSpace: "nowrap" } }, label(x)),
-        h("td", { class: "num" }, x.records), h("td", null, `v${x.version}`),
-        h("td", null, x.id === r?.id ? details(x, app) : brief(x))))))));
-}
-
-const brief = (x) => { const n = x.findings.length, f = worst(x.findings)[0]; return [n ? `${cap(words(f.field || f.entity))}: ${lower(f.text)}${n > 1 ? `, and ${n - 1} more` : ""}` : x.notes?.[0] || "", x.canary ? h("div", { class: "muted" }, canaryText(x.canary)) : null]; };
 const canaryText = (c) => `Canary v${c.version}: ${{ pass: "clean", hold: "no verdict, the site itself looks wrong", fail: "failed" }[c.result]}`;
 
-function details(x, app) {
+function runs(app) {
+  const { s } = app, all = s.detail.runs, r = s.run;
+  if (!all.length) return empty("history", "No runs yet");
+  const f = s.runFilter || "all", pickers = { all: () => true, held, clean: (x) => !held(x) }, list = all.filter(pickers[f]);
+  return [
+    card("", head("activity", "Records per visit", h("span", { class: "key" }, h("i", { class: "dot", style: { "--c": "var(--chart)" } }), "Published", h("i", { class: "dot", style: { "--c": "var(--bad)" } }), "Held")), history(app, all.slice(0, 20))),
+    h("div", { class: "grid g-side" },
+      card("flush", h("div", { class: "card-head" }, chip("history", "Runs"), h("div", { class: "end seg", role: "group", "aria-label": "Runs shown" }, [["all", "All"], ["clean", "Clean"], ["held", "Held"]].map(([v, t]) => h("button", { type: "button", "aria-pressed": v === f ? "true" : "false", onclick: () => { s.runFilter = v; app.render(); } }, t)))),
+        list.length ? h("div", { class: "scroll" }, h("table", null,
+          h("thead", null, h("tr", null, ["Visit", "Result", "Records", "Rules"].map((c) => h("th", { scope: "col", class: c === "Records" ? "r" : null }, c)))),
+          h("tbody", null, list.map((x) => h("tr", { class: `pick ${x.id === r?.id ? "on" : ""}`, onclick: () => { if (x.id !== r?.id) app.selectRun(x.id); if (innerWidth <= 860) document.querySelector(".detail")?.scrollIntoView(); } },
+            h("td", null, h("button", { type: "button", class: "cell", "data-key": `go-${x.id}` }, when(x.at)), h("span", { class: "sub clip" }, x.findings.length ? say(worst(x.findings)[0]) : x.canary ? canaryText(x.canary) : x.notes?.[0] || "Clean")),
+            h("td", null, status(x, label(x))), h("td", { class: "r" }, x.records), h("td", null, `v${x.version}`)))))) : h("p", { class: "pad muted" }, "None")),
+      r ? details(app, r) : null)];
+}
+
+function details(app, x) {
   const f = worst(x.findings);
-  return h("div", { style: { display: "grid", gap: "8px" } },
-    f.length ? f.map((i) => h("div", null, h("span", { class: "b" }, cap(words(i.field || i.entity))), ` ${lower(i.text)}`,
-      i.rows?.length ? h("ul", null, i.rows.slice(0, 4).map((w) => h("li", null, `${w.label || w.key}: `, h("span", { class: "was", style: { textDecoration: "line-through" } }, show(w.before)), " ", h("span", { class: "b" }, show(w.after))))) : null)) : x.notes?.length ? x.notes[0] : "Clean",
-    x.canary ? h("div", null, canaryText(x.canary), x.canary.reasons?.length ? `. ${cap(x.canary.reasons[0])}` : "") : null,
-    x.status === "fail" && !x.accepted && x.records && app.canEdit ? h("div", null, h("button", { class: "btn", onclick: (e) => { e.stopPropagation(); app.call(`runs/${x.id}/accept`, { method: "POST" }, "Published"); } }, "Publish anyway")) : null);
+  return card("detail", h("div", { class: "card-head" }, h("div", null, h("h2", null, when(x.at)), h("p", { class: "muted small" }, `v${x.version}, ${plural(x.records, "record")}`)), h("div", { class: "end" }, status(x, label(x)))),
+    f.length ? h("ul", { class: "findings" }, f.map((i) => h("li", { class: i.level }, h("b", null, cap(words(i.field || i.entity))), h("p", null, cap(i.text)),
+      i.rows?.length ? h("ul", null, i.rows.slice(0, 4).map((w) => h("li", null, h("span", { class: "clip" }, w.label || w.key), h("span", null, h("span", { class: "was" }, show(w.before)), h("b", null, show(w.after)))))) : null)))
+      : h("div", { class: "well row" }, h("span", { class: "tile good" }, icon("circle-check")), x.notes?.[0] || "Clean"),
+    x.canary ? h("div", { class: "well" }, h("b", null, canaryText(x.canary)), x.canary.reasons?.length ? h("p", { class: "small muted" }, cap(x.canary.reasons[0])) : null) : null,
+    h("div", { class: "row" }, accept(app, x), x.captured ? h("a", { class: "btn", href: app.href("rules") }, icon("square-mouse-pointer"), "Open the page") : null));
 }
 
 // --------------------------------------------------------------------------------- releases
 
-const NOW = { canary: "In canary", watch: "Active, being watched", done: "Released", rolled_back: "Rolled back", cancelled: "Stopped" };
+const NOW = { canary: "In canary", watch: "Being watched", done: "Released", rolled_back: "Rolled back", cancelled: "Stopped" };
+
+function release(app) {
+  const { s } = app, d = s.detail, rel = d.release, at = !rel ? 3 : rel.state === "canary" ? 1 : 2;
+  const v = rel?.version ?? d.active, last = d.releases.find((r) => r.version === v);
+  const steps = [["Saved", "save"], ["Canary", "activity"], ["Watched", "clock"], ["Released", "circle-check"]];
+  return h("section", { class: "card hero live" },
+    h("div", { class: "grow" }, badge("glass", h("i", { class: "dot" }), rel ? NOW[rel.state] : "Active"),
+      h("h2", null, rel ? `v${rel.version} ${rel.state === "canary" ? "in canary" : "being watched"}` : v ? `v${v} is active` : "Nothing released yet"),
+      h("p", null, rel ? (rel.state === "canary" ? `${rel.passed} of ${rel.needed} clean runs` : `${plural(rel.watch_left, "run")} left`) : last?.ended ? `Released ${when(last.ended)}` : plural(d.versions.length, "version"))),
+    h("ol", { class: "track", "aria-label": "Release steps" }, steps.map(([t, pic], i) => h("li", { class: i < at ? "done" : i === at ? "now" : null, "aria-current": i === at ? "step" : null }, h("span", { class: "tile" }, icon(pic)), h("span", null, t), i === 1 && rel?.state === "canary" ? h("span", { class: "pips", "aria-hidden": "true" }, Array.from({ length: rel.needed }, (_, j) => h("i", { class: j < rel.passed ? "yes" : null }))) : null))),
+    rel && app.canEdit ? h("div", { class: "actions" }, btn("solid", "play", s.job ? "Running" : "Run now", { "data-key": "crun", disabled: !!s.job, onclick: () => app.job("run") }),
+      rel.state === "canary" ? btn("ghost", "x", "Stop", { "data-key": "cstop", onclick: () => app.call("release", { method: "DELETE" }, "Canary stopped") }) : null) : null);
+}
 
 function releases(app) {
   const { s } = app, d = s.detail, rel = d.release;
   const history = Object.fromEntries(d.releases.slice().reverse().map((r) => [r.version, r]));
-  const status = (v) => (rel?.version === v.version ? NOW[rel.state] : v.version === d.active ? "Active" : history[v.version] ? NOW[history[v.version].state] : v.status === "proposed" ? "Not released" : cap(v.status));
-  const vs = d.versions.slice().reverse(), openV = s.openV ?? vs[0].version;
-  return h("div", { class: "pad" }, head("Releases"),
-    rel && h("div", { class: "note" },
-      h("h3", null, `v${rel.version} ${rel.state === "canary" ? "in canary" : "being watched"}`),
-      rel.state === "canary" ? h("span", { class: "steps", role: "img", "aria-label": `${rel.passed} of ${rel.needed} clean runs` }, Array.from({ length: rel.needed }, (_, i) => h("i", { class: i < rel.passed ? "yes" : null }))) : null,
-      h("span", null, rel.state === "canary" ? `${rel.passed} of ${rel.needed} clean runs` : `${plural(rel.watch_left, "run")} left`),
-      app.canEdit && h("div", { class: "end" }, h("button", { class: "btn main", "data-key": "crun", disabled: !!s.job, onclick: () => app.job("run") }, s.job ? "Running" : "Run now"),
-        rel.state === "canary" && h("button", { class: "btn", "data-key": "cstop", onclick: () => app.call("release", { method: "DELETE" }, "Canary stopped") }, "Stop"))),
-    h("ul", { class: "rules" }, vs.map((v) => {
-      const on = openV === v.version;
-      return h("li", { class: `rule ${on ? "on" : ""}` },
-        h("button", { style: { gridTemplateColumns: "40px minmax(0,1fr) auto" }, "aria-expanded": on ? "true" : "false", "data-key": `ver-${v.version}`, onclick: () => { s.openV = on ? 0 : v.version; app.render(); } },
-          h("span", { class: "n" }, `v${v.version}`), h("span", { class: "v" }, !v.note || v.note === "generated" ? (v.parent ? "Edited" : "First rules") : v.note), h("span", { class: history[v.version]?.state === "rolled_back" && v.version !== d.active ? "bad" : null }, status(v))),
-        on && version(app, v, history[v.version]));
-    })));
+  const state = (v) => (rel?.version === v.version ? [NOW[rel.state], "accent"] : v.version === d.active ? ["Active", "good"] : history[v.version] ? [NOW[history[v.version].state], history[v.version].state === "rolled_back" ? "bad" : ""] : v.status === "proposed" ? ["Not released", ""] : [cap(v.status), ""]);
+  const vs = d.versions.slice().reverse(), openV = s.openV ?? vs[0].version, v = vs.find((x) => x.version === openV) || vs[0];
+  return h("div", { class: "grid g-list" },
+    card("flush", head("git-compare", "Versions"), h("div", { class: "list versions" }, vs.map((x) => h("button", { type: "button", "aria-pressed": x === v ? "true" : "false", "data-key": `ver-${x.version}`, onclick: () => { s.openV = x.version; app.render(); } },
+      h("span", { class: "tile" }, `v${x.version}`), h("span", { class: "grow" }, h("b", null, !x.note || x.note === "generated" ? (x.parent ? "Edited" : "First rules") : x.note), h("span", { class: "small muted" }, when(Date.parse(x.created) / 1000))), badge(state(x)[1], state(x)[0]))))),
+    version(app, v, history[v.version], state(v)));
 }
 
-function version(app, v, r) {
+function version(app, v, r, [text, tone]) {
   const { s } = app, d = s.detail, base = v.parent || (v.version !== d.active ? d.active : null), k = `${base}-${v.version}-${s.app}`;
   if (base && s.diff?.k !== k) {
     s.diff = { k };
     api(`${app.base()}/compare/${base}/${v.version}`).then((x) => { if (s.diff.k === k) { s.diff.changes = x.changes.filter((c) => c.kind !== "wait_changed"); app.render(); } }, (e) => app.toast(e.message));
   }
-  return h("div", { class: "open" },
-    h("p", { class: "muted" }, `Saved ${when(Date.parse(v.created) / 1000)}`, r?.reason ? `. ${cap(r.reason)}` : ""),
-    r?.checks?.length ? h("ul", { class: "checks", "aria-label": "Canary runs" }, r.checks.map((c) => h("li", null, h("span", null, when(c.at)), h("span", { class: c.result === "fail" ? "bad b" : c.result === "hold" ? "warnc b" : "b" }, { pass: "Clean", hold: "Hold", fail: "Failed" }[c.result]), h("span", null, cap(c.reasons[0] || plural(c.records, "record")))))) : null,
-    base && s.diff.changes ? h("section", { class: "block" }, h("h3", null, `Changed from v${base}`), s.diff.changes.length ? h("div", { class: "scroll" }, h("table", null, h("tbody", null, s.diff.changes.map((c) => h("tr", null, h("td", { class: "b" }, c.field ? [words(c.field), c.kind === "fallbacks" ? h("span", { class: "muted" }, " fallbacks") : c.kind === "transforms" ? h("span", { class: "muted" }, " steps") : null] : { container: "Records", pagination: "Next page" }[c.kind] || cap(words(c.kind))), h("td", { class: "mono" }, first(c.old)), h("td", { class: "mono" }, first(c.new))))))) : h("p", null, "No differences")) : null,
+  const NAME = { container: "Records", pagination: "Next page" }, SUB = { fallbacks: "Fallbacks", transforms: "Steps" };
+  return card("detail", h("div", { class: "card-head" }, h("div", null, h("h2", { class: "large" }, `v${v.version}`), h("p", { class: "muted small" }, r?.reason ? cap(r.reason) : `Saved ${when(Date.parse(v.created) / 1000)}`)), h("div", { class: "end" }, badge(tone, text))),
     h("div", { class: "row" },
-      app.canEdit && v.version !== d.active && !d.release && h("button", { class: "btn main", "data-key": `can-${v.version}`, onclick: () => app.call("release", { method: "POST", body: { version: v.version } }, `v${v.version} is in canary`) }, "Start canary"),
-      app.canEdit && v.version !== d.active && d.release?.state !== "canary" && h("button", { class: "btn", "data-key": `act-${v.version}`, onclick: () => { const was = d.active; app.call("activate", { method: "POST", body: { version: v.version, expected: was } }).then((ok) => ok && app.toast(`v${v.version} is active`, was ? ["Undo", () => app.call("activate", { method: "POST", body: { version: was, expected: v.version } }, `v${was} is active again`)] : undefined)); } }, "Make active"),
-      h("a", { class: "btn", href: `#/${encodeURIComponent(s.app)}/${encodeURIComponent(s.page)}/rules?v=${v.version}`, onclick: () => { Object.assign(s, { version: v.version, edits: [], undo: [], redo: [], choices: null }); setTimeout(() => app.evaluate()); } }, "Open rules"),
-      h("select", { "aria-label": "Export", value: "", onchange: (e) => { save(app, v.version, e.target.value); e.target.value = ""; } }, h("option", { value: "" }, "Export"), exporters(app).map((a) => h("option", { value: a.name }, a.name)))));
+      app.canEdit && v.version !== d.active && !d.release && btn("primary", "rocket", "Start canary", { "data-key": `can-${v.version}`, onclick: () => app.call("release", { method: "POST", body: { version: v.version } }, `v${v.version} is in canary`) }),
+      app.canEdit && v.version !== d.active && d.release?.state !== "canary" && btn("", "circle-check", "Make active", { "data-key": `act-${v.version}`, onclick: () => { const was = d.active; app.call("activate", { method: "POST", body: { version: v.version, expected: was } }).then((ok) => ok && app.toast(`v${v.version} is active`, was ? ["Undo", () => app.call("activate", { method: "POST", body: { version: was, expected: v.version } }, `v${was} is active again`)] : undefined)); } }),
+      h("a", { class: "btn", href: `#/${slug(s)}/rules?v=${v.version}`, onclick: () => { Object.assign(s, { version: v.version, edits: [], undo: [], redo: [], choices: null }); setTimeout(() => app.evaluate()); } }, icon("square-mouse-pointer"), "Open rules"),
+      h("select", { class: "field auto", "aria-label": "Export", value: "", onchange: (e) => { save(app, v.version, e.target.value); e.target.value = ""; } }, h("option", { value: "" }, "Export"), exporters(app).map((a) => h("option", { value: a.name }, cap(a.name))))),
+    r?.checks?.length ? h("section", null, h("h3", null, "Canary runs"), h("ul", { class: "checks" }, r.checks.map((c) => h("li", null, badge({ pass: "good", hold: "warn", fail: "bad" }[c.result], { pass: "Clean", hold: "Hold", fail: "Failed" }[c.result]), h("span", { class: "grow" }, cap(c.reasons[0] || plural(c.records, "record"))), h("span", { class: "small muted" }, when(c.at)))))) : null,
+    base && s.diff.changes ? h("section", null, h("h3", null, `Changed from v${base}`), s.diff.changes.length ? h("ul", { class: "diff" }, s.diff.changes.map((c) => h("li", null, h("b", null, c.field ? cap(words(c.field)) : NAME[c.kind] || cap(words(c.kind)), SUB[c.kind] ? h("span", { class: "small muted" }, SUB[c.kind]) : null), h("code", { class: "old" }, first(c.old)), icon("arrow-right"), h("code", { class: "new" }, first(c.new))))) : h("p", { class: "muted" }, "No differences")) : null);
 }
 
 const first = (x) => { const y = Array.isArray(x) ? x.join(", ") || null : x; return y === undefined || y === null ? "–" : typeof y === "object" ? sel(y) || JSON.stringify(y) : String(y); };
@@ -295,26 +383,27 @@ function settings(app) {
     const f = new FormData(e.target);
     app.call("schedule", { method: "PUT", body: { every_minutes: Number(f.get("every")) || null, max_pages: Number(f.get("pages")), canary_runs: Number(f.get("canary")) } }, "Saved");
   };
-  const field = (id, text, ctl) => [h("label", { for: id }, text), ctl];
-  return h("div", { class: "pad" }, head("Settings"),
-    site.paused ? h("div", { class: "note warn" }, h("p", null, `Schedule paused. ${cap(site.paused)}.`)) : null,
-    h("form", { class: "form", onsubmit: submit },
-      field("every", "Visit", h("select", { id: "every", name: "every", value: site.every_minutes || "", disabled: ro }, every.map(([v, t]) => h("option", { value: v }, t)))),
-      site.next_at && site.every_minutes && !site.paused ? [h("span", { class: "muted" }, "Next visit"), h("span", null, when(site.next_at))] : null,
-      field("pages", "Page limit per visit", h("input", { id: "pages", name: "pages", type: "number", min: 1, max: 500, value: site.max_pages, readonly: ro, required: true })),
-      field("canary", "Clean runs to release", h("input", { id: "canary", name: "canary", type: "number", min: 1, max: 20, value: site.canary_runs, readonly: ro, required: true })),
-      ro ? null : h("button", { class: "btn main" }, site.paused ? "Save and resume" : "Save")),
-    h("section", { class: "block" }, h("h3", null, "Activity"), s.detail.activity.length ? h("ul", { class: "checks" }, s.detail.activity.slice(0, 12).map((a) => h("li", null, h("span", null, when(a.at)), h("span", { class: "muted" }, a.actor), h("span", null, a.text)))) : h("p", null, "Nothing yet")),
-    s.extra.jobs?.length ? h("section", { class: "block" }, h("h3", null, "Jobs"), h("ul", { class: "checks" }, s.extra.jobs.slice().sort((a, b) => b.created - a.created).slice(0, 8).map((j) => h("li", null, h("span", null, ago(j.created)), h("span", { class: j.status === "error" ? "bad" : "muted" }, j.status), h("span", null, `${cap(j.op)} ${j.app} / ${j.page}`, j.error ? `. ${j.error}` : ""))))) : null,
-    h("section", { class: "block" }, h("h3", null, "Server"), h("dl", { class: "facts" },
-      h("dt", null, "Rule writer"), h("dd", null, s.status.engine === "heuristic" ? "Built-in, no API key" : `${s.status.engine}, ${s.status.model}`),
-      h("dt", null, "Access"), h("dd", null, s.session.demo ? demoAccess(app) : s.session.required ? [cap(s.session.role), " ", h("button", { class: "link", onclick: () => api("/api/session", { method: "DELETE" }).then(() => location.reload()) }, "Sign out")] : "Open on this computer"),
-      h("dt", null, "Version"), h("dd", null, s.status.version))));
+  const field = (id, text, ctl) => h("div", null, h("label", { for: id }, text), ctl);
+  const jobs = (s.extra.jobs || []).slice().sort((a, b) => b.created - a.created).slice(0, 6);
+  return h("div", { class: "grid g-side" }, h("div", { class: "stack" },
+    card("", head("clock", "Schedule", site.paused ? badge("warn", "Paused") : site.next_at && site.every_minutes ? badge("accent", `Next ${when(site.next_at)}`) : badge("", "Off")),
+      site.paused ? h("p", { class: "alert" }, icon("triangle-alert"), `${cap(site.paused)}.`) : null,
+      h("form", { class: "form", onsubmit: submit },
+        field("every", "Visit", h("select", { id: "every", class: "field", name: "every", value: site.every_minutes || "", disabled: ro }, every.map(([v, t]) => h("option", { value: v }, t)))),
+        field("pages", "Page limit per visit", h("input", { id: "pages", class: "field", name: "pages", type: "number", min: 1, max: 500, value: site.max_pages, readonly: ro, required: true })),
+        field("canary", "Clean runs to release", h("input", { id: "canary", class: "field", name: "canary", type: "number", min: 1, max: 20, value: site.canary_runs, readonly: ro, required: true })),
+        ro ? null : h("button", { class: "btn primary" }, icon("save"), site.paused ? "Save and resume" : "Save"))),
+    card("", head("user-round", "Access"), access(app)),
+    jobs.length ? card("flush", head("list-checks", "Jobs"), h("div", { class: "list" }, jobs.map((j) => h("div", null, h("div", { class: "grow" }, h("b", null, `${cap(j.op)} ${title(j.app)}`), h("div", { class: "small muted" }, j.error || ago(j.created))), badge({ done: "good", error: "bad" }[j.status] || "accent", cap(j.status)))))) : null),
+  h("div", { class: "stack" }, activity(s.detail.activity.slice(0, 8)),
+    card("", head("settings", "Server"), h("dl", { class: "facts" }, h("dt", null, "Rule writer"), h("dd", null, s.status.engine === "heuristic" ? "Built in" : `${cap(s.status.engine)}, ${s.status.model}`), h("dt", null, "Version"), h("dd", null, s.status.version)))));
 }
 
-function demoAccess(app) {
+function access(app) {
+  const { s } = app, out = () => api("/api/session", { method: "DELETE" }).then(() => location.reload());
+  if (!s.session.demo) return h("div", { class: "row" }, badge("accent", s.session.required ? cap(s.session.role) : "Open on this computer"), s.session.required ? btn("sm", "log-out", "Sign out", { onclick: out }) : null);
   const role = (r) => api("/api/session", { method: "POST", body: { role: r } }).then(() => location.reload());
-  return [
-    h("select", { "aria-label": "Access", value: app.s.session.role, onchange: (e) => role(e.target.value) }, h("option", { value: "editor" }, "Editor"), h("option", { value: "viewer" }, "Viewer")), " ",
-    h("button", { class: "btn", "data-key": "reset", onclick: () => api("/api/demo", { method: "DELETE" }).then(() => location.reload()) }, "Reset demo")];
+  return h("div", { class: "row" },
+    h("div", { class: "seg", role: "group", "aria-label": "Access" }, ["editor", "viewer"].map((r) => h("button", { type: "button", "aria-pressed": s.session.role === r ? "true" : "false", "data-key": `role-${r}`, onclick: () => role(r) }, cap(r)))),
+    btn("", "rotate-ccw", "Reset demo", { "data-key": "reset", onclick: () => api("/api/demo", { method: "DELETE" }).then(() => { location.hash = "#/"; location.reload(); }) }));
 }

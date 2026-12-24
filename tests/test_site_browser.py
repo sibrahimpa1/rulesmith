@@ -92,7 +92,7 @@ def test_downloads(site, page):
 def test_every_view_opens_by_link_and_fits(site, page, width):
     page.set_viewport_size({"width": width, "height": 844})
     for where in ("fathom-chandlery/parts", "northwind-shop/catalog"):
-        for view in ("page", "rules", "data", "runs", "releases", "settings"):
+        for view in ("overview", "page", "rules", "data", "runs", "releases", "settings"):
             page.goto(f"{site.url}#/{where}/{view}")
             page.reload()
             page.wait_for_timeout(500)

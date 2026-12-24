@@ -61,7 +61,7 @@ def test_point_at_a_price_then_undo(ui, page):
     page.click('[data-key="rule-price"]')
     page.click('[data-key="pick-price"]')
     click_paper(page, 385, 405)  # the second card's price on the redesigned page
-    page.wait_for_selector(".mark.sel")
+    page.wait_for_selector(".mark-box.sel")
     assert "12.6" in page.locator('[data-key="rule-price"]').inner_text()
     click_paper(page, 385, 405)
     page.wait_for_selector('[data-key="rec-"]')
@@ -94,7 +94,7 @@ def test_old_links_open_the_same_page_and_version(ui, page):
 @pytest.mark.parametrize("width", [390, 1024, 1400])
 def test_no_view_scrolls_sideways(ui, page, width):
     page.set_viewport_size({"width": width, "height": 844})
-    for view in ("page", "rules", "data", "runs", "releases", "settings"):
+    for view in ("overview", "page", "rules", "data", "runs", "releases", "settings"):
         page.goto(f"{ui[0]}/#/fathom-chandlery/parts/{view}")
         page.wait_for_timeout(400)
         assert page.evaluate("document.documentElement.scrollWidth") <= width, view

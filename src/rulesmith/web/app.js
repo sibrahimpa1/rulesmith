@@ -1,6 +1,7 @@
-import { h, api, ago, cap, label } from "./core.js";
+import { h, api, ago, cap, label, plural, title, words } from "./core.js";
 import { Stage } from "./stage.js";
-import { VIEWS, sheet } from "./sheet.js";
+import { VIEWS, NAV, banner, sheet } from "./sheet.js";
+import { badge, btn, icon, status } from "./ui.js";
 
 const REPO = "https://github.com/sibrahimpa1/rulesmith";
 const $ = (q) => document.querySelector(q);
@@ -29,7 +30,8 @@ class App {
     addEventListener("hashchange", () => this.route());
     addEventListener("keydown", (e) => this.keys(e));
     addEventListener("resize", () => this.stage?.follow());
-    this.split(Number(localStorage.getItem("rs.split")) || 50);
+    addEventListener("scroll", () => this.stage?.follow(), { passive: true });
+    this.split(Number(localStorage.getItem("rs.split")) || 46);
     try {
       this.s.session = await api("/api/session");
     } catch (e) { return this.fatal(e); }
@@ -42,7 +44,7 @@ class App {
   }
 
   fatal(e) {
-    $("#app").replaceChildren(h("div", { class: "signin" }, h("form", { onsubmit: (x) => { x.preventDefault(); location.reload(); } }, h("h2", null, e.message), h("button", { class: "btn main" }, "Try again"))));
+    $("#app").replaceChildren(h("main", { class: "signin" }, h("form", { class: "card", onsubmit: (x) => { x.preventDefault(); location.reload(); } }, h("span", { class: "mark" }, icon("hammer")), h("h1", null, e.message), h("button", { class: "btn primary" }, icon("refresh-cw"), "Try again"))));
   }
 
   signIn(error) {
@@ -50,28 +52,29 @@ class App {
       e.preventDefault();
       try { await api("/api/session", { method: "POST", body: { token: new FormData(e.target).get("token") } }); location.reload(); } catch (x) { this.signIn(x.message); }
     };
-    $("#app").replaceChildren(h("main", { class: "signin" }, h("form", { onsubmit: submit },
-      h("h2", null, "Rulesmith"), h("label", { for: "token" }, "Access token"),
-      h("input", { id: "token", name: "token", type: "password", autocomplete: "current-password", required: true, "aria-describedby": error ? "terr" : null }),
-      error && h("p", { id: "terr", class: "bad", role: "alert" }, cap(error)), h("button", { class: "btn main" }, "Sign in"))));
+    $("#app").replaceChildren(h("main", { class: "signin" }, h("form", { class: "card", onsubmit: submit },
+      h("span", { class: "mark" }, icon("hammer")), h("h1", null, "Rulesmith"), h("label", { for: "token" }, "Access token"),
+      h("input", { id: "token", class: "field", name: "token", type: "password", autocomplete: "current-password", required: true, "aria-describedby": error ? "terr" : null }),
+      error && h("p", { id: "terr", class: "bad", role: "alert" }, cap(error)), h("button", { class: "btn primary" }, icon("key-round"), "Sign in"))));
     $("#token").focus();
   }
 
   shell() {
     this.stage = new Stage(this);
-    this.top = h("header", { class: "top on-metal" });
-    this.main = h("main", { class: "sheet" });
-    this.rail = h("nav", { class: "rail", "aria-label": "Views" });
-    this.main.addEventListener("scroll", () => this.stage.follow());
-    const bar = h("div", { class: "bar", role: "separator", tabindex: "0", "aria-label": "Page width", "aria-orientation": "vertical", "aria-valuemin": 25, "aria-valuemax": 70, "aria-valuenow": Math.round(this.width) });
+    this.side = h("aside", { class: "side" });
+    this.top = h("header", { class: "head" });
+    this.banner = h("div", { class: "banner" });
+    this.main = h("div", { class: "sheet" });
+    const bar = h("div", { class: "split", role: "separator", tabindex: "0", "aria-label": "Page width", "aria-orientation": "vertical", "aria-valuemin": 25, "aria-valuemax": 70, "aria-valuenow": Math.round(this.width) });
     bar.addEventListener("pointerdown", (e) => {
       bar.setPointerCapture(e.pointerId);
-      const move = (x) => this.split((x.clientX / innerWidth) * 100);
+      const box = this.work.getBoundingClientRect(), move = (x) => this.split(((x.clientX - box.left) / box.width) * 100);
       bar.addEventListener("pointermove", move);
       bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
     });
     bar.addEventListener("keydown", (e) => { const d = { ArrowLeft: -2, ArrowRight: 2 }[e.key]; if (d) { this.split(this.width + d); bar.setAttribute("aria-valuenow", Math.round(this.width)); } });
-    $("#app").replaceChildren(this.top, this.stage.root, bar, this.main, this.rail, this.stage.lead);
+    this.work = h("div", { class: "work" }, this.stage.root, bar, this.main);
+    $("#app").replaceChildren(this.side, h("main", { class: "main" }, this.top, this.banner, this.work), this.stage.lead);
   }
 
   split(p) {
@@ -84,13 +87,16 @@ class App {
   // ---- routing -----------------------------------------------------------------------------
   go(view, extra = {}) {
     const p = { ...this.s, view, ...extra };
-    location.hash = `#/${enc(p.app)}/${enc(p.page)}/${p.view}`;
+    location.hash = this.href(p.view, p);
   }
+
+  href(view, p = this.s) { return view === "overview" ? "#/overview" : `#/${enc(p.app || "")}/${enc(p.page || "")}/${view}`; }
 
   route() {
     const [path, q] = location.hash.slice(2).split("?");
     let [app, page, view] = path.split("/").map(decodeURIComponent);
-    const pages = this.s.pages || [];
+    const pages = this.s.pages || [], overview = app === "overview" && !page;
+    if (overview) [app, page, view] = [this.s.app, this.s.page, "overview"];
     if (!pages.some((p) => p.app === app && p.page === page) && !(app && page)) {
       const first = pages.find((p) => p.status === "fail") || pages[0];
       if (!first) return this.render();
@@ -100,8 +106,9 @@ class App {
     const v = Number(new URLSearchParams(q).get("v")) || null;
     const moved = app !== this.s.app || page !== this.s.page;
     Object.assign(this.s, { app, page, view, armed: null });
-    document.body.classList.toggle("m-page", view === "page");
-    document.title = `${page}, ${app} · Rulesmith`;
+    document.body.dataset.view = view;
+    document.title = `${overview ? "Overview" : `${title(app)}, ${words(page)}`} · Rulesmith`;
+    scrollTo(0, 0);
     if (moved) this.open(v); else this.render();
   }
 
@@ -270,6 +277,7 @@ class App {
       while (["queued", "running"].includes(j.status)) {
         s.job = j.status === "queued" ? "Waiting for the browser" : cap(j.log.at(-1) || "Opening the page");
         this.drawTop();
+        this.drawBanner();
         await new Promise((r) => setTimeout(r, 700));
         j = await api(`/api/jobs/${j.id}`);
       }
@@ -291,7 +299,7 @@ class App {
   toast(text, action) {
     $(".toast")?.remove();
     clearTimeout(this.timer);
-    const t = h("div", { class: "toast on-metal" }, text, action && h("button", { class: "btn", onclick: () => { t.remove(); action[1](); } }, action[0]));
+    const t = h("div", { class: "toast" }, text, action && btn("sm", null, action[0], { onclick: () => { t.remove(); action[1](); } }));
     document.body.append(t);
     $("#live").textContent = text;
     this.timer = setTimeout(() => t.remove(), action ? 8000 : 5000);
@@ -312,8 +320,7 @@ class App {
     if (changes.rec !== undefined && changes.rec !== null) { const r = this.entity()?.records[s.rec]; if (r) s.shot = r.page; }
     if (changes.rec === null && s.shot !== undefined) { const i = (this.entity()?.records || []).findIndex((r) => r.page === s.shot); s.rec = i < 0 ? null : i; }
     if ("armed" in changes && s.armed) {
-      document.body.classList.add("m-page");
-      if (innerWidth <= 860) { s.view = "page"; history.replaceState(null, "", `#/${enc(s.app)}/${enc(s.page)}/page`); }
+      if (innerWidth <= 860) { s.view = document.body.dataset.view = "page"; history.replaceState(null, "", `#/${enc(s.app)}/${enc(s.page)}/page`); }
     }
     this.render();
     if (("rec" in changes || "field" in changes) && !changes.showRow) this.stage.reveal();
@@ -329,33 +336,53 @@ class App {
     this.stage.follow();
   }
 
-  drawTop() {
+  site() { return (this.s.pages || []).find((p) => p.app === this.s.app && p.page === this.s.page); }
+
+  picker(key) {
     const s = this.s, groups = {};
     for (const p of s.pages || []) (groups[p.app] ||= []).push(p);
-    const cur = (s.pages || []).find((p) => p.app === s.app && p.page === s.page);
-    const state = s.job || (cur?.paused ? `Paused: ${cur.paused}` : cur?.last_at ? `${label(cur)} ${ago(cur.last_at)}` : "");
+    return h("span", { class: "picker" }, h("span", { class: "tile" }, icon("globe")),
+      h("select", { "aria-label": "Page", "data-key": key, value: `${s.app}/${s.page}`, onchange: (e) => { const [a, p] = e.target.value.split("/"); this.go(s.view === "overview" ? "rules" : s.view, { app: a, page: p }); } },
+        Object.entries(groups).map(([a, ps]) => h("optgroup", { label: title(a) }, ps.map((p) => h("option", { value: `${a}/${p.page}` }, `${title(a)}, ${words(p.page)}${p.status === "fail" && !p.accepted ? " (held)" : p.status === "error" ? " (failed)" : ""}`))))),
+      icon("chevron-down"));
+  }
+
+  drawSide() {
+    const s = this.s, cur = this.site(), held = (s.pages || []).filter((p) => ["fail", "error"].includes(p.status) && !p.accepted).length;
+    const count = { overview: held, releases: s.detail?.release ? 1 : 0, rules: s.edits.length };
+    const here = s.view === "page" ? "rules" : s.view;
+    this.side.replaceChildren(
+      h("a", { class: "logo", href: "#/overview" }, h("span", { class: "mark" }, icon("hammer")), h("span", { class: "name" }, "Rulesmith")),
+      this.picker("page"),
+      h("nav", { class: "nav", "aria-label": "Views" }, NAV.map(([id, pic]) => h("a", { href: this.href(id), "data-key": `v-${id}`, "aria-current": here === id ? "page" : null },
+        h("span", { class: "ico" }, icon(pic)), h("span", null, VIEWS[id]), count[id] ? h("span", { class: "count", title: { overview: "Held pages", releases: "Release in progress", rules: "Unsaved edits" }[id] }, count[id]) : null))),
+      h("div", { class: "side-foot" }, cur?.url && s.status.demo_url && cur.url.startsWith(s.status.demo_url) ? h("a", { href: REPO, target: "_blank", rel: "noopener noreferrer" }, "Demo data") : null));
+  }
+
+  drawTop() {
+    const s = this.s, cur = this.site(), over = s.view === "overview";
+    const state = s.job ? badge("accent", h("span", { class: "spin" }, icon("loader-circle")), s.job) : cur?.paused ? badge("warn", `Paused: ${cur.paused}`) : cur?.last_at ? status(cur, label(cur)) : null;
     this.top.replaceChildren(...[
-      h("h1", null, h("a", { href: "#/" }, "Rulesmith")),
-      h("select", { "aria-label": "Page", "data-key": "page", value: `${s.app}/${s.page}`, onchange: (e) => { const [a, p] = e.target.value.split("/"); this.go("rules", { app: a, page: p }); } },
-        Object.entries(groups).map(([a, ps]) => h("optgroup", { label: a }, ps.map((p) => h("option", { value: `${a}/${p.page}` }, `${a} / ${p.page}${p.status === "fail" && !p.accepted ? " (held)" : p.status === "error" ? " (failed)" : ""}`))))),
-      cur?.url && h("a", { class: "url small", href: cur.url, target: "_blank", rel: "noopener noreferrer", title: cur.url }, "Open page"),
-      h("span", { class: "state", role: "status" }, state),
-      this.canEdit && s.detail?.versions.length ? h("button", { class: "btn run", "data-key": "runnow", disabled: !!s.job, onclick: () => this.job("run") }, "Run now") : null,
-      cur?.url && s.status.demo_url && cur.url.startsWith(s.status.demo_url) && h("a", { class: "demo", href: REPO, target: "_blank", rel: "noopener noreferrer" }, "Demo data"),
+      h("div", { class: "grow" }, h("h1", null, over ? "Overview" : s.error ? "Not found" : title(s.app)),
+        h("p", { class: "meta", role: "status" }, over ? plural(s.pages?.length || 0, "page") + " watched" : s.error ? [] : [h("span", null, cap(words(s.page || ""))), state, cur?.last_at && !s.job ? h("span", null, ago(cur.last_at)) : null, over || !cur?.url ? null : h("a", { class: "open-page", href: cur.url, target: "_blank", rel: "noopener noreferrer", title: cur.url }, "Open page", icon("external-link"))])),
+      over ? null : h("div", { class: "narrow" }, this.picker("page-narrow")),
+      ["rules", "page"].includes(s.view) ? h("div", { class: "seg phone", role: "group", "aria-label": "Show" }, [["rules", "Rules"], ["page", "Page"]].map(([v, t]) => h("a", { href: this.href(v), "aria-current": s.view === v ? "true" : null }, t))) : null,
+      this.canEdit && s.detail?.versions.length && !over && !(s.view === "releases" && s.detail.release) ? btn("primary", "play", "Run now", { "data-key": "runnow", disabled: !!s.job, onclick: () => this.job("run") }) : null,
     ].filter(Boolean));
   }
 
+  drawBanner() { this.banner.replaceChildren(...[banner(this)].flat().filter(Boolean)); }
+
   render() {
     if (!this.top) return;
-    const key = document.activeElement?.dataset?.key, s = this.s;
+    const key = document.activeElement?.dataset?.key, s = this.s, y = scrollY;
+    this.drawSide();
+    document.body.dataset.view = this.s.error ? "error" : this.s.view;
     this.drawTop();
-    this.rail.replaceChildren(...Object.entries(VIEWS).map(([id, name]) =>
-      h("a", { href: `#/${enc(s.app || "")}/${enc(s.page || "")}/${id}`, "data-key": `v-${id}`, class: id === "page" ? "only-m" : null, "aria-current": (s.view === "page" && innerWidth > 860 ? "rules" : s.view) === id ? "page" : null }, name)));
-    const y = this.main.scrollTop, on = this.drawn;
-    this.main.replaceChildren(sheet(this));
-    this.drawn = `${s.app}/${s.page}/${s.view}`;
-    this.main.scrollTop = on === this.drawn ? y : 0;
+    this.drawBanner();
+    this.main.replaceChildren(...[sheet(this)].flat().filter(Boolean));
     this.stage.render();
+    if (scrollY !== y) scrollTo(0, y);
     if (key) document.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
   }
 }

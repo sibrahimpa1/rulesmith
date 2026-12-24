@@ -1,19 +1,19 @@
-// Left side: the captured page as a picture, with the boxes the rules matched drawn on top.
+// The captured page as a picture, with the boxes the rules matched drawn on top.
 import { h, day, dom, label, plural } from "./core.js";
+import { btn, iconBtn, icon } from "./ui.js";
 import { link } from "./transport.js";
 
 export class Stage {
   constructor(app) {
     this.app = app;
     this.boxes = {};
-    this.root = h("section", { class: "stage", "aria-label": "Captured page" });
+    this.root = h("section", { class: "card stage", "aria-label": "Captured page" });
     this.tape = h("div", { class: "tape" });
     this.view = h("div", { class: "view", tabindex: "0", "aria-label": "Page picture" });
-    this.rx = h("canvas", { class: "rx", "aria-hidden": "true" });
-    this.ry = h("canvas", { class: "ry", "aria-hidden": "true" });
-    this.frame = h("div", { class: "frame" }, h("span"), this.rx, this.ry, this.view);
+    this.address = h("div", { class: "address" });
+    this.frame = h("div", { class: "frame" }, this.address, this.view);
     this.root.append(this.tape, this.frame);
-    this.lead = h("svg", { class: "lead", "aria-hidden": "true" }, h("path", { class: "c" }), h("path", { class: "i" }));
+    this.lead = h("svg", { class: "lead", "aria-hidden": "true" }, h("path"), h("circle", { r: 4 }), h("circle", { r: 4 }));
     this.view.addEventListener("scroll", () => this.follow());
     this.view.addEventListener("mousemove", (e) => this.hover(e));
     this.view.addEventListener("mouseleave", () => this.ghost?.remove());
@@ -24,7 +24,7 @@ export class Stage {
   follow() {
     if (this.queued) return;
     this.queued = true;
-    requestAnimationFrame(() => { this.queued = false; this.rulers(); this.link(); });
+    requestAnimationFrame(() => { this.queued = false; this.link(); });
   }
 
   render() {
@@ -35,12 +35,13 @@ export class Stage {
     this.view.classList.toggle("armed", !!s.armed);
     this.frame.querySelector(".hint")?.remove();
     if (s.armed) {
-      this.frame.append(h("div", { class: "hint" }, `Click ${s.armed} on the page`, h("button", { class: "btn", onclick: () => this.app.set({ armed: null }) }, "Cancel")));
+      this.frame.append(h("div", { class: "hint", role: "status" }, icon("mouse-pointer-click"), `Click ${s.armed} on the page`, btn("sm", null, "Cancel", { onclick: () => this.app.set({ armed: null }) })));
     }
+    this.address.replaceChildren(h("i"), h("i"), h("i"), h("span", null, shot ? shot.url.replace(/^https?:\/\//, "") : ""));
     if (!shot?.shot) {
       this.key = null;
       const run = s.run;
-      this.view.replaceChildren(h("div", { class: "none" }, !s.detail?.versions.length ? "No capture yet" : run && !run.captured ? "This capture is no longer stored" : s.busyCapture ? "Loading" : "No picture of this page"));
+      this.view.replaceChildren(h("div", { class: "blank" }, icon("image"), !s.detail?.versions.length ? "No capture yet" : run && !run.captured ? "This capture is no longer stored" : s.busyCapture ? "Loading" : "No picture of this page"));
       return this.follow();
     }
     const base = `${this.app.base()}/captures/${s.run.id}/${encodeURIComponent(s.pageId)}/${s.shot}`;
@@ -64,17 +65,18 @@ export class Stage {
     const runs = (s.detail?.runs || []).slice().reverse();
     const shots = s.capture?.pages?.[s.pageId] || [];
     const at = this.tape.querySelector("ol")?.scrollLeft;
+    const most = Math.max(1, ...runs.map((r) => r.records));
     const list = h("ol", { "aria-label": "Runs" }, runs.map((r) =>
       h("li", null, h("button", {
         "aria-current": r.id === s.run?.id ? "true" : null, "data-key": `run-${r.id}`,
-        "aria-label": `${day(r.at)}, ${label(r).toLowerCase()}, ${plural(r.records, "record")}`, title: `${day(r.at)}: ${label(r).toLowerCase()}`,
+        "aria-label": `${day(r.at)}, ${label(r).toLowerCase()}, ${plural(r.records, "record")}`, title: `${day(r.at)}: ${label(r).toLowerCase()}, ${plural(r.records, "record")}`,
         onclick: () => this.app.selectRun(r.id),
-      }, h("i", { class: r.accepted ? "warn" : r.status }), dom(r.at)))));
+      }, h("i", { class: r.accepted ? "warn" : r.status, style: { height: `${6 + (18 * r.records) / most}px` } }), dom(r.at)))));
     const step = (d) => this.app.set({ shot: s.shot + d, rec: null });
-    this.tape.replaceChildren(list, shots.length > 1 && h("div", { class: "pager" },
-      h("button", { class: "btn sq", "aria-label": "Previous captured page", "data-key": "shot-", disabled: s.shot === 0, onclick: () => step(-1) }, "‹"),
-      `Page ${s.shot + 1} of ${shots.length}`,
-      h("button", { class: "btn sq", "aria-label": "Next captured page", "data-key": "shot+", disabled: s.shot >= shots.length - 1, onclick: () => step(1) }, "›")) || "");
+    this.tape.replaceChildren(list, shots.length > 1 ? h("div", { class: "pager" },
+      iconBtn("chevron-left", "Previous captured page", { "data-key": "shot-", disabled: s.shot === 0, onclick: () => step(-1) }),
+      h("span", null, `${s.shot + 1} / ${shots.length}`),
+      iconBtn("chevron-right", "Next captured page", { "data-key": "shot+", disabled: s.shot >= shots.length - 1, onclick: () => step(1) })) : "");
     list.scrollLeft = at ?? list.scrollWidth;
     const cur = list.querySelector("[aria-current]"), left = cur ? cur.getBoundingClientRect().left - list.getBoundingClientRect().left : 0;
     if (cur && list.clientWidth && (left < 0 || left + 34 > list.clientWidth)) list.scrollLeft += left - list.clientWidth / 2;
@@ -83,7 +85,7 @@ export class Stage {
   place(box, cls) {
     const [w, ht] = this.size;
     const [x, y, bw, bh] = box;
-    return h("div", { class: `mark ${cls}`, style: { left: `${(x / w) * 100}%`, top: `${(y / ht) * 100}%`, width: `${(bw / w) * 100}%`, height: `${(bh / ht) * 100}%` } });
+    return h("div", { class: `mark-box ${cls}`, style: { left: `${(x / w) * 100}%`, top: `${(y / ht) * 100}%`, width: `${(bw / w) * 100}%`, height: `${(bh / ht) * 100}%` } });
   }
 
   drawMarks() {
@@ -151,38 +153,17 @@ export class Stage {
     if (best) this.app.set({ rec: best.rec, field: best.field, showRow: true });
   }
 
-  rulers() {
-    if (!this.size || !this.paper) { for (const c of [this.rx, this.ry]) c.width = c.width; return; }
-    const k = this.paper.clientWidth / this.size[0], dpr = devicePixelRatio || 1;
-    const draw = (c, len, off, vertical) => {
-      const w = vertical ? 20 : len, ht = vertical ? len : 20;
-      c.width = w * dpr; c.height = ht * dpr;
-      const g = c.getContext("2d");
-      g.scale(dpr, dpr); g.strokeStyle = "#8b9aa4"; g.fillStyle = "#b9c6ce"; g.font = "10px Plex, sans-serif"; g.beginPath();
-      for (let p = Math.floor(off / k / 20) * 20; p * k - off < len; p += 20) {
-        const at = Math.round(p * k - off) + 0.5, big = p % 200 === 0, size = big ? 12 : p % 100 === 0 ? 8 : 4;
-        if (vertical) { g.moveTo(20, at); g.lineTo(20 - size, at); } else { g.moveTo(at, 20); g.lineTo(at, 20 - size); }
-      }
-      g.stroke();
-    };
-    draw(this.rx, this.rx.clientWidth, 0, false);
-    draw(this.ry, this.ry.clientHeight, this.view.scrollTop, true);
-  }
-
+  /** A line from the value on the page to its rule. */
   link() {
-    const row = document.querySelector(this.app.s.peek ? ".peek > button" : "[data-linked] > button"), paths = this.lead.querySelectorAll("path");
-    const off = () => paths.forEach((p) => p.setAttribute("d", ""));
-    if (!row || !this.sel?.isConnected || innerWidth <= 860) return off();
+    const row = document.querySelector(this.app.s.peek ? ".peek > button" : "[data-linked] > button"), [path, ...ends] = this.lead.children;
+    this.lead.classList.remove("shown");
+    if (!row || !this.sel?.isConnected || innerWidth <= 860 || this.app.s.view !== "rules") return;
     const a = this.sel.getBoundingClientRect(), v = this.view.getBoundingClientRect(), b = row.getBoundingClientRect();
-    const sheet = row.closest(".sheet").getBoundingClientRect();
-    const y2 = b.top + b.height / 2;
-    // leave the record by its nearest edge, so the line runs between records and not through them
-    const rec = this.app.entity()?.records[this.app.s.rec]?.box, k = this.paper.clientWidth / this.size[0], top = this.paper.getBoundingClientRect().top;
-    const edges = rec ? [rec[1] * k + top - 4, (rec[1] + rec[3]) * k + top + 4] : [];
-    const y0 = a.top + a.height / 2;
-    const y1 = edges.length ? edges[Math.abs(edges[0] - y0) < Math.abs(edges[1] - y0) ? 0 : 1] : y0;
-    if (y1 < v.top || y1 > v.bottom || y2 < sheet.top || y2 > sheet.bottom) return off();
-    const xm = a.left + a.width / 2, side = y1 < a.top ? a.top - 5 : a.bottom + 5, x1 = Math.min(a.right + 5, v.right), x3 = b.left, x2 = Math.round((v.right + x3) / 2);
-    paths.forEach((p) => p.setAttribute("d", rec ? `M${xm} ${side}V${y1}H${x2}V${y2}H${x3}` : `M${x1} ${y1}H${x2}V${y2}H${x3}`));
+    const y1 = a.top + a.height / 2, y2 = b.top + b.height / 2, x1 = Math.min(a.right + 4, v.right), x2 = b.left;
+    if (y1 < v.top || y1 > v.bottom || y2 < 0 || y2 > innerHeight || x2 <= x1) return;
+    const m = Math.max(40, (x2 - x1) / 2);
+    path.setAttribute("d", `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`);
+    [[x1, y1], [x2, y2]].forEach(([x, y], i) => { ends[i].setAttribute("cx", x); ends[i].setAttribute("cy", y); });
+    this.lead.classList.add("shown");
   }
 }
